@@ -251,3 +251,6 @@ https://dev.to/napicella/linux-terminals-tty-pty-and-shell-part-2-2cb2
 https://unix.stackexchange.com/questions/117981/what-are-the-responsibilities-of-each-pseudo-terminal-pty-component-software
 https://www.yabage.me/2016/07/08/tty-under-the-hood/
 https://dvdhrm.wordpress.com/2013/08/24/session-management-on-linux/
+https://www.linusakesson.net/programming/tty/
+https://www.lucasfcosta.com/blog/streams-introduction
+https://jameshfisher.com/2017/12/09/what-is-a-tty/
