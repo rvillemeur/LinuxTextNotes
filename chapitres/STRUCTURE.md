@@ -1,0 +1,52 @@
+# Structure du livre
+
+Ordre de lecture et correspondance entre les brouillons Markdown et les
+fichiers `.mom` à produire. C'est la source unique pour l'étape de conversion :
+`main.mom` ne doit `.so` que des `index.mom` existants, et aucun n'est encore
+écrit pour cette structure.
+
+Le livre compte cinq parties et douze chapitres. Chaque partie a une page
+d'ouverture (`partie-N.md`), qui n'est pas un chapitre et ne porte pas de
+numéro de section. `-mom` n'a pas de niveau « partie » : une macro `.PARTIE`
+reste à écrire dans `style.mom`, et elle doit produire une page d'ouverture
+sans entrée de table des matières de niveau 1.
+
+| Ordre | Fichier | Titre |
+|---|---|---|
+| — | `00-avant-propos/avant-propos.md` | Avant-propos (`index.mom` est l'ancienne ébauche, à remplacer) |
+| I | `01-bash/partie-1.md` | Partie I — Le shell |
+| 1 | `01-bash/chapitre-01-shell-session.md` | Le shell et la session |
+| 2 | `01-bash/chapitre-02-redirections-tubes.md` | Redirections et tubes |
+| 3 | `01-bash/chapitre-03-processus-signaux.md` | Processus, orchestration et signaux |
+| II | `02-outils/partie-2.md` | Partie II — Les outils en ligne de commande |
+| 4 | `02-outils/chapitre-04-texte-interface.md` | Le texte, les filtres et les motifs |
+| 5 | `02-outils/chapitre-05-grep-sed-awk.md` | `grep`, `sed` et `awk` |
+| 6 | `02-outils/chapitre-06-fichiers-formats.md` | Fichiers, formats et objets |
+| 7 | `02-outils/chapitre-07-piloter-systeme.md` | Piloter le système |
+| III | `03-terminal/partie-3.md` | Partie III — Le terminal |
+| 8 | `03-terminal/chapitre-08-tty.md` | Du télétype au pseudo-terminal |
+| 9 | `03-terminal/chapitre-09-codes-tui.md` | Codes de contrôle et interfaces texte |
+| IV | `04-groff/partie-4.md` | Partie IV — groff |
+| 10 | `04-groff/chapitre-10-composer-groff.md` | Composer avec groff |
+| 11 | `04-groff/chapitre-11-machine-mise-en-page.md` | La machine à mettre en page |
+| V | `05-ia/partie-5.md` | Partie V — Le texte à l'épreuve |
+| 12 | `05-ia/chapitre-12-texte-epreuve-ia.md` | Le texte à l'épreuve de l'IA |
+
+## Conventions de renvoi
+
+Aucun renvoi ne cite un numéro. On écrit « la section *titre de la section* »,
+« le chapitre *titre du chapitre* », « la première partie » ou « la partie
+*Le terminal* ». Raison : `-mom` numérote les titres mais ne résout pas les
+renvois, de sorte qu'un numéro cité dans le texte est une dette à maintenir à
+la main, et toute redécoupe la réveille. Les titres, eux, survivent au
+déplacement d'un chapitre.
+
+Les numéros de section (`## 7.3`) restent dans les brouillons : ils sont
+produits automatiquement par `-mom` à la conversion, et servent de repère
+pendant la rédaction.
+
+## Fil conducteur de la partie I
+
+Les huit étapes du parcours de bash traversent les trois chapitres de la
+première partie : étapes 1 à 4 au chapitre 1, étape 5 au chapitre 2, étapes 6
+à 8 au chapitre 3. Ne pas renommer ces en-têtes sans renuméroter les étapes.
