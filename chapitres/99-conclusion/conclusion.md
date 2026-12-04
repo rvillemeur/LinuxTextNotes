@@ -96,11 +96,11 @@ faut l'appauvrir jusqu'à ce qu'il tienne tout seul.
 
 **Elle dit quoi publier.** Un programme utile publie une sortie pauvre,
 stable, documentée, destinée aux machines, et la tient. C'est le geste qui
-permet à des clients non prévus d'exister, et le livre en a montré le résultat
-: un outil de la ligne de commande dont la meilleure interface a été écrite
-par des tiers, sans permission et sans coordination. L'inverse — une interface
-riche, non documentée, dont la forme change avec l'habillage — produit des
-clients fragiles, puis plus de clients du tout.
+permet à des clients non prévus d'exister, et le livre en a montré le
+résultat : un outil de la ligne de commande dont la meilleure interface a été
+écrite par des tiers, sans permission et sans coordination. L'inverse — une
+interface riche, non documentée, dont la forme change avec l'habillage —
+produit des clients fragiles, puis plus de clients du tout.
 
 **Elle dit ce que coûte un habitat.** Un environnement qui absorbe
 l'extérieur gagne de l'uniformité et contracte une dette : chaque chose

@@ -312,7 +312,7 @@ C'est un flux avec rétroaction. La pagination n'est pas un calcul effectué une
 fois : c'est une boucle qui mesure sa propre sortie et ajuste. Un formateur
 qui irait en ligne droite ne saurait pas placer une note de bas de page.
 
-Cette architecture date de 1971 et n'a pas changé de forme. Elle a une
+Cette architecture date de 1973 et n'a pas changé de forme. Elle a une
 propriété que la section *Les limites, et le paysage de 2026* oppose à celle
 de TeX : elle est entièrement *locale* et *impérative*. Chaque décision se
 prend avec l'état du moment, sans vue d'ensemble du document. Cela la rend
@@ -502,9 +502,16 @@ delim $$
 On a donc $3 alpha + 10 beta = 4p$ dans le corps du texte.
 ```
 
-`eqn` doit connaître le périphérique visé, sans quoi il se plaint :
-`warning: eqn should have been given a '-T' option`. L'option `-e` de groff
-s'en charge ; en tube explicite, écrire `eqn -Tpdf`.
+`eqn` et le formateur doivent viser le même périphérique. Appelé seul, `eqn`
+ne dit rien ; l'avertissement vient de troff, par un `.tm` qu'`eqn` glisse
+dans son flux, et seulement quand les deux périphériques diffèrent :
+
+```bash
+eqn formules.tr | groff -Tutf8
+# warning: eqn should have been given a '-Tutf8' option
+```
+
+L'option `-e` de groff s'en charge ; en tube explicite, écrire `eqn -Tpdf`.
 
 ### `pic` — les schémas
 
@@ -606,20 +613,24 @@ commun, ajouter un domaine ne demande pas de toucher au formateur.
 ### Pourquoi l'ordre importe, une dernière fois
 
 `pic` avant `tbl` parce qu'un schéma peut se trouver dans une cellule de
-tableau. `tbl` avant `eqn` parce qu'une formule peut se trouver dans une
-cellule de tableau. Et `soelim` avant tout le monde parce que n'importe lequel
-de ces blocs peut arriver par une inclusion.
+tableau. Et `soelim` au plus tôt, parce que n'importe lequel de ces blocs peut
+arriver par une inclusion.
 
-L'ordre canonique est donc :
+L'ordre exact n'est pas à deviner, et il n'est écrit nulle part en toutes
+lettres : `groff -V` l'imprime, en montrant le tube qu'il aurait exécuté.
 
+```bash
+groff -V -s -k -t -e -p -R -mom -Tpdf fichier.mom
+# preconv | soelim | refer | pic | tbl | eqn -Tpdf | troff -mom -Tpdf | gropdf
 ```
-soelim → preconv → refer → pic → tbl → eqn → groff
-```
 
-C'est l'ordre que les options `-s -k -R -p -t -e` de groff appliquent, et
-c'est une information qu'on retrouve dans `man groff` sous la forme d'une
-seule phrase. Elle mérite d'être sue par cœur, parce que l'inverser produit
-des erreurs qui ne pointent pas vers la cause.
+Une surprise dans cette ligne : `preconv` passe **avant** `soelim`. C'est ce
+que dit groff(1) — « A preprocessor unique to GNU roff is preconv(1) […] When
+used, it is run before any other preprocessors. » Conséquence directe, et
+coûteuse à découvrir soi-même : les fichiers inclus par `.so` n'atteignent
+jamais la conversion d'encodage. C'est exactement pour cela que le Makefile de
+ce livre appelle `soelim` lui-même, en premier, et ne passe à `preconv` qu'un
+flux déjà aplati.
 
 ---
 
@@ -627,10 +638,11 @@ des erreurs qui ne pointent pas vers la cause.
 
 groff dessine. Pas beaucoup, mais nativement, et c'est ce que `pic` utilise.
 
-Neuf commandes, toutes de la forme `\D'<lettre> <arguments>'`. Le crayon part
-de la position courante et y reste à la fin du tracé. Les unités par défaut
-sont `m` (cadratin) horizontalement et `v` (interligne) verticalement, ce qui
-est déroutant tant qu'on n'y pense pas : il vaut mieux suffixer explicitement.
+Onze commandes, toutes de la forme `\D'<lettre> <arguments>'` : neuf tracés et
+deux réglages. Le crayon part de la position courante et y reste à la fin du
+tracé. Les unités par défaut sont `m` (cadratin) horizontalement et `v`
+(interligne) verticalement, ce qui est déroutant tant qu'on n'y pense pas : il
+vaut mieux suffixer explicitement.
 
 | Commande | Effet |
 |---|---|
@@ -750,7 +762,7 @@ Pour produire le PDF, la chaîne mobilise :
 | `gropdf` | pilote de sortie PDF |
 | `grep` | lecture du journal d'avertissements |
 | `rsvg-convert` | conversion des figures SVG en PDF |
-| `convert` | conversion des images bitmap en EPS |
+| `magick` | conversion des images bitmap en EPS |
 | `install-font.sh` | installation d'une police |
 | `m4` | génération de source, si nécessaire |
 
@@ -822,13 +834,17 @@ rsvg-convert -f pdf -o chapitres/03-terminal/assets/pty.pdf \
              chapitres/03-terminal/tty/pty.svg
 
 # Bitmap vers EPS, pour les photographies de terminaux
-convert adm3a.png eps3:chapitres/03-terminal/assets/adm3a.eps
+magick adm3a.png eps3:chapitres/03-terminal/assets/adm3a.eps
 
 # Tout un répertoire, en une boucle
 for f in chapitres/*/*.svg; do
     rsvg-convert -f pdf -o "${f%.svg}.pdf" "$f"
 done
 ```
+
+`magick`, et non `convert` : la commande `convert` existe toujours dans
+ImageMagick 7, mais elle est dépréciée et affiche un avertissement sur la
+sortie d'erreur à chaque appel.
 
 Ces trois lignes ont naturellement leur place comme règle de `make` :
 
@@ -857,7 +873,7 @@ police groff, la range dans `site-font/devps/`, l'inscrit dans le fichier
 `download`, et la rend disponible à `gropdf`.
 
 Il y a là un fait qui mérite d'être relevé. L'installation d'une police, dans
-un système de composition réputé archaïque, est un script bash de huit cents
+un système de composition réputé archaïque, est un script bash de sept cents
 lignes qui enchaîne des programmes existants. Pas un format de plugin, pas une
 API, pas un service. Le script est lisible, modifiable, et on peut comprendre
 ce qu'il fait en le lisant.
@@ -928,21 +944,25 @@ qui est aussi le préfixe de requête non interruptive de groff et le caractère
 d'élision du français. Il faut le changer dès la première ligne :
 
 ```m4
-changequote([, ])dnl
+changequote([[, ]])dnl
 ```
 
-Désormais les citations `m4` sont des crochets, et les apostrophes du texte
-français passent sans encombre. `dnl` — *discard to newline* — supprime le
-reste de la ligne, y compris le saut de ligne : sans lui, chaque définition
-laisse une ligne vide dans la sortie, et groff la traduit en blanc dans la
-page.
+Les citations `m4` sont désormais `[[` et `]]`, et les apostrophes du texte
+français passent sans encombre. Doublées, et non simples, parce que groff se
+sert du crochet simple dans ses propres séquences d'échappement — `\X[…]`,
+`\f[CB]`, `\[oq]`. Avec `changequote([, ])`, `m4` prend ces crochets pour des
+citations et les mange : `\X[pdf: …]` ressort en `\Xpdf: …`, qui ne veut plus
+rien dire pour groff. Avec des citations de deux caractères, un crochet seul
+passe littéralement. `dnl` — *discard to newline* — supprime le reste de la
+ligne, y compris le saut de ligne : sans lui, chaque définition laisse une
+ligne vide dans la sortie, et groff la traduit en blanc dans la page.
 
 Les constantes :
 
 ```m4
-changequote([, ])dnl
-define([VERSION], [2.1])dnl
-define([DATE_PUB], [décembre 2026])dnl
+changequote([[, ]])dnl
+define([[VERSION]], [[2.1]])dnl
+define([[DATE_PUB]], [[décembre 2026]])dnl
 .PP
 Ce document décrit la version VERSION, publiée en DATE_PUB.
 ```
@@ -950,14 +970,14 @@ Ce document décrit la version VERSION, publiée en DATE_PUB.
 L'inclusion conditionnelle, qui est l'usage le plus rentable :
 
 ```m4
-changequote([, ])dnl
+changequote([[, ]])dnl
 .PP
 Texte présent dans toutes les éditions.
-ifdef([BROUILLON], [dnl
+ifdef([[BROUILLON]], [[dnl
 .NOTE
 Note interne, absente de l'édition finale.
 .NOTE END
-])dnl
+]])dnl
 ```
 
 ```bash
@@ -969,9 +989,9 @@ Deux éditions, une source, un drapeau de ligne de commande. Le même mécanisme
 sert aux variantes de sortie :
 
 ```m4
-define([LIEN], [ifdef([FORMAT_WEB],
-  [\X[pdf: pdfhref W -D $1 -A " " $2]],
-  [$2 (\f[CB]$1\f[])])])dnl
+define([[LIEN]], [[ifdef([[FORMAT_WEB]],
+  [[\X[pdf: pdfhref W -D $1 -A " " $2]]],
+  [[$2 (\f[CB]$1\f[])]])]])dnl
 ```
 
 `LIEN(https://exemple.org, le site)` produit un lien cliquable en PDF, et le
@@ -980,9 +1000,13 @@ texte suivi de l'URL en chasse fixe partout ailleurs.
 Les boucles s'écrivent par récursion, `m4` n'ayant pas d'itération :
 
 ```m4
-define([REPETE], [ifelse($1, 0, [], [$2
-REPETE(decr($1), [$2])])])dnl
+define([[REPETE]], [[ifelse($1, 0, [[]], [[$2
+REPETE(decr($1), [[$2]])]])]])dnl
 ```
+
+La chaîne vide s'y écrit `[[]]`, et non `[]` : avec des citations de deux
+caractères, `[]` est une paire de crochets littéraux, que `m4` recopie dans
+la sortie.
 
 Trois pièges, qu'il vaut mieux connaître d'avance.
 
@@ -1076,15 +1100,16 @@ Et donc : la supériorité d'un outil est inséparable du problème qu'il a ét�
 conçu pour résoudre. Pour une thèse de mathématiques, LaTeX, sans hésiter.
 Pour une page de manuel, groff, puisque c'est son métier. Pour un livre
 technique qu'on veut composer avec la chaîne d'outils du système, sans
-installer sept gigaoctets, groff tient parfaitement.
+installer huit gigaoctets, groff tient parfaitement.
 
 ### Les successeurs : Typst et Quarkdown
 
 Deux projets récents méritent d'être connus, parce qu'ils disent ce que
 l'époque reproche aux outils établis.
 
-**Typst**, apparu en 2019, est écrit en Rust. Son apport est l'ergonomie. La
-syntaxe est légère, à mi-chemin entre Markdown et un langage de script. Le
+**Typst**, publié en logiciel libre en mars 2023 et issu de deux mémoires de
+master, est écrit en Rust. Son apport est l'ergonomie. La syntaxe est légère,
+à mi-chemin entre Markdown et un langage de script. Le
 modèle d'extension repose sur deux notions claires : les *set rules*, qui
 fixent des valeurs par défaut, et les *show rules*, qui réécrivent la mise en
 forme d'un type d'élément — sur un arbre de document typé, et non sur un flux
@@ -1094,12 +1119,13 @@ les messages d'erreur désignent une ligne et une cause, ce qui, après trente
 ans de TeX, est en soi un argument.
 
 Ses faiblesses actuelles : les graphiques avancés, où il reste loin de `pic`
-et de TikZ ; l'absence d'un algorithme de paragraphe au niveau de celui de TeX
-; et surtout l'écosystème éditorial, les revues et arXiv continuant de
+et de TikZ ; l'absence d'un algorithme de paragraphe au niveau de celui de
+TeX ; et surtout l'écosystème éditorial, les revues et arXiv continuant de
 demander du LaTeX.
 
-**Quarkdown**, apparu en 2024, part d'un autre constat : le problème n'est
-plus la typographie, c'est la fragmentation des formats de sortie. Écrit en
+**Quarkdown**, né d'un mémoire universitaire de 2024 et publié à partir de
+2025, part d'un autre constat : le problème n'est plus la typographie, c'est
+la fragmentation des formats de sortie. Écrit en
 Kotlin, c'est un langage de mise en page de forme markdownienne,
 Turing-complet, qui produit depuis une source unique du HTML continu, du HTML
 paginé, des diapositives reveal.js et du PDF. On déclare `.doctype {paged}` et
@@ -1118,8 +1144,8 @@ celui des problèmes que chaque outil a pris pour cible.
 |---|---|---|
 | 1970 | troff / groff | organiser un flux de texte en pages |
 | 1978 / 1984 | TeX / LaTeX | optimiser la qualité typographique |
-| 2019 | Typst | rendre l'écriture et le débogage supportables |
-| 2024 | Quarkdown | produire tous les formats depuis une source |
+| 2023 | Typst | rendre l'écriture et le débogage supportables |
+| 2025 | Quarkdown | produire tous les formats depuis une source |
 
 Chacun a eu raison sur son problème, et chacun garde les faiblesses de ne pas
 avoir traité les autres. Ce n'est pas une ligne de progrès où le dernier
@@ -1186,8 +1212,9 @@ a quatre étages de traduction, et aucun des quatre ne connaît les trois
 autres. C'est la même propriété que les tubes de la première partie, à un
 autre niveau d'abstraction.
 
-**Et un outil se juge sur son problème.** groff n'est pas « TeX en moins bien
-». C'est la réponse à une autre question, posée dix ans plus tôt, et il y
+**Et un outil se juge sur son problème.** groff n'est pas « TeX en moins
+bien ». C'est la réponse à une autre question, posée cinq ans plus tôt, et il
+y
 répond mieux que TeX ne le ferait. La question était : comment organiser un
 flux de texte en pages, sur une machine lente, avec une sortie
 interchangeable, en restant composable avec le reste du système ? La réponse
@@ -1232,19 +1259,23 @@ info groff "Environments"
 info groff "Diversions"
 info groff "Traps"
 info groff "Writing Macros"
-info groff "Drawing Requests"
+info groff "Drawing Geometric Objects"
 ```
 
 Navigation : `n` nœud suivant, `p` précédent, `u` remonter, `l` revenir, `q`
 quitter, `s` rechercher.
 
-Pour qui préfère `grep` à la navigation, les deux formes suivantes donnent le
-manuel entier en texte brut :
+Pour qui préfère `grep` à la navigation, le manuel entier existe déjà en
+texte brut, et il est livré avec le paquet :
 
 ```bash
-info groff --subnodes -o groff.txt
-zcat /usr/share/info/groff.info-2.gz | sed 's/\x1b\[[0-9;]*m//g' | less
+less /usr/share/doc/groff/groff.txt      # déjà là, rien à produire
+info groff --subnodes -o groff.txt       # le reconstruire soi-même
 ```
+
+Les fichiers `/usr/share/info/groff.info-*.gz` se lisent aussi directement,
+après `zcat`. Ce sont des fichiers texte, sans attributs de couleur : rien à
+filtrer avant de les donner à `less`.
 
 ### La documentation de `-mom`
 
@@ -1259,9 +1290,10 @@ du paquet.
 
 ```bash
 less /usr/share/groff/1.23.0/tmac/s.tmac       # -ms, le meilleur cours
-less /usr/share/groff/1.23.0/tmac/mom.tmac     # -mom
+less /usr/share/groff/1.23.0/tmac/om.tmac      # -mom (mom.tmac = talon)
 less /usr/share/groff/1.23.0/font/devps/prologue
-ls   /usr/share/groff/1.23.0/examples/
+ls   /usr/share/doc/groff/              # le manuel en texte, les sources -ms et -me
+ls   /usr/share/doc/groff/examples/     # chem, hdtbl, et un jeu complet pour -mom
 ```
 
 ### Les documents du répertoire de ce chapitre
@@ -1331,6 +1363,17 @@ pic -Tpdf figure.pic | groff -Tpdf > chapitres/04-groff/assets/figure.pdf
 
 Le fichier `house.eps` du répertoire de notes pèse 49 Mo et sert d'exemple à
 `.PSPIC` dans `groffTutorial.ms`. Il n'a pas sa place dans le livre.
+
+Les outils de la chaîne ont été installés dans le conteneur de rédaction pour
+la relecture, et les exemples du chapitre exécutés : groff 1.23.0 avec
+`gropdf`, `soelim`, `preconv`, `tbl`, `pic`, `eqn`, `refer` et `chem` ;
+`rsvg-convert` 2.62.4, qui convertit en PDF les six SVG du chapitre *Codes de
+contrôle et interfaces texte* ; ImageMagick 7.1.2, qui convertit en EPS le
+PNG du clavier ADM-3A ; GNU `m4` 1.4.21, sur lequel les cinq exemples de la
+section *`m4`, le préprocesseur oublié* ont été vérifiés ; `inotifywait`
+4.23.9, `fontforge` 20251009 et `make` 4.4.1. Les deux corrections qui en
+sortent sont déjà dans le texte : `magick` au lieu de `convert`, et des
+citations `m4` de deux caractères au lieu d'une.
 
 Les deux livres cités dans la section *Pour aller plus loin* sont documentés,
 non relus : le contenu annoncé pour *Unix Text Processing* vient du PDF du

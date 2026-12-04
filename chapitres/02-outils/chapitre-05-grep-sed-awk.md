@@ -290,8 +290,8 @@ sed -i 's/a/b/g' *.conf                        # plusieurs fichiers
 
 `-i` n'est pas magique et il n'est pas standard POSIX : GNU sed écrit un
 fichier temporaire et le renomme par-dessus l'original. Trois conséquences
-pratiques, et la troisième a déjà fait perdre des données à beaucoup de monde
-:
+pratiques, et la troisième a déjà fait perdre des données à beaucoup de
+monde :
 
 - le fichier change d'inode, donc les liens physiques sont rompus ;
 - les permissions et le propriétaire sont normalement préservés, mais pas les
@@ -388,8 +388,11 @@ groupes de capture.
 **langage de programmation complet**, spécialisé dans une forme de données —
 des enregistrements découpés en champs. Il a été écrit en 1977 par Alfred Aho,
 Peter Weinberger et Brian Kernighan, dont il porte les initiales, et il est
-resté une référence : son manuel tient en soixante pages, et il n'a eu besoin
-d'aucune refonte depuis cinquante ans.
+resté une référence : son manuel tient en soixante pages, et il n'a connu
+qu'une seule refonte. Elle date de 1985, et c'est elle qui lui a donné les
+fonctions définies par l'utilisateur, les expressions rationnelles dynamiques
+et `getline` — c'est-à-dire une bonne part de ce que ce chapitre utilise.
+Rien d'essentiel n'a bougé depuis.
 
 Sa raison d'être est exactement celle qui manquait à la fin de la section
 *Le texte comme interface commune*. Un flux de
@@ -854,4 +857,5 @@ Mais le seuil est beaucoup plus haut qu'on ne le croit : un grand nombre de
 scripts Python de cent lignes qu'on rencontre en production sont des
 programmes `awk` de dix lignes écrits par quelqu'un qui ne connaissait
 pas `awk`.
+
 ---

@@ -67,9 +67,12 @@ des pipelines qui ne marchent pas.
 
 ### L'inventaire, en une page
 
-Voici l'outillage texte installé d'office sur toute distribution Linux. Aucun
-de ces programmes n'est à installer ; ils font partie de `coreutils`, de
-`findutils`, de `grep`, de `sed` et de `gawk`.
+Voici l'outillage texte d'une distribution Linux ordinaire. L'essentiel n'est
+pas à installer : `coreutils`, `findutils`, `grep`, `sed` et `gawk` donnent le
+tableau à deux exceptions près. `patch` vient de son propre paquet, présent
+le plus souvent mais pas toujours, et `hunspell` demande en plus un
+dictionnaire — `hunspell-fr` pour le français — qui n'est jamais installé
+d'office.
 
 | Outil | Ce qu'il fait |
 |---|---|
@@ -98,9 +101,10 @@ de ces programmes n'est à installer ; ils font partie de `coreutils`, de
 | `strings`, `od`, `xxd` | lit le texte, l'octal et l'hexadécimal d'un binaire |
 | `hunspell` | vérifie l'orthographe, dictionnaires `fr_FR` inclus |
 
-Vingt-cinq programmes, aucun n'excède quelques milliers de lignes de code, et
-leur combinaison couvre à peu près tout ce qu'on demande ordinairement à un
-tableur ou à un script Python de cinquante lignes.
+Trente et un programmes en vingt-quatre lignes de tableau, aucun n'excédant
+quelques milliers de lignes de code, et leur combinaison couvre à peu près
+tout ce qu'on demande ordinairement à un tableur ou à un script Python de
+cinquante lignes.
 
 ### La structure que prend un pipeline
 
@@ -435,8 +439,10 @@ sort -k3,3nr -k1,1 fichier.txt  # champ 3 décroissant, puis champ 1 croissant
 > sur un fichier trié — doit donc forcer `LC_ALL=C`, qui a l'avantage
 > supplémentaire d'être nettement plus rapide. Un affichage destiné à un
 > lecteur humain, au contraire, doit garder la locale de l'utilisateur. Ce
-> point est à vérifier sur une machine disposant de la locale `fr_FR.UTF-8` ;
-> le conteneur de rédaction n'a que `C.UTF-8`.
+> point a été vérifié : la locale `fr_FR.UTF-8` a été installée dans le
+> conteneur de rédaction, et `sort` y place bien `Avion` avant `banane`, et
+> `École` et `évier` à leur place alphabétique au lieu de les rejeter après
+> `zèbre` comme le fait la locale `C`.
 
 ### Dédoublonner et compter : `uniq`
 
@@ -585,7 +591,7 @@ Faut-il `xargs` ou une boucle `for` ? La boucle est plus lisible et gère
 naturellement les noms avec espaces si les variables sont entre guillemets.
 `xargs` gagne sur deux terrains : le parallélisme, et le nombre d'arguments
 — une boucle `for f in *.txt` échoue avec « liste d'arguments trop longue »
-au-delà de quelque dizaines de milliers de fichiers, là où le découpage
+au-delà de quelques dizaines de milliers de fichiers, là où le découpage
 automatique de `xargs` passe sans broncher.
 
 ### Mettre en forme : `fmt`, `fold`, `column`, `expand`
@@ -602,8 +608,8 @@ column -J -N a,b,c            # produire du JSON (util-linux récent)
 ```
 
 `column -t` est l'outil de présentation qui manque à la fin de beaucoup de
-pipelines. Il lit un flux en colonnes et les aligne sur la plus longue valeur
-:
+pipelines. Il lit un flux en colonnes et les aligne sur la plus longue
+valeur :
 
 ```
 $ awk '{print $1","$2","$3}' emp.txt | column -t -s,
@@ -637,7 +643,8 @@ Pour deviner l'encodage d'un fichier inconnu, `file` donne une réponse
 heuristique et `uchardet` une réponse plus fiable. Aucun des deux n'est sûr :
 l'encodage n'est pas dans le fichier, c'est une convention extérieure, et
 c'est exactement le genre d'information qu'un flux d'octets ne porte pas.
-Retenons-le pour 2.8.
+Retenons-le pour la section *Texte contre objets : la comparaison honnête*,
+au chapitre *Fichiers, formats et objets*.
 
 ---
 
@@ -716,10 +723,14 @@ sont les seules à être correctes en dehors de l'anglais :
 | `[[:print:]]`, `[[:cntrl:]]` | imprimables, caractères de contrôle |
 
 > **Note.** `[a-z]` n'est pas `[[:lower:]]`. La plage `a-z` désigne un
-> intervalle dans l'ordre de collation de la locale courante, ce qui veut dire
-> qu'elle peut inclure des majuscules dans certaines locales, et qu'elle
-> n'inclut jamais `é`, `ç` ni `ü`. Pour un texte français, `[[:alpha:]]` est la
-> seule forme correcte :
+> intervalle dans l'ordre de collation de la locale courante, et cet ordre
+> décide seul de son contenu. Mesuré avec GNU grep 3.12 : en `fr_FR.UTF-8`,
+> `[a-z]` retient `é`, `è`, `ç` et `ü`, que la collation française classe avec
+> leur lettre de base, mais ni `A` ni `É` ; en `C.utf8`, elle se réduit aux
+> vingt-six lettres sans accent alors que `[[:lower:]]` y garde les
+> accentuées ; en locale `C`, les deux formes valent les vingt-six lettres.
+> Autrement dit `[a-z]` ne désigne pas le même ensemble sur deux machines.
+> Pour un texte français, `[[:alpha:]]` est la seule forme correcte :
 >
 > ```
 > $ echo "Été 2026" | grep -o '[[:alpha:]]*' | head -1
@@ -727,8 +738,12 @@ sont les seules à être correctes en dehors de l'anglais :
 > ```
 >
 > Le résultat ci-dessus a été obtenu en locale `C.UTF-8`, où les classes POSIX
-> sont déjà conscientes de l'Unicode. Le comportement exact en `fr_FR.UTF-8`
-> reste à vérifier sur une machine qui dispose de cette locale.
+> sont déjà conscientes de l'Unicode. En `fr_FR.UTF-8`, le résultat est le
+> même, `Été`. C'est en locale `C` tout court que la ligne se casse : elle
+> affiche `t`, parce que `É` n'y est pas une lettre, que la première
+> correspondance est donc vide, et que `grep -o` saute les correspondances
+> vides jusqu'à trouver la suivante. La locale ne décide pas seulement de
+> l'affichage, elle décide de ce qui compte comme une lettre.
 
 ### La gourmandise, et comment la dompter
 
@@ -747,7 +762,8 @@ correct, l'attente était fausse. Deux remèdes :
 echo '<b>gras</b> et <i>italique</i>' | sed -E 's/<[^>]*>//g'
 # gras et italique
 echo '<b>gras</b> et <i>italique</i>' | grep -oP '<.*?>' | head -2
-# <b>  </b>
+# <b>
+# </b>
 ```
 
 Le premier remède, `[^>]*`, est le bon réflexe : au lieu de demander
@@ -788,4 +804,5 @@ peuvent partir en temps exponentiel sur des motifs à quantificateurs
 imbriqués. Les moteurs de `grep` et d'`awk`, eux, construisent un automate
 déterministe et restent linéaires, au prix de l'absence d'assertions — ce qui
 explique pourquoi `grep` sans `-P` est à la fois plus limité et plus robuste.
+
 ---

@@ -98,8 +98,8 @@ Emacs contient un émulateur de terminal, et cet émulateur est écrit en Lisp.
 Le fichier qui l'implémente fait 4774 lignes :
 
 ```bash
-wc -l /usr/share/emacs/30.2/lisp/term.el
-# 4774 /usr/share/emacs/30.2/lisp/term.el
+zcat /usr/share/emacs/30.2/lisp/term.el.gz | wc -l
+# 4774
 ```
 
 Ce que ces 4774 lignes font est exactement ce que décrit le chapitre *Codes de
@@ -187,13 +187,17 @@ emacs -Q --batch --eval '
        (princ (magit-git-string "rev-parse" "--short" "HEAD"))
        (terpri)
        (princ (format "%S" (magit-git-lines "status" "--porcelain"))))'
-# 0117cc4
-# ("?? .claude/")
+# f0fd48f
+# (" M chapitres/01-bash/chapitre-01-shell-session.md" …
+#  "?? RELECTURE.md")
 ```
 
-Les deux réponses sont justes : `0117cc4` est bien la révision courante du
-dépôt du livre, et le seul élément non suivi est bien le répertoire de travail
-de l'agent. Le journal du script montre par où elles sont passées :
+Les deux réponses sont justes : `f0fd48f` est bien la révision courante du
+dépôt du livre, et les fichiers annoncés modifiés sont bien les chapitres en
+cours de relecture le jour de la mesure, le fichier non suivi étant le plan de
+cette relecture. La seconde réponse change donc à chaque exécution : c'est
+l'état d'un répertoire de travail, pas une constante. Le journal du script
+montre par où ces réponses sont passées :
 
 ```
 --no-pager --literal-pathspecs -c core.preloadindex=true
@@ -325,22 +329,30 @@ L'autre moitié d'Emacs ne se raccorde à rien. Elle réimplémente.
 
 `eshell` n'est pas un émulateur de terminal, et ce n'est pas `bash` lancé dans
 un tampon. C'est un interpréteur de ligne de commande écrit en Lisp, avec ses
-propres commandes internes. Dans l'Emacs de mesure, cinquante-deux commandes
+propres commandes internes. Dans l'Emacs de mesure, cinquante-six commandes
 portent un nom de la forme `eshell/`*nom*, c'est-à-dire sont implémentées en
 Lisp et non déléguées au programme du même nom :
 
 ```bash
 emacs -Q --batch --eval '
-(progn (require (quote eshell)) (require (quote em-ls))
-       (require (quote em-unix)) (require (quote em-basic))
+(progn (require (quote eshell)) (require (quote esh-module))
+       (dolist (m eshell-modules-list)
+         (require (intern (concat "em-" (substring (symbol-name m) 7)))))
        (let ((n 0))
          (mapatoms (lambda (s)
            (when (and (fboundp s)
                       (string-prefix-p "eshell/" (symbol-name s)))
              (setq n (1+ n)))))
          (princ n)))'
-# 52
+# 56
 ```
+
+Le détour par `eshell-modules-list` n'est pas une coquetterie : il charge
+exactement les modules qu'une session `eshell` charge. Charger `eshell` seul
+n'en donnerait que six, et charger tous les fichiers `em-*` du répertoire en
+donnerait soixante-neuf, dont `sudo` et `doas` que personne n'active par
+défaut. Le chiffre dépend de ce qu'on charge, et c'est la session réelle qui
+est la bonne référence.
 
 Parmi elles : `ls`, `cat`, `grep`, `cd`, `echo`, `rm`, `du`, `diff`, `time`.
 Ce sont les commandes des chapitres *Le texte, les filtres et les motifs* et
@@ -363,7 +375,7 @@ appris de `ls` dans la deuxième partie de ce livre n'est donc valable
 là-dedans qu'approximativement. Ensuite chaque réimplémentation est une
 promesse de suivre l'original : les options que `coreutils` ajoutera, les
 comportements qu'il corrigera, il faudra les refaire ici, ou vivre avec
-l'écart. Cinquante- deux commandes, cinquante-deux promesses.
+l'écart. Cinquante-six commandes, cinquante-six promesses.
 
 ### eww et shr, un navigateur en Lisp
 
@@ -371,11 +383,12 @@ l'écart. Cinquante- deux commandes, cinquante-deux promesses.
 fait par `shr`. Les deux fichiers ensemble font près de six mille lignes :
 
 ```bash
-wc -l /usr/share/emacs/30.2/lisp/net/eww.el \
-      /usr/share/emacs/30.2/lisp/net/shr.el
-# 2937 eww.el
-# 2861 shr.el
+zcat /usr/share/emacs/30.2/lisp/net/eww.el.gz | wc -l   # 2937
+zcat /usr/share/emacs/30.2/lisp/net/shr.el.gz | wc -l   # 2861
 ```
+
+Les sources Lisp sont livrées comprimées sur cette distribution, d'où le
+`zcat` : `wc -l` sur le `.el` échouerait, le fichier n'existe pas sous ce nom.
 
 Six mille lignes de Lisp pour obtenir un navigateur qui ne lit ni CSS complet
 ni JavaScript, et qui n'affichera jamais une application Web. Pour lire une
@@ -409,8 +422,8 @@ remplace, mais à ce qu'elle laisse dehors. `org` laisse un fichier texte.
 
 Un dernier chiffre pour mesurer l'habitat. Dans un Emacs lancé sans
 configuration, avant qu'aucun paquet ne soit chargé, il y a déjà
-douze mille six cent quatre-vingt-dix-neuf fonctions définies et
-trois mille quatre cent trente-huit commandes nommées :
+huit mille sept cent soixante-dix-neuf fonctions définies et
+trois mille quarante-neuf commandes nommées :
 
 ```bash
 emacs -Q --batch --eval '
@@ -420,8 +433,8 @@ emacs -Q --batch --eval '
        (let ((n 0)) (mapatoms (lambda (s) (when (fboundp s)
                                             (setq n (1+ n)))))
          (princ (format "fonctions : %d\n" n))))'
-# commandes : 3438
-# fonctions : 12699
+# commandes : 3049
+# fonctions : 8779
 ```
 
 Ce sont les dimensions de l'intérieur. Et comme on va le voir, ce chiffre est
@@ -507,8 +520,8 @@ sections.
 
 ## 13.5 L'agent extérieur
 
-La question est simple : quelque chose d'extérieur à Emacs peut-il le piloter
-?
+La question est simple : quelque chose d'extérieur à Emacs peut-il le
+piloter ?
 
 La réponse est oui, et le mécanisme est public. Un Emacs lancé en service
 écoute sur une socket, et le programme `emacsclient` lui envoie des
@@ -523,14 +536,18 @@ emacsclient -s livre --eval '(length (buffer-list))'
 # 5
 emacsclient -s livre \
   --eval '(length (all-completions "" obarray (quote commandp)))'
-# 3106
+# 3055
 ```
 
 Ces trois réponses disent trois choses. La première, que le canal fonctionne.
 La deuxième, que l'état interne est interrogeable du dehors. La troisième, que
-trois mille cent six commandes de ce processus sont nommées, donc listables,
-donc appelables par leur nom depuis l'extérieur — sans souris, sans fenêtre,
-sans écran.
+trois mille cinquante-cinq commandes de ce processus sont nommées, donc
+listables, donc appelables par leur nom depuis l'extérieur — sans souris, sans
+fenêtre, sans écran.
+
+Six de plus que les trois mille quarante-neuf comptées plus haut : un Emacs
+lancé en service charge `server.el` et ce qui va avec. L'écart est la mesure
+de ce que coûte le fait d'être joignable.
 
 C'est beaucoup plus que ce qu'offre une application de bureau ordinaire, et
 cela découle directement de la matière choisie : parce que tout est du texte
@@ -542,11 +559,11 @@ propriété qui compte : ce qui se passe est inspectable et traçable, et un
 humain peut relire ce qu'une machine a fait.
 
 Mais il faut regarder la nature de ce canal, parce que la loi de la section
-précédente s'y applique sans pitié. Le port d'entrée d'Emacs n'est pas pauvre
-: c'est « évalue cette expression Lisp dans mon processus ». Pour l'utiliser
-utilement, il faut connaître le langage, les noms des fonctions, la forme de
-l'état interne, et savoir dans quel tampon on se trouve. L'accord est aussi
-large que le programme tout entier.
+précédente s'y applique sans pitié. Le port d'entrée d'Emacs n'est pas
+pauvre : c'est « évalue cette expression Lisp dans mon processus ». Pour
+l'utiliser utilement, il faut connaître le langage, les noms des fonctions, la
+forme de l'état interne, et savoir dans quel tampon on se trouve. L'accord est
+aussi large que le programme tout entier.
 
 Comparons avec le dehors. Pour piloter `git`, il suffit de savoir écrire des
 arguments et de lire des lignes ; la sortie `--porcelain` est documentée et
@@ -635,7 +652,7 @@ et l'un d'eux est devenu la meilleure interface de l'outil qu'il pilote sans
 que cet outil change.
 
 Emacs coûte là où il remplace le dehors par du Lisp. `eshell` et `eww` sont
-des réussites internes et des dettes externes : cinquante-deux commandes à
+des réussites internes et des dettes externes : cinquante-six commandes à
 suivre, six mille lignes pour un rendu qui ne rattrapera pas le Web. Le prix
 est toujours le même — ce qui est gagné en uniformité à l'intérieur est perdu
 en maintenance à la frontière.
@@ -674,10 +691,10 @@ librement disponible. Il énonce l'extensibilité comme choix d'architecture, à
 une date où l'éditeur ne tournait que sur des terminaux.
 
 **La spécification du *Language Server Protocol*.** Sur
-`microsoft.github.io/language-server-protocol`. À lire pour une raison précise
-: voir à quoi ressemble un accord conçu pour être respecté par des éditeurs
-rivaux, et constater que son transport par défaut est l'entrée et la sortie
-standard d'un processus fils.
+`microsoft.github.io/language-server-protocol`. À lire pour une raison
+précise : voir à quoi ressemble un accord conçu pour être respecté par des
+éditeurs rivaux, et constater que son transport par défaut est l'entrée et la
+sortie standard d'un processus fils.
 
 **Du côté de la chaîne.** La documentation de `git status --porcelain`, dans
 `git-status(1)`, qui dit explicitement que ce format est destiné aux
@@ -696,17 +713,18 @@ faites dans des conditions qu'il faut dire.
 **Exécutés et vérifiés** dans l'environnement de rédaction : la chaîne de
 version d'Emacs ; la trace des appels à `git` par `magit`, obtenue en pointant
 `magit-git-executable` sur un script de journalisation, avec les deux réponses
-citées (`0117cc4` et `("?? .claude/")`) ; la valeur de
+citées, `f0fd48f` et la liste des chapitres en cours de relecture ; la
+valeur de
 `insert-directory-program` et la trace des appels à `ls` par `dired` ; le
 nombre de méthodes `tramp` et les trois programmes cités ; le décompte des
-cinquante-deux commandes `eshell/` et la présence de `ls`, `cat`, `grep`,
+cinquante-six commandes `eshell/` et la présence de `ls`, `cat`, `grep`,
 `cd`, `echo`, `rm`, `du`, `diff` et `time` parmi elles ; les décomptes de
 lignes de `term.el`, `eww.el` et `shr.el` ; la valeur de `term-term-name` et
-l'existence du fichier `terminfo` `eterm-color` dans le répertoire de données
-; les décomptes de commandes et de fonctions ; le chargement de `term`,
-`eshell`, `eww`, `dired`, `tramp`, `eglot`, `gnus` et `org` ; le nombre
-d'entrées de `eglot-server-programs` et le contenu de l'entrée Rust ; et les
-trois appels `emacsclient --eval` contre un Emacs lancé en service.
+l'existence du fichier `terminfo` `eterm-color` dans le répertoire de
+données ; les décomptes de commandes et de fonctions ; le chargement de
+`term`, `eshell`, `eww`, `dired`, `tramp`, `eglot`, `gnus` et `org` ; le
+nombre d'entrées de `eglot-server-programs` et le contenu de l'entrée Rust ;
+et les trois appels `emacsclient --eval` contre un Emacs lancé en service.
 
 **Condition à déclarer, ou à corriger avant publication.** L'Emacs de mesure
 n'est pas une installation ordinaire : le conteneur de rédaction n'a pas les
@@ -733,7 +751,13 @@ d'écran n'a été produite, et aucune interaction clavier n'a été exercée :
   pour Emacs » est celle du manuel `coreutils`, à citer exactement ;
 - le nombre de méthodes `tramp` et le nombre d'entrées de
   `eglot-server-programs`, qui varient d'une version à l'autre : reprendre les
-  chiffres sur la version qui sera citée dans le livre ;
+  chiffres sur la version qui sera citée dans le livre. Tous deux revérifiés
+  sur Emacs 30.2 au moment de la relecture : trente-sept et cinquante-deux,
+  inchangés ;
+- la sortie `git status --porcelain` citée dans la section *L'agent
+  extérieur*, qui est l'état d'un répertoire de travail à un instant donné :
+  la refaire juste avant publication, ou la remplacer par un dépôt d'exemple
+  créé sur place ;
 - la référence de l'AI Memo 519a de Stallman, titre et numéro exacts ;
 - la date et l'état de la spécification du *Language Server Protocol*,
   pour les mêmes raisons que dans le chapitre précédent — le modèle qui a

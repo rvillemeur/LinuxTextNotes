@@ -299,8 +299,16 @@ c'est pourquoi `ls | cat` ne colore pas sa sortie.
 [[ -n $var && -f $var ]] && echo "$var est un fichier"
 [[ -b $var || -c $var ]] && echo "$var est un périphérique"
 [[ $var = img* && ($var = *.png || $var = *.jpg) ]] && echo "image img*"
-[[ $(date) =~ ^ven\ ...\ 13 ]] && echo "vendredi 13 !"
+[[ $(LC_ALL=C date +'%a %d') = "Fri 13" ]] && echo "vendredi 13 !"
 ```
+
+La dernière ligne mérite un mot, parce qu'elle contient un piège que ce livre
+rencontrera plusieurs fois. Comparer une date à du texte oblige à fixer la
+locale. Sans `LC_ALL=C`, `date` écrit `ven. 13 nov. 2026` sur une machine
+française et `Fri 13 Nov 2026` sur une machine anglaise, et le test ne vaut
+que pour celle qui l'a vu naître. On fige donc le format avec `LC_ALL=C`, et
+l'on compare à `Fri` — l'anglais n'est pas ici une préférence, c'est la seule
+valeur sur laquelle on puisse compter. Le message, lui, reste en français.
 
 ### Les structures de contrôle
 

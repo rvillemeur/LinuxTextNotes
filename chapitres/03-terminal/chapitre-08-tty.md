@@ -20,11 +20,12 @@ fils, et d'une imprimante à bande de papier. Son travail était de distribuer
 les cours de la bourse à distance, en temps réel.
 
 Ce ticker a évolué vers une machine plus rapide, travaillant sur un code à
-sept bits qui deviendra l'ASCII : le *téléimprimeur*, en anglais **teletype**,
-abrégé en **TTY**. Les téléimprimeurs ont formé un réseau mondial, le Telex,
-utilisé pour les télégrammes commerciaux. À ce stade, aucun ordinateur dans le
-tableau : des machines à écrire qui se parlent entre elles, par paires de
-fils.
+cinq bits — le Baudot, puis sa variante normalisée ITA2 : le *téléimprimeur*,
+en anglais **teletype**, abrégé en **TTY**. L'ASCII, codé sur sept bits,
+n'arrive qu'en 1963, bien après ces machines. Les téléimprimeurs ont formé un
+réseau mondial, le Telex, utilisé pour les télégrammes commerciaux. À ce
+stade, aucun ordinateur dans le tableau : des machines à écrire qui se parlent
+entre elles, par paires de fils.
 
 Un téléimprimeur fonctionne par symétrie. D'un côté, il lit les touches,
 encode chaque caractère, et l'envoie sur le fil. De l'autre, il reçoit des
@@ -75,15 +76,17 @@ position mécanique irréversible, c'est une adresse.
 
 Le VT100 n'a pas inventé les séquences d'échappement, mais il les a imposées.
 Son jeu de commandes — hérité et normalisé plus tard sous le nom ANSI, puis
-ECMA-48 — est devenu le dialecte commun. Quarante-cinq ans plus tard, votre
-émulateur de terminal l'interprète encore, et c'est la raison pour laquelle la
-variable d'environnement `TERM` vaut souvent `xterm-256color` : un descendant
-revendiqué du VT100.
+ECMA-48 — est devenu le dialecte commun. Près de cinquante ans plus tard,
+votre émulateur de terminal l'interprète encore, et c'est la raison pour
+laquelle la variable d'environnement `TERM` vaut souvent `xterm-256color` : un
+descendant revendiqué du VT100.
 
 Les téléimprimeurs physiques et les terminaux vidéo ont pratiquement disparu.
 Ce qui reste porte leur nom et leur forme. Comme l'écrit Linus Åkesson dans «
 The TTY demystified », l'article qui a inspiré ce chapitre, l'héritage de ces
-vieilles bêtes en fonte continue de rôder sous la surface. Le même auteur
+« vieilles bêtes en fonte » continue de rôder sous la surface. L'image est de
+lui, et elle parle de l'encombrement de ces machines, non du métal dont elles
+étaient faites. Le même auteur
 prévient son lecteur dès l'introduction : ce que vous allez voir n'est pas
 particulièrement élégant. Il appelle le sous-système tty « un petit fouillis
 tortueux de cas particuliers », tout en rappelant qu'il est central dans la
@@ -195,8 +198,8 @@ les programmes qui ne font pas mieux.
 
 En haut, le **pilote tty** (`drivers/tty/tty_io.c`). Il ne transforme pas les
 octets. Il tient ce qui n'est pas de l'octet : la gestion de **session**, le
-**contrôle des tâches**, et la **génération des signaux**. C'est la couche
-dont la section *Session, groupes de processus, terminal de contrôle* est
+**contrôle des tâches**, et la **génération des signaux**. C'est la couche à
+laquelle la section *Session, groupes de processus, terminal de contrôle* est
 entièrement consacrée.
 
 Åkesson insiste sur un point qu'il faut retenir : le pilote tty est un objet
@@ -507,8 +510,9 @@ En pratique, aujourd'hui :
 - `kmscon` ouvre directement le périphérique DRM/KMS de la carte graphique, et
   dessine lui-même les caractères. Il ne dépend d'aucune bibliothèque
   graphique, seulement de `libdrm` ;
-- l'émulation de terminal proprement dite — l'automate VT100 à VT520 décrit en
-  3.5 — est assurée par la bibliothèque **`libtsm`**, en espace utilisateur ;
+- l'émulation de terminal proprement dite — l'automate VT100 à VT520 décrit au
+  chapitre *Codes de contrôle et interfaces texte* — est assurée par la
+  bibliothèque **`libtsm`**, en espace utilisateur ;
 - `kmscon` **occupe** malgré tout un terminal virtuel du noyau, qu'on lui
   désigne par `--vt=ttyN`, et il passe par les API VT du noyau pour la
   commutation. Sa page de manuel dit qu'il « remplace la console Linux sur ce
@@ -545,8 +549,9 @@ La conséquence est structurelle, et c'est elle qui compte pour ce chapitre :
 **les trois familles deviennent deux**. Le terminal série reste à part, parce
 que les octets viennent d'un câble. Tout le reste — console locale, fenêtre de
 bureau, session `ssh`, `tmux` — devient un programme en espace utilisateur
-au-dessus d'un pseudo-terminal. La solution inventée pour les fenêtres
-graphiques en 1983 finit par absorber la console du noyau.
+au-dessus d'un pseudo-terminal. La solution inventée au début des années
+quatre-vingt pour les connexions réseau autant que pour les fenêtres
+graphiques finit par absorber la console du noyau.
 
 Ce qui, au passage, valide l'architecture décrite à la section
 *Anatomie d'un tty : trois couches, un seul nom*. Rien au-dessus de la
@@ -780,10 +785,20 @@ substitution longue est en cours, et vous appuyez sur `Ctrl-Z`.
    du job le groupe de premier plan, puis il envoie `SIGCONT` au groupe. Le
    redessin réussit, parce que cette fois l'éditeur est bien au premier plan.
 
-Cet enchaînement est la meilleure illustration de la remarque faite plus haut
-: le pilote tty est passif. Rien dans ces cinq étapes n'est décidé par le
+Cet enchaînement est la meilleure illustration de la remarque faite plus
+haut : le pilote tty est passif. Rien dans ces cinq étapes n'est décidé par le
 noyau. Le shell sauvegarde, restaure, s'installe, signale ; l'éditeur
 intercepte, range, s'arrête, redessine. Le noyau ne fait que transporter — et
 produire les signaux qu'on lui a demandé de produire.
 
 ---
+
+> **Note de production.** Les quatre illustrations de ce chapitre sont au
+> format SVG dans `chapitres/03-terminal/tty/`, dans l'ordre où elles
+> apparaissent : `pile-tty-flux-octets.svg`,
+> `trois_familles_de_tty_linux.svg`, `pile-tty-bash-tui.svg` et
+> `ssh_sshd_pty_chain.svg`. groff `-mom` ne prend pas le SVG : il faut les
+> convertir en PDF dans `chapitres/03-terminal/assets/` avant la
+> compilation, avec `rsvg-convert -f pdf -o assets/nom.pdf tty/nom.svg`,
+> puis les référencer par la macro `.ILLUSTRATION`. La conversion des quatre
+> fichiers a été vérifiée avec rsvg-convert 2.62.4.

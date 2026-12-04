@@ -54,12 +54,15 @@ Le livre que vous lisez est composé avec groff, paquet de macros `-mom`,
 sortie PDF. Sa source est une arborescence de fichiers texte :
 
 ```
-main.mom                  ← fichier maître : métadonnées, appels .so
-style.mom                 ← mise en page, macros maison
-chapitres/01-bash/index.mom
-chapitres/02-outils/index.mom
-chapitres/03-terminal/index.mom
-chapitres/04-groff/index.mom
+main.mom                       ← fichier maître : métadonnées, appels .so
+style.mom                      ← mise en page, macros maison
+chapitres/00-avant-propos/     ← avant-propos
+chapitres/01-bash/             ← ouverture de partie + trois chapitres
+chapitres/02-outils/           ← ouverture de partie + quatre chapitres
+chapitres/03-terminal/         ← ouverture de partie + deux chapitres
+chapitres/04-groff/            ← ouverture de partie + deux chapitres
+chapitres/05-epreuve/          ← ouverture de partie + deux chapitres
+chapitres/99-conclusion/       ← conclusion, hors partie
 ```
 
 La commande qui produit le PDF tient sur une ligne :
@@ -187,8 +190,18 @@ position 4 : BI
 ```
 
 Romain, italique, gras, gras italique : les quatre polices du disque de 1973,
-aux mêmes places. Demander la position 5 donne encore, en 2026,
-`warning: no font mounted at position 5`.
+aux mêmes places. À l'écran, les trois dernières lignes sortent réellement
+dans leur police, car `grotty` traduit les changements de police en attributs
+de terminal.
+
+> **Note.** Toutes les sorties terminal de ce chapitre sont données ici
+> débarrassées de ces attributs. Pour obtenir le même texte nu, il y a deux
+> voies : `GROFF_NO_SGR=1 groff -Tascii fichier | col -b`, qui demande le
+> vieux surlignage par retour arrière puis le supprime, ou un filtre sur les
+> séquences, `groff -Tutf8 fichier | sed 's/\x1b\[[0-9;]*m//g'`.
+
+Demander la position 5 donne encore, en 2026, `warning: no font mounted at
+position 5`.
 
 Le CAT impose aussi des tailles de corps discrètes, prises dans une liste, et
 un jeu de caractères limité. Et les noms de requêtes de `troff` font deux
@@ -256,9 +269,11 @@ seul domaine, dont le compilateur produit l'entrée du gros programme.
 
 La section *Les préprocesseurs, ou l'art des petits langages* détaille ces
 outils. Ce qu'il faut retenir ici, c'est la date :
-cette méthode est formulée et appliquée dix ans avant que le mot *pipeline*
-devienne courant en informatique, et trente ans avant que les « langages
-dédiés » deviennent un sujet d'articles.
+`eqn` est de 1974, un an après les tubes, et la méthode est donc exactement
+contemporaine du mécanisme qui la rend possible. Il faudra en revanche douze
+ans pour que les « petits langages » deviennent un sujet d'article : Jon
+Bentley leur consacre sa chronique *Programming Pearls* d'août 1986 dans les
+*Communications of the ACM*, et c'est `pic` qu'il prend pour exemple.
 
 ### 1990 — groff, la réimplémentation libre
 
@@ -452,9 +467,19 @@ tbl t.tr | groff -Tutf8            # sans conversion
 groff -k -t -Tutf8 t.tr            # avec conversion
 ```
 
-Le premier appel produit `warning: character with input code 195 not defined`,
-et le tableau s'affiche avec des trous : `Rle`, `schmas`. Le second produit le
-tableau correct. Un seul caractère d'option sépare les deux.
+Le premier appel ne proteste pas. Il affiche `RÃ´le` et `schÃ©mas` : chaque
+octet du couple UTF-8 a été pris pour un caractère, et le périphérique `utf8`
+sait les redessiner un par un. Le second produit le tableau correct. Un seul
+caractère d'option sépare les deux, et seul le résultat le dit.
+
+Le même oubli sur un périphérique sans accents, `-Tascii`, se présente
+autrement : `troff` avertit, `warning: character with input code 195 not
+defined`, et le tableau s'affiche avec des trous, `Rle` et `schmas`. Ajouter
+`-k` n'y change rien d'autre que le message, qui devient `warning: special
+character '^o' not defined` — la conversion a bien eu lieu, c'est la police
+du périphérique qui n'a pas le caractère. Un avertissement d'encodage se lit
+donc à deux niveaux : l'entrée a-t-elle été convertie, et la sortie
+sait-elle représenter le résultat.
 
 ### Lire le journal
 
@@ -476,7 +501,7 @@ sens :
 | `cannot break line` | mot ou bloc plus large que la longueur de ligne |
 | `can't find special character` | caractère absent de la police du périphérique |
 | `no font mounted at position N` | `.ft N` au-delà des quatre positions par défaut |
-| `macro 'X' not defined` | paquet de macros oublié, ou faute de frappe |
+| `macro 'X' not defined` | paquet de macros oublié, ou faute de frappe ; n'apparaît qu'avec `-ww` |
 | `cannot select font 'X'` | nom de police inconnu du périphérique |
 | `warning: table wider than line width` | tableau à réduire, ou `.ll` à élargir |
 
@@ -611,8 +636,10 @@ n'importe quel endroit d'une ligne. Elle agit sans rompre le flux.
 \[mu]                       caractère nommé : ×
 \[bu]                       puce
 \(em                        tiret cadratin
-\~                          espace insécable
-\ (antislash espace)        espace fine insécable
+\~                          espace insécable, ajustable à la justification
+\ (antislash espace)        espace insécable, non ajustable
+\^                          espace fine insécable (1/12 de cadratin)
+\|                          espace insécable (1/6 de cadratin)
 \n[.ll]                     valeur d'un registre numérique
 \*[VERSION]                 valeur d'une chaîne
 \w'texte'                   largeur du texte, en unités
@@ -648,7 +675,8 @@ Corollaire pratique, qui épargne beaucoup de temps : si vous voulez changer
 quelque chose *au milieu d'une phrase*, cherchez un échappement. Si vous
 voulez changer quelque chose *entre deux paragraphes*, cherchez une requête ou
 une macro. Se tromper de niveau donne des résultats incompréhensibles — un
-`.ft B` au milieu d'une phrase rompt la ligne et casse le paragraphe en deux.
+`.sp` au milieu d'une phrase rompt la ligne et ouvre un blanc au beau milieu
+du paragraphe.
 
 ### Les registres, mémoire de la machine
 
@@ -848,23 +876,25 @@ de restructurer chaque fichier de chapitre. Le compromis retenu est l'en-tête
 automatique en haut de la première page.
 
 Ces deux décisions sont documentées en commentaire dans la source, à l'endroit
-exact où elles s'appliquent. C'est une méthode, et elle vaut au-delà de groff
-: quand un outil impose un compromis, le commentaire va là où quelqu'un se
-posera la question, pas dans un fichier de notes séparé.
+exact où elles s'appliquent. C'est une méthode, et elle vaut au-delà de
+groff : quand un outil impose un compromis, le commentaire va là où quelqu'un
+se posera la question, pas dans un fichier de notes séparé.
 
 ### Dessous : `-ms` est du groff ordinaire
 
-Le meilleur moyen de comprendre un paquet est de le lire. Les sources sont là
-:
+Le meilleur moyen de comprendre un paquet est de le lire. Les sources sont
+là :
 
 ```bash
 ls /usr/share/groff/1.23.0/tmac/
-less /usr/share/groff/1.23.0/tmac/s.tmac       # -ms
-less /usr/share/groff/1.23.0/tmac/mom.tmac     # -mom
+less /usr/share/groff/1.23.0/tmac/s.tmac       # -ms,  2 177 lignes
+less /usr/share/groff/1.23.0/tmac/om.tmac      # -mom, 24 571 lignes
 ```
 
-`s.tmac` fait quelques milliers de lignes de groff lisible, abondamment
-commenté, et c'est le meilleur cours de programmation groff disponible. On y
+Attention au nom : `mom.tmac` n'est qu'un talon de trois lignes, qui charge
+`om.tmac` d'un `.do mso`. C'est ce dernier, 24 571 lignes, qui contient le
+paquet. `s.tmac` fait 2 177 lignes de groff lisible, abondamment commenté, et
+c'est le meilleur cours de programmation groff disponible. On y
 découvre les conventions de nommage internes du paquet : le préfixe `@` pour
 les macros privées — `@NH`, `@AU`, `@error` — et des espaces de noms en
 suffixe pour les registres, `nh*hl` pour le niveau de titre courant,
@@ -991,10 +1021,10 @@ lit l'état dans un registre à soi, on modifie, et la macro de fermeture
 restaure.
 
 **Préfixage des noms**. Tout registre interne porte un préfixe qui identifie
-son propriétaire, avec un séparateur que personne n'utilise dans un nom public
-: `enc*in`, `nh*hl`, `pg@bottom`. Les caractères `*`, `@` et `:` sont les
-séparateurs traditionnels, parce qu'ils ne gênent pas l'analyseur et qu'ils
-signalent au lecteur « ceci est privé ».
+son propriétaire, avec un séparateur que personne n'utilise dans un nom
+public : `enc*in`, `nh*hl`, `pg@bottom`. Les caractères `*`, `@` et `:` sont
+les séparateurs traditionnels, parce qu'ils ne gênent pas l'analyseur et
+qu'ils signalent au lecteur « ceci est privé ».
 
 Corollaire à ne pas oublier : ne définissez jamais une macro portant le nom
 d'une requête que les outils eux-mêmes envoient. Définir `.sp`, `.ft` ou `.ll`
@@ -1215,3 +1245,21 @@ Les paquets livrés avec groff appliquent exactement ces quatre règles, à une
 autre échelle. `s.tmac` est le même code que `style.mom`, en plus long.
 
 ---
+
+## Note de production
+
+Tous les exemples de ce chapitre ont été exécutés avec groff 1.23.0 installé
+dans le conteneur de rédaction, pilote `gropdf` compris, ainsi que `soelim`,
+`preconv`, `tbl`, `pic`, `eqn`, `refer` et `chem`. Les numéros de version et
+les sorties citées sont donc ceux de cette installation.
+
+Le chapitre n'a aucune illustration et n'en demande pas : ses figures sont
+les blocs de code eux-mêmes. Les quatre figures de la partie sont listées
+dans la note de production du chapitre *La machine à mettre en page*.
+
+L'arbre de la section *La mise en abyme* décrit l'état réel du dépôt, où les
+chapitres sont des brouillons Markdown sous `chapitres/`. La conversion en
+`.mom` — un `index.mom` par répertoire, appelé par `.so` depuis `main.mom` —
+est une étape de production à venir, décidée après la relecture du texte. La
+macro `.PARTIE` de `style.mom` et les lignes `.so` de `main.mom` restent donc
+à écrire, et l'arbre est à revérifier à ce moment-là.

@@ -130,9 +130,9 @@ fil du texte est un raisonnement, pas un parcours de certification.
 
 ## Comment ce livre est organisé
 
-Cinq parties, douze chapitres. Chaque partie correspond à une couche de
-l'environnement, et l'ordre proposé construit progressivement un modèle mental
-du système ; chaque chapitre, en revanche, se laisse lire seul.
+Cinq parties, treize chapitres et une conclusion. Chaque partie correspond à
+une couche de l'environnement, et l'ordre proposé construit progressivement un
+modèle mental du système ; chaque chapitre, en revanche, se laisse lire seul.
 
 **Partie I — Le shell.** Ce que fait bash, dans l'ordre où on le rencontre.
 Le chapitre *Le shell et la session* traite de ce qui existe avant la commande
@@ -142,15 +142,15 @@ entrées et des sorties, c'est-à-dire le mécanisme dont tout le reste du livre
 dépend. Le chapitre *Processus, orchestration et signaux* traite de ce qui se
 passe une fois la commande lancée, et de ce que bash sait mal faire.
 
-**Partie II — Les outils en ligne de commande.** Bash n'exécute rien lui-même
-; la matière du travail est dans les programmes qu'il appelle. Le chapitre *Le
-texte, les filtres et les motifs* établit le contrat commun et les expressions
-régulières. Le chapitre *`grep`, `sed` et `awk`* traite des trois outils qui
-portent l'essentiel du travail sur le texte. Le chapitre *Fichiers, formats et
-objets* aborde ce qui n'est pas du texte, et regarde en face l'objection
-sérieuse : un flux d'octets porte moins d'information qu'un objet typé. Le
-chapitre *Piloter le système* montre jusqu'où la même interface pauvre permet
-de commander la machine entière — et où elle s'essouffle.
+**Partie II — Les outils en ligne de commande.** Bash n'exécute rien
+lui-même ; la matière du travail est dans les programmes qu'il appelle. Le
+chapitre *Le texte, les filtres et les motifs* établit le contrat commun et
+les expressions régulières. Le chapitre *`grep`, `sed` et `awk`* traite des
+trois outils qui portent l'essentiel du travail sur le texte. Le chapitre
+*Fichiers, formats et objets* aborde ce qui n'est pas du texte, et regarde en
+face l'objection sérieuse : un flux d'octets porte moins d'information qu'un
+objet typé. Le chapitre *Piloter le système* montre jusqu'où la même interface
+pauvre permet de commander la machine entière — et où elle s'essouffle.
 
 **Partie III — Le terminal.** Le chapitre *Du télétype au pseudo-terminal*
 remonte l'histoire, puis décrit la pile du noyau, les trois façons d'obtenir
@@ -169,7 +169,10 @@ réelle et face à ses concurrents de 2026.
 l'IA* énonce les limites sans les adoucir, explique pourquoi un agent logiciel
 pilote une machine en ligne de commande, et décrit le déplacement qui en
 résulte : la valeur a quitté la mémorisation des commandes pour se porter sur
-leur vérification.
+leur vérification. Le chapitre *Emacs, ou le texte comme habitat* prend le
+contre-pied : un système qui applique le même principe à l'intérieur de
+lui-même, et ce que cette autre architecture gagne et perd à sa frontière avec
+le dehors. Une conclusion, hors partie, reprend le fil de l'ensemble.
 
 Deux parcours plus courts, pour qui n'a pas le temps de tout lire. Pour
 comprendre le mécanisme sans entrer dans les outils : la première partie, puis
@@ -230,7 +233,7 @@ commentaire à droite ou sous la commande :
 ```bash
 # Combien de lignes dans ce fichier ?
 wc -l avant-propos.md
-# 260 avant-propos.md
+# 287 avant-propos.md
 ```
 
 Une invite `$` en tête de ligne signale une commande à taper comme utilisateur

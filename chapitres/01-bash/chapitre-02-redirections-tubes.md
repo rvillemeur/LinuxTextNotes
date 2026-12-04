@@ -128,13 +128,17 @@ défini : les écritures de l'un peuvent écraser celles de l'autre.
 $ echo "Je suis une phrase très fière, avec beaucoup de mots, rien que pour vous." > fichier2
 $ grep fière fichier2 'pas un fichier' > journal 2> journal
 $ cat journal
-grep: pas un fichier: Aucun fichier ou dossier de ce type
-coup de mots, rien que pour vous.
+grep: pas un fichier: Aucun fichier ou dossier de ce nom
+e mots, rien que pour vous.
 ```
 
 `grep` a écrit la phrase via le FD 1, positionné au début du fichier ; puis le
 message d'erreur via le FD 2, positionné *lui aussi* au début. La seconde
-écriture a écrasé le début de la première.
+écriture a écrasé le début de la première. Comme deux fichiers sont donnés à
+`grep`, la phrase était préfixée de `fichier2:`, et c'est ce préfixe qui a
+disparu le premier. Ne cherchez pas à reproduire la coupure au caractère
+près : elle tombe là où s'arrête le message d'erreur, dont la longueur dépend
+de la langue du système et de la version de la bibliothèque C.
 
 La solution est de **dupliquer** un descripteur plutôt que d'en ouvrir un
 second :
@@ -246,8 +250,8 @@ commande <<[-] [']DÉLIMITEUR[']
 DÉLIMITEUR
 ```
 
-On choisit un mot qui sert de **sentinelle**. Ce peut être n'importe quel mot
-; `EOF`, `FIN` et `END` sont les usages. Choisissez-en un qui ne peut pas
+On choisit un mot qui sert de **sentinelle**. Ce peut être n'importe quel
+mot ; `EOF`, `FIN` et `END` sont les usages. Choisissez-en un qui ne peut pas
 apparaître dans vos données. Toutes les lignes qui suivent la première
 occurrence de la sentinelle, jusqu'à la seconde, deviennent l'entrée standard
 de la commande. La seconde occurrence doit être **seule sur sa ligne**, sans
@@ -746,8 +750,8 @@ même mécanisme, accessible par un nom de fichier.
 
 ```bash
 # stderr n'entre pas dans le tube par défaut
-commande 2>&1 | moins          # l'y faire entrer explicitement
-commande |& moins              # raccourci bash, équivalent
+commande 2>&1 | less           # l'y faire entrer explicitement
+commande |& less               # raccourci bash, équivalent
 
 # Voir et enregistrer en même temps
 commande | tee journal.txt

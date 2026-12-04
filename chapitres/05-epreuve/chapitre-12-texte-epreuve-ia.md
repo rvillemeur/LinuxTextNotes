@@ -3,7 +3,7 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Les quatre chapitres précédents ont défendu une position. Le shell ordonnance
+Les quatre parties précédentes ont défendu une position. Le shell ordonnance
 des commandes sans savoir ce qu'elles font ; les outils communiquent par des
 octets sans se connaître ; le terminal est fait de couches interchangeables ;
 un système de composition de 1973 produit encore des livres. Et chaque fois,
@@ -134,7 +134,7 @@ pas entre « image » et « texte ». Elle passe entre **décider** et
 # appliquer : la ligne de commande est imbattable
 mogrify -resize 1200x -quality 85 -strip *.jpg
 ffmpeg -i entree.mkv -ss 00:01:30 -t 45 -c copy extrait.mkv
-for f in *.png; do convert "$f" -trim "recadre/$f"; done
+for f in *.png; do magick "$f" -trim "recadre/$f"; done
 exiftool -all= -overwrite_original *.jpg
 ```
 
@@ -195,7 +195,10 @@ comportement attendu dit tout.
 # sans précaution : succès apparent, résultat tronqué
 grep motif fichier.gz | awk '{s+=$2} END{print s}'
 # le grep échoue sur un fichier comprimé, awk reçoit un flux vide,
-# le pipeline affiche 0 et rend 0.
+# et le pipeline rend 0 : c'est le code de awk qui compte.
+# Il n'affiche même pas 0, mais une ligne vide — s n'ayant jamais été
+# affectée, awk l'imprime comme la chaîne vide. Il faut écrire
+# END{print s+0} pour obtenir le zéro qu'on croyait lire.
 
 # avec précaution
 set -euo pipefail
@@ -257,10 +260,11 @@ contrainte. L'universalité produit l'inertie, et l'inertie ressemble à la
 réussite.
 
 Une partie des défauts recensés dans ce chapitre en est la preuve directe. Le
-comportement de `cut` sur les séparateurs répétés est une erreur de conception
-; il n'a jamais été corrigé, parce que le corriger casserait des scripts.
-L'absence de `pipefail` par défaut est une erreur de conception ; elle est
-toujours là. Un écosystème sain aurait réparé ces deux choses en 1985.
+comportement de `cut` sur les séparateurs répétés est une erreur de
+conception ; il n'a jamais été corrigé, parce que le corriger casserait des
+scripts. L'absence de `pipefail` par défaut est une erreur de conception ;
+elle est toujours là. Un écosystème sain aurait réparé ces deux choses en
+1985.
 
 Honnêtement : on ne peut pas départager les deux causes, parce qu'on ne peut
 pas observer le monde où un meilleur système aurait eu sa chance.
@@ -293,7 +297,7 @@ dire les deux moitiés.
 
 ## 12.3 Ce que ces défaites ne prouvent pas
 
-Six concessions d'affilée, cela peut donner l'impression que la thèse est
+Sept concessions d'affilée, cela peut donner l'impression que la thèse est
 morte. Elle ne l'est pas, et il faut voir pourquoi.
 
 Aucune des défaites ci-dessus ne porte sur la composition. Elles portent
@@ -545,7 +549,8 @@ une copie. La transparence du texte était une commodité de débogage en 1975 ;
 elle devient une condition de la responsabilité en 2026.
 
 D'où une discipline de travail, qui n'est rien d'autre que celle des sections
-2.5 et 2.7 rendue obligatoire :
+*Le déplacement de la valeur : de la mémorisation vers la vérification* et
+*Ce que l'IA demande en retour aux outils* rendue obligatoire :
 
 - **partir d'un dépôt propre**, pour que `git diff` dise la vérité ;
 - **préférer les commandes idempotentes**, qu'on peut relancer sans dégât ;
@@ -680,9 +685,9 @@ raison la plus sérieuse de ne pas s'en passer.
 
 **Sur les limites du modèle texte.** *The Unix-Haters Handbook*, de Garfinkel,
 Weise et Strassmann (1994), libre en PDF : une critique sérieuse sous
-l'humour, et le meilleur contrepoison au plaidoyer habituel. La page
-« ARGV-fail » et les archives des listes POSIX, pour le détail des défauts
-jamais corrigés et des raisons de ne pas les corriger.
+l'humour, et le meilleur contrepoison au plaidoyer habituel. Et les archives
+des listes POSIX, pour le détail des défauts jamais corrigés et des raisons
+de ne pas les corriger.
 
 **Sur les moteurs analytiques.** La documentation de DuckDB
 (`duckdb.org/docs`), qui explique le modèle colonnaire mieux que la plupart

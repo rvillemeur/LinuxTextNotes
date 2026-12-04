@@ -24,8 +24,10 @@ dans lequel les ordres sont reconnaissables.
 
 ### Les caractères de contrôle C0
 
-Les trente-trois premiers octets d'ASCII ne représentent pas des glyphes. Ils
-sont exécutés immédiatement, sans former de séquence. Les plus utiles :
+Les trente-deux premiers octets d'ASCII, de `00` à `1F`, ne représentent pas
+de glyphes. Ils sont exécutés immédiatement, sans former de séquence. `DEL`
+(`7F`) est un caractère de contrôle de plus, mais il est rangé à l'autre bout
+de la table. Les plus utiles :
 
 | Octet | Sigle | Effet |
 |---|---|---|
@@ -71,7 +73,12 @@ printf '\e[2K'                         # effacer la ligne courante
 printf '\e[2J\e[H'                     # effacer l'écran, curseur en haut
 ```
 
-La dernière ligne est, littéralement, ce que fait la commande `clear`.
+La dernière ligne est presque ce que fait `clear`. Presque, parce que `clear`
+ne choisit pas ses séquences : il les lit dans la fiche terminfo du terminal
+courant. Sur un `xterm-256color` d'aujourd'hui, il envoie `\e[H\e[2J\e[3J` —
+curseur en haut d'abord, puis effacement de l'écran, puis `\e[3J` qui vide
+aussi l'historique de défilement. Sur la fiche `vt100`, il se réduit à
+`\e[H\e[J`, car ce terminal n'avait pas d'historique à vider.
 
 > **Note.** La touche `Échap` et la combinaison `Ctrl-[` envoient le même
 > octet, `0x1B`. Ce n'est pas une coïncidence : dans la table ASCII, `Ctrl`
@@ -237,7 +244,7 @@ curseur dans le coin inférieur droit — où il s'arrêtera au bord — puis à
 demander sa position.
 
 ```bash
-#!/bin/sh
+#!/usr/bin/env bash
 # Déplacer le curseur en (999,999) : il butera sur le coin.
 # Puis CSI 6 n : le terminal répond \e[LIGNE;COLONNER sur l'entrée standard.
 # read -s : sans écho ; -d R : lire jusqu'au « R » ; -p : écrire l'invite.
@@ -257,6 +264,17 @@ Ce script est un condensé de la première partie et de ce chapitre : une
 expansion de paramètre, un `read` en mode brut, une invite écrite sur la
 sortie d'erreur, et une séquence de contrôle qui sert d'ordre *et* de
 question.
+
+Il réclame bash, et la ligne `#!` le dit. Les options `-s` et `-d` de `read`
+ne sont pas dans POSIX, pas plus que la notation `$'…'`. Sous `dash`, qui est
+le `/bin/sh` de Debian et d'Ubuntu, le script s'arrête à la première ligne
+utile sur `read: Illegal option -s`.
+
+Il réclame aussi un vrai terminal en face. Si l'entrée standard est un
+fichier ou un tube, personne ne répond au `CSI 6 n`, et le `read` attend sans
+fin. En production, on borne l'attente : `read -t 1` rend un code non nul au
+bout d'une seconde, et le script peut alors se rabattre sur `stty size` ou
+sur `$LINES` et `$COLUMNS`.
 
 Deux méthodes plus courtes existent, et il faut connaître les trois parce
 qu'elles échouent dans des cas différents.
@@ -284,7 +302,7 @@ trap taille WINCH
 taille
 ```
 
-Trois lignes, et le programme suit le redimensionnement de la fenêtre. Le
+Trois lignes, et le programme suit le redimensionnement de la fenêtre. La
 première partie avait introduit `trap` pour le nettoyage ; voici son autre
 usage.
 
@@ -329,11 +347,15 @@ s'affiche mal après la bascule.
 
 Faut-il toujours passer par `tput` ? Pas nécessairement, et l'argument
 contraire est intéressant. Dylan Araps, dans « Writing a TUI in BASH »,
-l'écarte pour deux raisons : chaque invocation de `tput` coûte 10 à 15
-millisecondes, ce qui se voit dans une boucle de rafraîchissement, et `tput`
+l'écarte pour deux raisons : chaque invocation de `tput` est un processus de
+plus, dont le coût se voit dans une boucle de rafraîchissement, et `tput`
 ajoute une dépendance à ncurses — ce qui annule l'intérêt d'écrire le
-programme en bash. Son choix est d'émettre directement les séquences VT100
-standard, en pariant qu'elles sont universellement comprises.
+programme en bash. Le chiffre qu'il cite, dix à quinze millisecondes par
+appel, date de son article ; mille appels mesurés pour ce livre ont donné
+2,3 millisecondes chacun. L'ordre de grandeur a baissé, l'argument tient
+toujours : trente appels par image, c'est déjà un dixième de seconde. Son
+choix est d'émettre directement les séquences VT100 standard, en pariant
+qu'elles sont universellement comprises.
 
 Les deux positions se défendent. `tput` pour un script qui doit tourner
 n'importe où, les séquences en dur pour un programme dont la boucle
@@ -418,8 +440,8 @@ Une TUI est plus contrainte qu'une interface graphique. La grille de
 caractères est son unité indivisible : pas de demi-colonne, pas de pixel. Les
 attributs sont fixes — un texte en gras reste un texte en gras, on ne peut pas
 redéfinir son apparence comme on le ferait avec une feuille de style. Les
-codes du terminal sont l'équivalent, quarante ans plus tôt, des balises HTML,
-à ceci près qu'il n'existe pas de CSS pour les reprendre.
+codes du terminal sont l'équivalent, douze ans plus tôt, des balises HTML, à
+ceci près qu'il n'existe pas de CSS pour les reprendre.
 
 En échange, trois propriétés que peu d'interfaces graphiques peuvent
 revendiquer :
@@ -506,11 +528,12 @@ répertoire personnel, et les `~` qui marquent les lignes vides en fin de
 tampon. Les choix de touches ne sont pas arbitraires : c'est de l'ergonomie
 pour un clavier qui n'existe plus.
 
-C'est enfin un programme fait pour une liaison lente. Les débits courants
-étaient de 110 bauds, soit environ onze caractères par seconde — plus lent
-qu'un dactylographe rapide. Une commande devait donc tenir en très peu de
-frappes. D'où une règle de conception qui est restée : limiter le nombre de
-touches pour atteindre son but, limiter les mouvements des doigts, et
+C'est enfin un programme fait pour une liaison lente. Bill Joy a raconté
+avoir écrit l'essentiel de `vi` sur une liaison à 300 bauds, soit une
+trentaine de caractères par seconde — plus lent qu'un dactylographe rapide.
+Une commande devait donc tenir en très peu de frappes. D'où une règle de
+conception qui est restée : limiter le nombre de touches pour atteindre son
+but, limiter les mouvements des doigts, et
 s'appuyer sur des moyens mnémotechniques anglophones — `d` pour *delete*, `y`
 pour *yank*, `c` pour *change*, `w` pour *word*.
 
@@ -554,8 +577,9 @@ contenant *foo* ». Une marque est un déplacement, donc `y'a` est « copier
 d'ici jusqu'à la ligne portant la marque *a* ».
 
 Les **objets** sont les registres, préfixés par `"`. `"add` supprime la ligne
-dans le registre *a* ; `"ap` la recolle. Il y a vingt-six registres nommés et
-vingt-six marques.
+dans le registre *a* ; `"ap` la recolle. Il y a vingt-six registres nommés, et
+cinquante-deux marques : les minuscules sont locales au fichier, les capitales
+valent d'un fichier à l'autre.
 
 Les **adjectifs** sont les comptes. `3J` joint les trois lignes suivantes ;
 `d5}` supprime d'ici à la fin du cinquième paragraphe.
@@ -587,7 +611,7 @@ besoins : se déplacer, insérer, supprimer, modifier, déplacer du texte.
 | `h` `j` `k` `l` | gauche, bas, haut, droite |
 | `0` / `$` | début / fin de ligne |
 | `^` | premier caractère non blanc de la ligne |
-| `n¦` | caractère `n` de la ligne |
+| `n\|` | caractère `n` de la ligne |
 | `w` / `W` | mot suivant (petit / grand mot) |
 | `e` / `E` | fin du mot |
 | `b` / `B` | mot précédent |
@@ -607,7 +631,8 @@ besoins : se déplacer, insérer, supprimer, modifier, déplacer du texte.
 | `Ctrl-D` / `Ctrl-U` | un demi-écran en avant / en arrière |
 | `Ctrl-E` / `Ctrl-Y` | défiler d'une ligne |
 | `Ctrl-L` | redessiner l'écran |
-| `z` / `z.` / `z-` | amener la ligne courante en haut / au milieu / en bas |
+| `z<CR>` / `z.` / `z-` | amener la ligne courante en haut / au milieu / en bas |
+| `zt` / `zz` / `zb` | idem, mais sans déplacer le curseur dans sa colonne |
 
 `Ctrl-L` n'est pas une commodité : sur une liaison bruitée, un caractère perdu
 désynchronisait l'écran, et il fallait tout redemander. La commande a survécu
@@ -824,7 +849,7 @@ côté sans prévenir l'autre.
 
 **Une grammaire pauvre a plus de portée qu'un protocole riche.** `ESC`, un
 crochet, des nombres, une lettre : cet alphabet minimal commande l'affichage
-*et* décrit l'entrée, dans les deux sens, depuis quarante-cinq ans. Ni
+*et* décrit l'entrée, dans les deux sens, depuis près de cinquante ans. Ni
 l'émetteur ni le récepteur n'ont eu besoin d'un accord préalable, d'une
 négociation de version, ou d'un catalogue d'interfaces. Chacun produit et
 consomme le même texte minimal. C'est la même économie que les flux d'octets
@@ -894,19 +919,25 @@ ADM-3A : <http://xahlee.info/kbd/history_of_vi_keys.html>.
 
 ---
 
-> **Note de production.** Les illustrations de ce chapitre sont au format SVG
-> dans `chapitres/03-terminal/tty/`. Le format SVG n'est pas pris en charge
-> par groff `-mom` : avant la compilation, il faudra les convertir en PDF dans
+> **Note de production.** Les deux illustrations de ce chapitre sont au
+> format SVG dans `chapitres/03-terminal/tty/` : `symetrie-sequences.svg` et
+> `automate-terminal.svg`. Les quatre autres SVG du répertoire appartiennent
+> au chapitre *Du télétype au pseudo-terminal*, et sa propre note de
+> production les liste. Le format SVG n'est pas pris en charge par
+> groff `-mom` : avant la compilation, il faudra les convertir en PDF dans
 > `chapitres/03-terminal/assets/`, par exemple avec
 > `rsvg-convert -f pdf -o assets/nom.pdf tty/nom.svg` ou
 > `inkscape --export-type=pdf`, puis les référencer par la macro
-> `.ILLUSTRATION`. Les illustrations utilisées ici sont, dans l'ordre :
-> `pile-tty-flux-octets.svg`, `trois_familles_de_tty_linux.svg`,
-> `pile-tty-bash-tui.svg`, `ssh_sshd_pty_chain.svg`, `symetrie-sequences.svg`
-> et `automate-terminal.svg`. Une septième illustration serait utile à la
-> section *Première étude de cas : `vi`* :
-> la disposition du clavier ADM-3A, disponible en PNG dans
-> `parking_lot/vim/adm-3d-keyboard-layout.png`, à convertir également.
+> `.ILLUSTRATION`. La conversion a été vérifiée avec rsvg-convert 2.62.4.
+> Une troisième illustration serait utile à la section
+> *Première étude de cas : `vi`* : la disposition du clavier ADM-3A,
+> disponible en PNG dans `parking_lot/vim/adm-3d-keyboard-layout.png`, à
+> convertir en EPS avec `magick`.
+>
+> Un piège pour la conversion : la table des déplacements de `vi` porte la
+> commande `n\|`, où l'antislash n'est que l'échappement Markdown du tube
+> dans une cellule de tableau. La commande `vi` s'écrit `n|`. L'antislash est
+> à retirer en passant au `.mom`, où le tube ne gêne pas.
 >
 > À vérifier avant publication : les années de première publication des
 > émulateurs cités dans l'ouverture de la partie — Alacritty, kitty, WezTerm,

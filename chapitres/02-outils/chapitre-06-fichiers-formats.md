@@ -218,8 +218,8 @@ zstdcat sauvegarde.zst | tar -tf -         # lister sans décomprimer sur disque
 Trois outils lisent ce qui n'est pas du texte, et chacun est l'outil de
 diagnostic d'une situation précise.
 
-`od`, l'historique POSIX, est le meilleur pour voir les caractères invisibles
-:
+`od`, l'historique POSIX, est le meilleur pour voir les caractères
+invisibles :
 
 ```
 $ printf 'a\tb\r\n' | od -c
@@ -261,9 +261,10 @@ strings document.pdf | less
 strings -n 8 fichier.bin | sort -u
 ```
 
-> **Note.** `strings` appartient à `binutils` et n'est pas installé dans le
-> conteneur de rédaction de ce livre ; les trois exemples ci-dessus sont donnés
-> d'après la documentation et non vérifiés en local.
+> **Note.** `strings` appartient à `binutils`, installé dans le conteneur de
+> rédaction pour la relecture. Les trois exemples ci-dessus ont été exécutés
+> avec GNU strings 2.46.1 sur un binaire réel, et leur sortie est celle qui
+> est décrite.
 
 Et `file` donne le type d'un fichier d'après son contenu — pas d'après son
 extension, qui n'est qu'une convention sous Unix :
@@ -384,8 +385,8 @@ parce qu'il ne se manifeste pas dans un exemple mais dans la durée.
 pipeline PowerShell de plein droit, il doit produire des objets .NET, donc
 connaître .NET, donc être écrit pour cet écosystème. Pour entrer dans un
 pipeline Unix, il faut savoir écrire sur stdout. C'est pourquoi `jq`, écrit en
-2012, se branche derrière `curl`, écrit en 1996, sans que ni l'un ni l'autre
-n'ait été modifié.
+2012, se branche derrière `curl`, publié sous ce nom en 1998, sans que ni
+l'un ni l'autre n'ait été modifié.
 
 **La compatibilité se compte en décennies.** Un script `awk` de 1985 tourne
 aujourd'hui. Le format `diff` unifié de 1990 est celui de `git`. `grep`
@@ -494,7 +495,13 @@ lit avec `mlr`, pas avec `cut`. Du XML se lit avec `xmlstarlet`, pas avec
 `sed`. Le texte reste la langue commune entre les étages ; il n'a pas à être
 le format de travail à l'intérieur de chaque étage.
 
-> **Note.** `mlr` et `nu` ne sont pas installés dans le conteneur de rédaction ;
-> les exemples qui les concernent viennent de leur documentation. Les exemples
-> `jq` ont été exécutés avec jq 1.8.1.
+> **Note.** Les exemples `jq` ont été exécutés avec jq 1.8.1, ceux de `mlr`
+> avec mlr 6.13.0 et ceux de `xmlstarlet` avec xmlstarlet 1.7.0, tous deux
+> installés dans le conteneur de rédaction pour la relecture. Seul `nu` reste
+> absent, et ce qui le concerne vient de sa documentation.
+>
+> Un détail mesuré au passage : `mlr --icsv join …` rend du DKVP, pas du CSV.
+> `--icsv` ne fixe que le format d'entrée ; il faut `--c2c`, ou `--ocsv`, pour
+> obtenir du CSV en sortie.
+
 ---

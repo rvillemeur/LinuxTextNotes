@@ -131,8 +131,8 @@ base de registre, modèles de *threading* multiples. Il fallait porter chaque
 langage sur la plate-forme (Jython, IronPython) ou écrire un module de liaison
 (PyWin32). DCOM a tenté d'étendre le mécanisme sur le réseau ; il est tombé en
 désuétude, remplacé par les API web. Le contrat Unix, lui, tient en trois
-descripteurs de fichiers et un format : du texte. Il a soixante ans et il
-fonctionne encore.
+descripteurs de fichiers et un format : du texte. Il a plus de cinquante ans
+et il fonctionne encore.
 
 ---
 
@@ -364,8 +364,11 @@ sous-shell, et finit par allonger `PATH` indéfiniment. Mettre un alias dans
 
 > **Note.** Un cas limite utile à connaître : quand bash est lancé par `sshd`
 > pour exécuter une commande distante (`ssh machine 'commande'`), il n'est pas
-> interactif, mais il lit tout de même `~/.bashrc` — il détecte que son entrée
-> standard est une connexion réseau. D'où l'idiome, en tête de nombreux
+> interactif, et il lit pourtant `~/.bashrc`. Le mécanisme n'a rien de
+> magique : bash regarde si `SSH_CLIENT` ou `SSH2_CLIENT` est dans son
+> environnement, et il ne le fait que s'il a été compilé avec
+> `SSH_SOURCE_BASHRC` — ce qui est le cas des paquets de la plupart des
+> distributions, mais pas de tous. D'où l'idiome, en tête de nombreux
 > `~/.bashrc` de distribution : sortir immédiatement si le shell n'est pas
 > interactif.
 >
@@ -789,7 +792,7 @@ elle ne consulte pas le système de fichiers.
 echo fichier{1,2,3}.txt          # → fichier1.txt fichier2.txt fichier3.txt
 echo {a..e}                      # → a b c d e
 echo {01..10}                    # → 01 02 … 10  (zéros conservés)
-echo {0..20..5}                  # → 0 5 10 15 20  (pas de 5)
+echo {0..20..5}                  # → 0 5 10 15 20  (pas de 5 en 5)
 mkdir -p projet/{src,test,doc}/{a,b}
 
 # L'idiome de sauvegarde
@@ -870,7 +873,7 @@ echo "${texte//deux/}"        # suppression
 
 ```bash
 s="école normale"
-echo "${s^}"       # École        — première lettre
+echo "${s^}"       # École normale  — seule la première lettre change
 echo "${s^^}"      # ÉCOLE NORMALE
 echo "${s,,}"      # tout en minuscules
 echo "${s@Q}"      # 'école normale'  — citée, réutilisable telle quelle par le shell

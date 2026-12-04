@@ -63,7 +63,7 @@ et chaque domaine a son outil en ligne de commande de référence.
 | Heure et locale | `timedatectl`, `localectl`, `date`, `hwclock` |
 | Secrets | `pass`, `gpg`, `secret-tool`, `ssh-agent` |
 
-Quinze domaines, plus de quatre-vingts commandes, et aucune n'a besoin d'un
+Quatorze domaines, près de quatre-vingts commandes, et aucune n'a besoin d'un
 serveur graphique. Le reste de ce chapitre en détaille cinq : les paquets, le
 réseau, le son et les périphériques, D-Bus, les conteneurs — parce que ce sont
 ceux qui montrent le mieux comment le pilotage fonctionne.
@@ -284,11 +284,9 @@ montre et accepte des diffs, et c'est pourquoi `git format-patch` et
 courriel.
 
 Git ne sera pas décrit ici : c'est le sujet d'un livre entier, et il en existe
-de bons. Pour l'écosystème Pharo et Iceberg, le livret *Managing your code
-with Iceberg* de `books.pharo.org` est la référence ; pour Git lui-même, *Pro
-Git* de Scott Chacon est libre et complet. Ce qui importe pour ce chapitre,
-c'est que l'outil le plus utilisé du développement moderne a pour format
-d'échange un fichier texte lisible par `less`.
+de bons — *Pro Git* de Scott Chacon est libre et complet. Ce qui importe pour
+ce chapitre, c'est que l'outil le plus utilisé du développement moderne a pour
+format d'échange un fichier texte lisible par `less`.
 
 ---
 
@@ -571,8 +569,8 @@ il indique **quel pilote est effectivement attaché**, ce qui distingue « le
 noyau ne voit pas la carte » de « le noyau la voit mais aucun pilote ne la
 prend ».
 
-`udevadm` descend d'un cran et montre comment le noyau décrit un périphérique
-:
+`udevadm` descend d'un cran et montre comment le noyau décrit un
+périphérique :
 
 ```bash
 udevadm info --query=property --name=/dev/sda
@@ -641,12 +639,12 @@ dconf dump /org/gnome/desktop/ > sauvegarde.ini     # exporter en texte
 dconf load /org/gnome/desktop/ < sauvegarde.ini     # réimporter
 ```
 
-La comparaison est instructive, et elle rejoint 2.8. `dconf` est plus rapide
-qu'un fichier `.ini`, il notifie les changements, il valide les types grâce à
-un schéma. Il est techniquement meilleur. Mais il faut `dconf dump` pour
-regarder ce qu'il contient, et un `diff` entre deux machines demande deux
-exports. Le fichier texte de KDE est plus lent et moins sûr ; il est
-inspectable avec `cat`.
+La comparaison est instructive, et elle rejoint la section *Texte contre
+objets : la comparaison honnête*. `dconf` est plus rapide qu'un fichier
+`.ini`, il notifie les changements, il valide les types grâce à un schéma. Il
+est techniquement meilleur. Mais il faut `dconf dump` pour regarder ce qu'il
+contient, et un `diff` entre deux machines demande deux exports. Le fichier
+texte de KDE est plus lent et moins sûr ; il est inspectable avec `cat`.
 
 Et le reste du bureau se pilote aussi :
 
@@ -680,6 +678,7 @@ Le point d'ensemble de cette section tient en une phrase : les bureaux ne sont
 pas des systèmes fermés qui *tolèrent* une ligne de commande. Ils sont bâtis
 sur des fichiers de configuration et sur un bus de messages, et la ligne de
 commande accède aux deux. La section suivante décrit ce bus.
+
 ---
 
 ## 7.5 D-Bus, le bus de l'espace utilisateur
@@ -889,9 +888,17 @@ processus, et `bash` y porte le numéro 1. Aucun démon, aucune image, aucun
 registre : juste un appel système.
 
 > **Note.** `unshare` fait partie de `util-linux` et est présent partout. Les
-> espaces de noms non privilégiés demandent
-> `kernel.unprivileged_userns_clone=1`, actif par défaut sur les distributions
-> récentes.
+> quotas d'espaces de noms se lisent dans `/proc/sys/user/` —
+> `max_user_namespaces`, `max_pid_namespaces`, `max_net_namespaces` et leurs
+> voisins —, et ils sont larges par défaut sur les distributions récentes. Le
+> `kernel.unprivileged_userns_clone` qu'on voit souvent cité est un ajout de
+> Debian et d'Ubuntu ; il n'existe pas sur Fedora ni dans le noyau amont.
+>
+> Ces commandes demandent surtout de ne pas être déjà enfermé. Depuis
+> l'intérieur d'un conteneur, seul `unshare --user` passe en général ;
+> `--pid`, `--net` et `--uts` sont refusés par la politique du conteneur
+> englobant, avec `unshare: unshare failed: Operation not permitted`, et le
+> quota du noyau n'y est pour rien.
 
 ### `podman` et `docker`
 
@@ -1073,9 +1080,10 @@ programme séparé, reliée aux autres par un protocole texte ou par un socket.
 > **Note.** `podman` et `docker` ne sont pas installés dans le conteneur de
 > rédaction — on ne lance pas facilement un conteneur depuis l'intérieur d'un
 > autre. Les commandes de cette section sont données d'après la documentation
-> de Podman, qui est l'outil installé par défaut sur Fedora. Les commandes
-> `unshare`, `lsns` et la lecture de `/proc/$$/ns/` fonctionnent, elles, dans
-> un shell ordinaire.
+> de Podman, qui est l'outil installé par défaut sur Fedora. `lsns` et la
+> lecture de `/proc/$$/ns/` fonctionnent, elles, dans un shell ordinaire ;
+> d'`unshare`, seule la forme `--user` passe ici, pour la raison dite plus
+> haut.
 
 ### Les autres façons d'isoler
 
@@ -1119,10 +1127,10 @@ en commun, parce que c'est le véritable sujet du livre.
 **Un : l'interface pauvre est ce qui rend la composition possible.** Un flux
 d'octets ne porte ni type, ni schéma, ni nom de champ. C'est un défaut, mesuré
 au chapitre *Fichiers, formats et objets*. C'est aussi la raison pour laquelle
-`jq`, écrit en 2012, s'emboîte derrière `curl`, écrit en 1996, sans qu'aucun
-des deux n'ait eu à connaître l'autre. Une interface riche demande un accord
-préalable ; une interface pauvre n'en demande aucun. Le prix est payé à chaque
-étage, le bénéfice est perçu à chaque outil nouveau.
+`jq`, écrit en 2012, s'emboîte derrière `curl`, publié sous ce nom en 1998,
+sans qu'aucun des deux n'ait eu à connaître l'autre. Une interface riche
+demande un accord préalable ; une interface pauvre n'en demande aucun. Le prix
+est payé à chaque étage, le bénéfice est perçu à chaque outil nouveau.
 
 **Deux : chaque outil sait formater sa sortie.** `find -printf`, `stat -c`,
 `rpm --queryformat`, `nmcli -t -f`, `podman --format`, `ip -j`, `curl -w`,
@@ -1194,7 +1202,7 @@ outils neufs.
 ## Pour aller plus loin
 
 **Les outils de texte.** *The AWK Programming Language*, d'Aho, Weinberger et
-Kernighan, deuxième édition en 2024 : soixante pages pour tout `awk`, par ses
+Kernighan, deuxième édition en 2023 : soixante pages pour tout `awk`, par ses
 auteurs, et c'est le meilleur livre technique court jamais écrit. *sed & awk*
 de Dougherty et Robbins, chez O'Reilly, pour le détail de `sed`. *Mastering
 Regular Expressions* de Jeffrey Friedl pour les expressions régulières, y
@@ -1225,8 +1233,7 @@ des commandes de Podman, la spécification des conteneurs de développement sur
 `containers.dev`, et `langserver.org` pour choisir un serveur de langage.
 
 **La gestion de versions.** *Pro Git* de Scott Chacon, libre sur
-`git-scm.com/book/fr`, en français. Pour l'écosystème Pharo, le livret
-*Managing your code with Iceberg* sur `books.pharo.org`.
+`git-scm.com/book/fr`, en français.
 
 ---
 
@@ -1247,9 +1254,15 @@ reproduites dans le texte sont les sorties réelles.
 complet : les exemples des sections *Réseau*, *Son, périphériques et bureau*,
 *D-Bus, le bus de l'espace utilisateur* et *Conteneurs : isoler sans
 virtualiser*. Le conteneur de rédaction n'a pas `systemd` comme PID 1, n'a
-pas de bus D-Bus, et n'a ni `ip`, ni `ss`, ni `nmcli`, ni `pactl`, ni
-`podman`. Ces sections doivent être relues sur une machine Fedora complète
-avant publication.
+pas de bus D-Bus, et n'a ni `nmcli`, ni `pactl`, ni `podman`. `ip` et `ss`,
+en revanche, y ont été installés pour la relecture, et toutes leurs formes de
+lecture ont été exécutées : `ip addr`, `ip -br addr`, `ip link`, `ip route`,
+`ip route get`, `ip neigh`, `ip -s link`, `ip netns list`, les deux
+`ip -j … | jq`, et `ss` avec `-tuln`, `-tp`, `-tn state established`, `-s`,
+`-lx` et le filtre `dst`. Les formes qui écrivent — `ip addr add`,
+`ip link set`, `ip route add` — n'ont volontairement pas été lancées : le
+conteneur partage la pile réseau de l'hôte. Ces sections doivent être relues
+sur une machine Fedora complète avant publication.
 
 **Points à vérifier** à cette relecture :
 
@@ -1259,12 +1272,15 @@ avant publication.
   Plasma, et le nom exact du service `org.kde.KWin` ;
 - la signature de `org.freedesktop.Notifications.Notify`, stable depuis
   longtemps mais à confirmer ;
-- la valeur par défaut de `kernel.unprivileged_userns_clone` sur Fedora 43 ;
+- les quotas d'espaces de noms de `/proc/sys/user/` sur une Fedora complète,
+  `kernel.unprivileged_userns_clone` n'existant ni sur Fedora ni dans le
+  noyau amont ;
 - le nom du dépôt et la version de `fedora:43` dans le `Containerfile`, à
   aligner sur la version courante à la publication ;
-- la collation `fr_FR.UTF-8` de la note de la section *Les filtres, un par
-  un*, impossible à
-  vérifier ici : seules les locales `C` et `C.utf8` sont installées.
+- ~~la collation `fr_FR.UTF-8` de la note de la section *Les filtres, un par
+  un*~~ : vérifiée, la locale française ayant été installée dans le conteneur
+  pour la relecture. `Avion` passe bien avant `banane`, et les mots accentués
+  se classent avec leur lettre de base et non après `z`.
 
 **Illustrations à produire** pour ce chapitre :
 
