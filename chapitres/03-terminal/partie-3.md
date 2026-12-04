@@ -22,6 +22,18 @@ session `ssh` interrompue laisse parfois un processus en vie, et pourquoi un
 éditeur plein écran peut s'afficher sur n'importe quelle machine depuis
 quarante ans sans qu'on ait jamais eu à l'y adapter.
 
+Rien de cela n'est non plus un goût d'antiquaire, et il existe une mesure
+assez brutale de l'appétit pour cet environnement : on écrit encore des
+émulateurs de terminal. Pas un, et pas par nostalgie. La dernière décennie en
+a vu paraître une série, écrits dans des langages récents, dont plusieurs
+rendent le texte par le processeur graphique — Alacritty et kitty en 2017,
+WezTerm en 2019, foot en 2020 pour Wayland, Ghostty en 2024. Pendant la même
+période, presque toutes les autres catégories d'applications de bureau
+migraient vers le navigateur. Or personne ne réécrit depuis zéro un émulateur
+pour une interface morte. Ces dates sont le signe le plus matériel que cette
+partie puisse donner : la fenêtre décrite ici n'est pas un héritage qu'on
+entretient, c'est une surface sur laquelle des gens investissent encore.
+
 Le plan suit cette logique. On commence par l'histoire, parce
 qu'elle est la seule explication de la forme actuelle. On décrit ensuite la
 pile du noyau — trois couches, un seul nom : le *tty*. On examine les trois

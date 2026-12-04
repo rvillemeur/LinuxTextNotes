@@ -907,3 +907,9 @@ ADM-3A : <http://xahlee.info/kbd/history_of_vi_keys.html>.
 > section *Première étude de cas : `vi`* :
 > la disposition du clavier ADM-3A, disponible en PNG dans
 > `parking_lot/vim/adm-3d-keyboard-layout.png`, à convertir également.
+>
+> À vérifier avant publication : les années de première publication des
+> émulateurs cités dans l'ouverture de la partie — Alacritty, kitty, WezTerm,
+> foot, Ghostty. Elles proviennent de sources secondaires et doivent être
+> confirmées sur l'historique de chaque projet, car l'argument tient à leur
+> concentration dans la dernière décennie.

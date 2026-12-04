@@ -76,6 +76,18 @@ une précision que ce livre n'atteindra pas. Ils l'abordent du point de vue du
 programmeur en C qui appelle `tcsetattr()`, sur plus de mille pages, sans
 shell ni outils ni typographie.
 
+Ce partage n'est pas un accident de catalogue : c'est une fente entre deux
+genres. Les livres d'utilisateur s'arrêtent à « tapez `Ctrl-C` ». Les livres
+système commencent à `struct termios`. Entre les deux manque l'étage où
+`Ctrl-C` est un caractère reconnu par une discipline de ligne, laquelle envoie
+un signal à un groupe de processus — l'étage qui explique le contrôle des
+tâches, l'existence de `stty`, et pourquoi un même programme ne se comporte
+pas de la même façon selon qu'il parle à un terminal ou à un tube. Cet étage
+n'est pas inconnu : il est dans les pages de manuel, dans le code du noyau, et
+dans quelques textes en ligne dont la troisième partie cite le meilleur. Il
+n'a simplement jamais eu de livre, parce qu'aucun des deux genres ne le
+réclamait.
+
 Reste donc une place vide, et c'est celle qu'occupe ce livre : la pile du
 terminal expliquée à qui s'en sert plutôt qu'à qui la programme, la
 composition typographique traitée comme la preuve de l'argument et non comme
@@ -84,6 +96,18 @@ dernier chapitre, en particulier, n'a pas d'équivalent connu : les livres
 cités s'arrêtent avant que des modèles de langage ne se mettent à piloter des
 machines en ligne de commande, ce qui est la première épreuve réellement
 nouvelle que ces outils subissent depuis l'arrivée des interfaces graphiques.
+
+Reste la question que l'auteur s'est posée en écrivant : si l'essentiel
+pouvait être écrit en 1999, pourquoi l'écrire maintenant ? Parce qu'en 1999,
+l'argument n'était pas démontrable. Il était soit un lieu commun que personne
+ne discutait, soit une position en train de perdre — l'interface graphique
+emportait tout, et un plaidoyer pour le texte se lisait comme un refus du
+progrès. Dans les deux cas, il manquait la seule chose qui tranche : le
+résultat. Ce résultat existe maintenant. L'interface n'a pas été remplacée,
+ses couches ont été réécrites sous un nom stable, et un entrant que personne
+n'avait prévu est entré par la même porte pauvre sans qu'on lui en perce une
+autre. Ce livre n'est donc pas celui de 1999 avec près de trente ans de
+retard : c'est le même livre avec près de trente ans de résultats.
 
 ## À qui ce livre s'adresse
 

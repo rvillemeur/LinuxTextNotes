@@ -176,3 +176,109 @@ aidé à la rédaction ayant une date de connaissance arrêtée à mai 2026 :
 - la part réelle des configurations d'infrastructure en YAML, si un chiffre
   est donné ;
 - l'état de `nushell`, de `jq` et de Miller à la date de publication.
+
+---
+
+## 8. Pourquoi le terminal a été systématiquement mis de côté
+
+Question posée le 4 décembre 2026, après la rédaction du chapitre sur Emacs :
+la plupart des outils décrits par ce livre l'ont déjà été ailleurs, mais
+presque jamais le terminal lui-même. L'originalité tiendrait donc à ce seul
+point, et le reste aurait pu être écrit il y a trente ans sans changer grand
+chose. Cinq causes à cette omission, aucune mystérieuse.
+
+**1. Il n'était pas un sujet, il était le lieu.** En 1984, le terminal est la
+pièce où l'on se trouve. On n'écrit pas un chapitre sur l'air de la pièce. Les
+livres décrivent ce qui varie — le shell, les outils —, pas l'invariant. Le
+tty n'est devenu descriptible qu'une fois qu'il a cessé d'être le seul endroit
+possible, c'est-à-dire après la victoire du bureau graphique. À ce moment-là,
+plus personne ne voulait écrire dessus.
+
+**2. La littérature s'est coupée en deux, et le tty est tombé dans la fente.**
+Il est traité, mais par le bas : *Advanced Programming in the UNIX
+Environment* chapitres 18 et 19, *The Linux Programming Interface* chapitres
+62 et 64, *Linux Device Drivers* chapitre 18. Tous parlent `termios`,
+`tcsetattr()` et `openpty()`, à des programmeurs en C. Les livres
+d'utilisateur, eux, s'arrêtent à « tapez `Ctrl-C` ». Entre les deux manque
+l'étage où `Ctrl-C` est un caractère reconnu par une discipline de ligne, qui
+envoie un signal au groupe de processus de premier plan — l'étage qui explique
+le contrôle des tâches, l'existence de `stty`, et pourquoi un même programme
+ne se comporte pas de la même façon devant un terminal et devant un tube.
+C'est exactement l'étage de ce livre. Cette cause est maintenant écrite dans
+l'avant-propos, section *Pourquoi un livre de plus*.
+
+**3. Le terminal est gênant à défendre.** C'est un sédiment : ADM-3A, VT100,
+terminfo, séquences ECMA-48 appliquées à moitié. Les auteurs qui voulaient
+enseigner du design y voyaient un mauvais exemple de design, et le renvoyaient
+en annexe sous forme de table de codes. Admettre le tty dans l'argumentaire
+Unix oblige à dire que l'interface la plus utilisée du système émule un
+appareil de 1978. *The Art of Unix Programming* préfère ne pas.
+
+**4. Commercialement, le sujet paraissait mourant entre 1995 et 2010.** Le
+lectorat visé était « apprenez bash pour survivre sur le serveur » : des
+outils, encore des outils.
+
+**5. Il ne cassait jamais.** Une interface qui ne se casse pas ne crée aucune
+demande de documentation. Le pty est l'une des rares couches que personne n'a
+eu à remplacer, donc l'une des rares que personne n'a eu à expliquer.
+
+Reste que la matière existe hors des livres : *The TTY demystified* de Linus
+Åkesson (2008) est le meilleur texte sur le sujet, et c'est un billet. La
+couche n'est pas absente de la documentation, elle est absente du format
+livre.
+
+---
+
+## 9. Ce qui fait réellement l'originalité
+
+Pas le chapitre sur le terminal seul : ce serait un bon chapitre de plus.
+L'originalité est l'articulation — mettre le tty, les tubes, les outils et
+groff dans un même raisonnement, puis attaquer ce raisonnement. *The Unix
+Programming Environment* décrit, *The Art of Unix Programming* philosophe,
+*Advanced Programming in the UNIX Environment* spécifie. Aucun des trois ne
+formule une thèse falsifiable puis n'essaie de la casser. C'est ce que font
+les deux chapitres de la cinquième partie, et c'est plus rare qu'un chapitre
+sur `termios`.
+
+Corollaire pour la relecture : les parties I à IV ne sont pas la thèse, elles
+sont le corpus de preuves. La thèse est dans l'avant-propos et dans la
+cinquième partie. L'impression que « tout cela aurait pu être écrit en 1999 »
+vient de ce qu'on regarde les preuves et non la démonstration.
+
+**La réponse au reproche d'avoir trente ans de retard.** En 1999, cet
+argument n'était pas démontrable : soit un lieu commun que personne ne
+discutait, soit une position en train de perdre, au moment où l'interface
+graphique emportait tout et où un plaidoyer pour le texte se lisait comme un
+refus du progrès. Dans les deux cas, il manquait la seule chose qui tranche,
+le résultat. Ce résultat existe maintenant : l'interface n'a pas été
+remplacée, ses couches ont été réécrites sous un nom stable, et un entrant que
+personne n'avait prévu est entré par la même porte pauvre sans qu'on lui en
+perce une autre. Ce livre n'est pas celui de 1999 avec près de trente ans de
+retard, c'est le même livre avec près de trente ans de résultats. Formule
+retenue par l'auteur ; elle clôt désormais la section *Pourquoi un livre de
+plus*.
+
+---
+
+## 10. L'appétit pour l'environnement texte : ce qui est mesurable
+
+L'appétit observé depuis quelques années a des causes nommables : le travail
+est parti sur des machines distantes, des conteneurs et des chaînes
+d'intégration, où aucun bureau n'existe ; `ssh` est redevenu l'interface
+normale ; une génération d'outils en mode texte a été écrite par choix et non
+par contrainte ; et la vague des agents a fait de la ligne de commande la
+surface native d'un nouvel acteur.
+
+Mais le fait le plus parlant est ailleurs, et il est daté : **on écrit encore
+des émulateurs de terminal**. Alacritty et kitty en 2017, WezTerm en 2019,
+foot en 2020 pour Wayland, Ghostty en 2024 — en langages récents, plusieurs
+avec un rendu par le processeur graphique, pendant que presque toutes les
+autres catégories d'applications de bureau migraient vers le navigateur.
+Personne ne réécrit depuis zéro un émulateur pour une interface morte. Ce
+paragraphe est maintenant dans l'ouverture de la partie *Le terminal*.
+
+**À vérifier avant publication.** Ces cinq années proviennent de tables
+comparatives secondaires, pas de l'historique des dépôts. Elles doivent être
+confirmées projet par projet, car l'argument tient à leur concentration dans
+une seule décennie. Le point est inscrit dans la note de production du
+chapitre *Codes de contrôle et interfaces texte*.
