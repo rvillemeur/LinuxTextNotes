@@ -5,7 +5,8 @@ fichiers `.mom` à produire. C'est la source unique pour l'étape de conversion 
 `main.mom` ne doit `.so` que des `index.mom` existants, et aucun n'est encore
 écrit pour cette structure.
 
-Le livre compte cinq parties et douze chapitres. Chaque partie a une page
+Le livre compte cinq parties et treize chapitres, suivis d'une conclusion
+générale qui n'appartient à aucune partie. Chaque partie a une page
 d'ouverture (`partie-N.md`), qui n'est pas un chapitre et ne porte pas de
 numéro de section. `-mom` n'a pas de niveau « partie » : une macro `.PARTIE`
 reste à écrire dans `style.mom`, et elle doit produire une page d'ouverture
@@ -29,8 +30,10 @@ sans entrée de table des matières de niveau 1.
 | IV | `04-groff/partie-4.md` | Partie IV — groff |
 | 10 | `04-groff/chapitre-10-composer-groff.md` | Composer avec groff |
 | 11 | `04-groff/chapitre-11-machine-mise-en-page.md` | La machine à mettre en page |
-| V | `05-ia/partie-5.md` | Partie V — Le texte à l'épreuve |
-| 12 | `05-ia/chapitre-12-texte-epreuve-ia.md` | Le texte à l'épreuve de l'IA |
+| V | `05-epreuve/partie-5.md` | Partie V — Le texte à l'épreuve |
+| 12 | `05-epreuve/chapitre-12-texte-epreuve-ia.md` | Le texte à l'épreuve de l'IA |
+| 13 | `05-epreuve/chapitre-13-emacs-habitat.md` | Emacs, ou le texte comme habitat |
+| — | `99-conclusion/conclusion.md` | Conclusion (hors partie) |
 
 ## Conventions de renvoi
 
