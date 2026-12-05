@@ -5,7 +5,7 @@ fichiers `.mom` à produire. C'est la source unique pour l'étape de conversion 
 `main.mom` ne doit `.so` que des `index.mom` existants, et aucun n'est encore
 écrit pour cette structure.
 
-Le livre compte cinq parties et treize chapitres, suivis d'une conclusion
+Le livre compte cinq parties et quatorze chapitres, suivis d'une conclusion
 générale qui n'appartient à aucune partie. Chaque partie a une page
 d'ouverture (`partie-N.md`), qui n'est pas un chapitre et ne porte pas de
 numéro de section. `-mom` n'a pas de niveau « partie » : une macro `.PARTIE`
@@ -27,12 +27,13 @@ sans entrée de table des matières de niveau 1.
 | III | `03-terminal/partie-3.md` | Partie III — Le terminal |
 | 8 | `03-terminal/chapitre-08-tty.md` | Du télétype au pseudo-terminal |
 | 9 | `03-terminal/chapitre-09-codes-tui.md` | Codes de contrôle et interfaces texte |
+| 10 | `03-terminal/chapitre-10-emacs.md` | Emacs : tout faire dans un seul programme |
 | IV | `04-groff/partie-4.md` | Partie IV — groff |
-| 10 | `04-groff/chapitre-10-composer-groff.md` | Composer avec groff |
-| 11 | `04-groff/chapitre-11-machine-mise-en-page.md` | La machine à mettre en page |
-| V | `05-epreuve/partie-5.md` | Partie V — Le texte à l'épreuve |
-| 12 | `05-epreuve/chapitre-12-texte-epreuve-ia.md` | Le texte à l'épreuve de l'IA |
-| 13 | `05-epreuve/chapitre-13-emacs-habitat.md` | Emacs : tout faire dans un seul programme |
+| 11 | `04-groff/chapitre-11-composer-groff.md` | Composer avec groff |
+| 12 | `04-groff/chapitre-12-machine-mise-en-page.md` | La machine à mettre en page |
+| V | `05-evolution/partie-5.md` | Partie V — Un environnement qui évolue |
+| 13 | `05-evolution/chapitre-13-texte-aujourdhui.md` | L'environnement texte aujourd'hui |
+| 14 | `05-evolution/chapitre-14-concevoir-outils.md` | Concevoir des outils pour l'environnement texte |
 | — | `99-conclusion/conclusion.md` | Conclusion (hors partie) |
 
 ## Conventions de renvoi
@@ -53,3 +54,17 @@ pendant la rédaction.
 Les huit étapes du parcours de bash traversent les trois chapitres de la
 première partie : étapes 1 à 4 au chapitre 1, étape 5 au chapitre 2, étapes 6
 à 8 au chapitre 3. Ne pas renommer ces en-têtes sans renuméroter les étapes.
+
+## Restructuration de la partie V (5 décembre 2026)
+
+- La partie V s'appelait « Le texte à l'épreuve » ; elle devient « Un
+  environnement qui évolue ». Le répertoire `05-epreuve/` est renommé
+  `05-evolution/`.
+- Le chapitre sur Emacs passe dans la partie *Le terminal*, après `vi`
+  (chapitre 10). Les chapitres groff deviennent 11 et 12.
+- Le chapitre « Le texte à l'épreuve de l'IA » devient *L'environnement texte
+  aujourd'hui* (13). Les « trois affirmations réfutables » sont retirées. La
+  fragilité des pipelines est déplacée dans *Redirections et tubes*, la limite
+  du pilotage du bureau dans *Piloter le système*.
+- Nouveau chapitre 14, *Concevoir des outils pour l'environnement texte*, tiré
+  de l'ancienne section *Ce que les agents attendent des outils*.

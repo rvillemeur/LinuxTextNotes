@@ -29,6 +29,9 @@ message.
 D'où la règle pratique qui structure cette moitié : **si une application
 graphique sait le faire, il existe un moyen de le faire en ligne de
 commande**, parce que l'application graphique elle-même passe par ce moyen.
+La règle vaut sans réserve pour le noyau et les services système ; pour les
+applications de bureau, elle a des trous, décrits dans la section *Ce que le
+bureau n'expose pas*.
 
 > **Note de vérification.** Le conteneur dans lequel ce livre est rédigé n'a
 > pas `systemd` comme PID 1 et n'a pas de bus D-Bus : `systemctl`, `localectl`,
@@ -826,6 +829,25 @@ commande existe pour chaque implémentation du protocole en découle.
 La leçon est la même que celle de la partie *Le terminal* sur la séparation
 des couches du terminal : ce qui rend un système pilotable n'est pas la
 simplicité de son interface, c'est l'absence de porte réservée.
+
+### Ce que le bureau n'expose pas
+
+L'absence de porte réservée ne garantit pas qu'il y ait une porte partout.
+Pour le noyau et les services système, les interfaces sont documentées et
+stables. Pour les applications de bureau, le pilotage en ligne de commande se
+heurte à trois obstacles pratiques :
+
+- leurs interfaces D-Bus ne sont pas des contrats publics, et changent sans
+  préavis d'une version à l'autre ;
+- elles ne sont presque jamais documentées : on les découvre avec `busctl
+  monitor`, ce qui tient plus de la rétro-ingénierie que de la lecture d'une
+  spécification ;
+- certaines fonctions ne sont pas exposées du tout, parce que personne n'a eu
+  besoin de les appeler de l'extérieur.
+
+Rien n'est réservé par conception, mais certaines pièces n'ont pas encore de
+porte. Le système n'exclut personne ; il manque un correctif, et rien
+n'empêche de l'écrire.
 
 ---
 

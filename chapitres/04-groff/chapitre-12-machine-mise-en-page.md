@@ -1,4 +1,4 @@
-# Chapitre 11 — La machine à mettre en page
+# Chapitre 12 — La machine à mettre en page
 
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
@@ -11,7 +11,7 @@ remet groff dans sa chaîne d'outils réelle et dans le paysage de 2026.
 
 ---
 
-## 11.1 Sous le capot : la machine à mettre en page
+## 12.1 Sous le capot : la machine à mettre en page
 
 Les sections précédentes suffisent à écrire un livre. Celle-ci explique
 pourquoi ça marche, et c'est le cœur architectural du chapitre.
@@ -321,7 +321,7 @@ algorithme global.
 
 ---
 
-## 11.2 Les préprocesseurs, ou l'art des petits langages
+## 12.2 Les préprocesseurs, ou l'art des petits langages
 
 On revient à la ligne de commande, et à ce qui relie ce chapitre au reste du
 livre. Les préprocesseurs de groff sont la mise en œuvre, en typographie, de
@@ -634,7 +634,7 @@ flux déjà aplati.
 
 ---
 
-## 11.3 Dessiner : les escapes `\D`
+## 12.3 Dessiner : les escapes `\D`
 
 groff dessine. Pas beaucoup, mais nativement, et c'est ce que `pic` utilise.
 
@@ -736,7 +736,7 @@ chaîne d'outils dont groff est le dernier maillon.
 
 ---
 
-## 11.4 Tout piloter depuis la ligne de commande
+## 12.4 Tout piloter depuis la ligne de commande
 
 Cette section est celle qui rattache le chapitre aux trois autres. Elle
 n'apporte aucune fonction nouvelle de groff : elle montre que la production
@@ -1046,7 +1046,7 @@ journaux, mais produire un livre.
 
 ---
 
-## 11.5 Les limites, et le paysage de 2026
+## 12.5 Les limites, et le paysage de 2026
 
 Un chapitre qui ne dirait que du bien serait inutilisable. Voici où groff
 cède, et face à quoi.
@@ -1175,7 +1175,7 @@ texte sous Linux, et il serait malvenu de le composer avec autre chose.
 
 ---
 
-## 11.6 Ce que groff nous apprend
+## 12.6 Ce que groff nous apprend
 
 La première partie montrait bash comme un langage d'ordonnancement de
 commandes. La partie *Le terminal* montrait le terminal comme un empilement de

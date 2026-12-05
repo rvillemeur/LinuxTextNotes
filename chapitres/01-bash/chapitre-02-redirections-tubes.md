@@ -831,6 +831,42 @@ echo "${PIPESTATUS[@]}"      # → par exemple : 0 1 0
 `PIPESTATUS` est écrasé par la commande suivante, `echo` compris. Copiez-le si
 vous devez l'examiner plusieurs fois : `codes=("${PIPESTATUS[@]}")`.
 
+#### La fragilité des pipelines
+
+Le code de retour n'est qu'une des faiblesses d'un pipeline. Les autres
+apparaissent au fil du livre, et il vaut mieux les connaître ensemble.
+
+**Le séparateur fait partie des données.** Un nom de fichier qui contient un
+espace, un saut de ligne ou un guillemet casse un pipeline naïf : c'est le
+découpage décrit dans la section *Le découpage en mots et `IFS`*. La parade,
+`find -print0 | xargs -0`, présentée dans la section *Fichiers, archives et
+binaires*, ne fonctionne que si les deux extrémités la connaissent. Le CSV,
+avec ses champs entre guillemets, pose le même problème aux expressions
+régulières.
+
+**Une erreur en amont peut produire un résultat plausible.**
+
+```bash
+# sans précaution
+grep motif fichier.gz | awk '{s+=$2} END{print s}'
+```
+
+`grep` ne trouve rien dans un fichier comprimé, `awk` reçoit un flux vide, et
+le pipeline rend 0, le code de `awk`. Il n'affiche même pas 0 : `s` n'ayant
+jamais été affectée, `awk` imprime une ligne vide. Il faut `END{print s+0}`
+pour obtenir le zéro qu'on croyait lire, `zgrep` pour lire le fichier, et
+`set -o pipefail` pour que l'échec se voie.
+
+**Rien ne vérifie les types.** Une faute de frappe dans un nom de variable
+`awk` donne un zéro, pas une erreur. Un `sort` sans `-n` trie des nombres
+comme des chaînes, sans le signaler.
+
+**Il n'y a ni trace ni tests.** Quand un pipeline de six étages donne un
+résultat faux, on n'a ni pile d'appels ni valeur intermédiaire : on insère un
+`tee` entre deux étages pour voir ce qui passe. Et un pipeline tapé dans
+l'historique n'a pas de tests ; s'il doit servir plus d'une fois, il mérite un
+fichier, et quelques entrées d'essai à côté.
+
 > **Bonne pratique.** Les tubes sont un moyen très séduisant de post-traiter la
 > sortie d'un programme ; attention à ne pas en abuser. Si votre pipeline
 > compte trois applications ou plus, demandez-vous si l'une des commandes

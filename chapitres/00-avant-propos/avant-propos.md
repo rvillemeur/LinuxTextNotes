@@ -39,12 +39,10 @@ l'enchaîner.
 interface qu'on ne casse presque jamais. Cinquante ans plus tard, les mêmes
 commandes fonctionnent, sur un matériel qui n'existait pas.
 
-Un point de vue qui n'a été défendu que par ses partisans ne vaut pas grand-chose.
-La dernière partie du livre essaie donc de le casser — les défaites réelles,
-les endroits où le texte perd franchement, et ce que l'arrivée des modèles de
-langage change à l'affaire. Le lecteur trouvera là des concessions, pas une
-conclusion triomphale. C'est volontaire : un argument qui ne survit qu'en
-omettant ses contre-exemples n'est pas un argument.
+Cet environnement porte aussi les cicatrices de son âge, et certains travaux
+se font mieux ailleurs. La dernière partie du livre montre comment il vit avec
+des outils qui suivent une autre logique, pourquoi il dure, comment il évolue
+encore, et ce que change le fait que des modèles de langage le pilotent.
 
 ## Pourquoi un livre de plus
 
@@ -91,11 +89,10 @@ réclamait.
 Reste donc une place vide, et c'est celle qu'occupe ce livre : la pile du
 terminal expliquée à qui s'en sert plutôt qu'à qui la programme, la
 composition typographique traitée comme la preuve de l'argument et non comme
-une annexe, et un point de vue énoncé de façon qu'on puisse le contredire. Le
-dernier chapitre, en particulier, n'a pas d'équivalent connu : les livres
+une annexe, et un point de vue énoncé de façon qu'on puisse le contredire. La
+dernière partie, en particulier, n'a pas d'équivalent connu : les livres
 cités s'arrêtent avant que des modèles de langage ne se mettent à piloter des
-machines en ligne de commande, ce qui est la première épreuve réellement
-nouvelle que ces outils subissent depuis l'arrivée des interfaces graphiques.
+machines en ligne de commande.
 
 Reste la question que l'auteur s'est posée en écrivant : si l'essentiel
 pouvait être écrit en 1999, pourquoi l'écrire maintenant ? Parce qu'en 1999,
@@ -130,7 +127,7 @@ fil du texte est un raisonnement, pas un parcours de certification.
 
 ## Comment ce livre est organisé
 
-Cinq parties, treize chapitres et une conclusion. Chaque partie correspond à
+Cinq parties, quatorze chapitres et une conclusion. Chaque partie correspond à
 une couche de l'environnement, et l'ordre proposé construit progressivement un
 modèle mental du système ; chaque chapitre, en revanche, se laisse lire seul.
 
@@ -157,7 +154,10 @@ remonte l'histoire, puis décrit la pile du noyau, les trois façons d'obtenir
 un *tty* et ce que cette pile ajoute par-dessus les octets : les sessions, les
 groupes de processus, les signaux. Le chapitre *Codes de contrôle et
 interfaces texte* montre comment on place le texte au lieu de l'empiler, ce
-que cela ouvre, et prend `vi` comme étude de cas.
+que cela ouvre, et prend `vi` comme étude de cas. Le chapitre *Emacs : tout
+faire dans un seul programme* suit un éditeur né sur les mêmes terminaux,
+devenu application graphique, qui pilote toujours `git`, `ls` et `ssh` par
+leur sortie texte.
 
 **Partie IV — groff.** La démonstration. Le chapitre *Composer avec groff*
 établit ce que l'outil produit aujourd'hui, d'où il vient et comment on s'en
@@ -165,14 +165,14 @@ sert. Le chapitre *La machine à mettre en page* ouvre le capot — registres,
 flux, tampons, préprocesseurs — puis remet groff dans sa chaîne d'outils
 réelle et face à ses concurrents de 2026.
 
-**Partie V — Le texte à l'épreuve.** Le chapitre *Le texte à l'épreuve de
-l'IA* énonce les limites sans les adoucir, explique pourquoi un agent logiciel
-pilote une machine en ligne de commande, et décrit le déplacement qui en
-résulte : la valeur a quitté la mémorisation des commandes pour se porter sur
-leur vérification. Le chapitre *Emacs : tout faire dans un seul programme* prend le
-contre-pied : un système qui applique le même principe à l'intérieur de
-lui-même, et ce que cette autre architecture gagne et perd à sa frontière avec
-le dehors. Une conclusion, hors partie, reprend le fil de l'ensemble.
+**Partie V — Un environnement qui évolue.** Le chapitre *L'environnement
+texte aujourd'hui* montre comment des outils d'une autre logique (moteurs
+colonnaires, outils déclaratifs, journal binaire) se branchent sur le tube,
+pourquoi l'existant pèse et dure, comment JSON est arrivé, et pourquoi les
+agents logiciels pilotent les machines en ligne de commande : la valeur passe
+de la mémorisation des commandes à leur vérification. Le chapitre *Concevoir
+des outils pour l'environnement texte* rassemble les conventions qui
+permettent à un outil neuf d'y trouver sa place. Une conclusion, hors partie, reprend le fil de l'ensemble.
 
 Deux parcours plus courts, pour qui n'a pas le temps de tout lire. Pour
 comprendre le mécanisme sans entrer dans les outils : la première partie, puis
@@ -273,11 +273,11 @@ prudente si un contre-exemple apparaît.
 **Décisions laissées à l'auteur.**
 
 1. *La divulgation.* Ce livre a été rédigé avec l'aide d'un modèle de langage,
-   et son dernier chapitre traite précisément de ce que cela change. Le dire
+   et sa dernière partie traite précisément de ce que cela change. Le dire
    dans l'avant-propos rendrait la démonstration plus forte et le livre plus
    cohérent ; ne pas le dire est un choix défendable, mais il faudra alors
-   retirer la phrase correspondante du chapitre *Le texte à l'épreuve de
-   l'IA*. Les deux options ne peuvent pas coexister.
+   retirer la phrase correspondante du chapitre *L'environnement texte
+   aujourd'hui*. Les deux options ne peuvent pas coexister.
 2. *La place des quatre ouvrages.* La section *Pourquoi un livre de plus* peut
    rester ici, ou descendre en fin de volume sous la forme d'une bibliographie
    commentée. Ici, elle justifie l'existence du livre dès la première page ;

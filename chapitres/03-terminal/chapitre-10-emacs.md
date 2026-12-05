@@ -1,35 +1,33 @@
-# Chapitre 13 — Emacs : tout faire dans un seul programme
+# Chapitre 10 — Emacs : tout faire dans un seul programme
 
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Le chapitre précédent portait sur les modèles de langage qui pilotent une
-machine par la ligne de commande. Celui-ci porte sur Emacs, un programme qui
-repose lui aussi entièrement sur le texte, mais qui fait tout dans un seul
-processus au lieu d'enchaîner des programmes séparés.
+Le chapitre précédent s'est arrêté sur `vi`, un éditeur qui reste un
+programme parmi d'autres : il ouvre un fichier, emprunte au besoin un filtre
+avec `:!`, et rend la main au shell. Emacs est né sur les mêmes terminaux, à
+la même époque, mais il a pris un autre chemin : il fait entrer dans un seul
+programme une bonne partie de ce que le shell confie à des processus séparés.
 
-Emacs tient dans un seul processus et n'utilise qu'un seul langage. Tout ce
-qu'il manipule est un tampon de texte, et presque tout ce qu'un utilisateur de
-Linux fait avec une dizaine de programmes différents, Emacs sait le faire sans
-en sortir : lire son courrier, naviguer sur le Web, gérer un dépôt Git, ouvrir
-un fichier sur une machine distante, lancer un shell, compiler, déboguer. Il
-devrait donc être un contre-exemple. La question de ce chapitre est de savoir
-si Emacs fonctionne bien parce qu'il s'écarte du modèle de ce livre, ou parce
-qu'il l'applique à une autre échelle.
+Emacs tient dans un seul processus et n'utilise qu'un seul langage, le Lisp.
+Tout ce qu'il manipule est un tampon de texte. Sans en sortir, on peut y lire
+son courrier, naviguer sur le Web, gérer un dépôt Git, ouvrir un fichier sur
+une machine distante, lancer un shell, compiler et déboguer.
 
-Nous ne comparerons pas les éditeurs entre eux : savoir lequel est le meilleur
-n'a aucun rapport avec cette question, et le chapitre *Codes de contrôle et
-interfaces texte* a déjà étudié `vi` comme exemple du modèle composé. Nous
-n'expliquerons pas non plus comment configurer Emacs, car la configuration
-relève de l'usage et non de l'architecture : ce chapitre ne contient aucune
-ligne de fichier d'initialisation. Enfin, nous ne passerons pas en revue tous
-les modes : la liste est longue et vieillit vite, et trois cas examinés en
-détail en apprennent davantage que cinquante simplement cités.
+Ce n'est pas un monde à part pour autant. Ses composants les plus utilisés,
+`magit`, `dired`, `tramp` et `eglot`, lancent des programmes extérieurs et
+lisent leur sortie, selon les conventions décrites dans les deux premières
+parties. Emacs est une autre façon de travailler dans le texte : il profite
+de ces conventions et en ajoute une à sa propre échelle, où tout est tampon
+et toute action une commande nommée.
 
-Nous traitons donc Emacs comme une architecture, au même titre que le shell de
-la première partie ou la chaîne de composition de la quatrième, et nous lui
-posons les mêmes questions qu'aux autres : sur quelles conventions reposent
-ses composants, qui les respecte, et ce que coûte leur étendue.
+Nous ne comparerons pas les éditeurs entre eux, et nous n'expliquerons pas
+comment configurer Emacs : ce chapitre ne contient aucune ligne de fichier
+d'initialisation. Nous ne passerons pas non plus tous les modes en revue ;
+trois cas examinés de près en apprennent davantage que cinquante cités. Nous
+posons à Emacs les questions posées au shell dans la première partie : sur
+quelles conventions reposent ses composants, et lesquelles il partage avec le
+reste du système.
 
 Les mesures de ce chapitre ont été faites avec la version suivante :
 
@@ -43,9 +41,8 @@ pas pu être vérifié, figurent dans la note de production en fin de chapitre.
 
 ---
 
-## 13.1 Du terminal à l'application graphique
+## 10.1 Du terminal à l'application graphique
 
-L'histoire d'Emacs commence là où s'arrête la troisième partie de ce livre.
 Les raccourcis qu'on tape encore aujourd'hui, `Ctrl-N` pour la ligne suivante,
 `Ctrl-P` pour la précédente, `Ctrl-A` pour le début de ligne, ne sont pas des
 choix arbitraires. Ce sont des caractères de contrôle, ceux de la section
@@ -126,9 +123,9 @@ ls /usr/share/emacs/30.2/etc/e/eterm-color
 Emacs ne se fait pas passer pour un `xterm`. Il a écrit sa propre description
 de terminal et l'a publiée par le mécanisme public que tout le monde utilise,
 pour que les programmes qui tournent dedans découvrent ses capacités réelles
-sans savoir qu'ils communiquent avec du Lisp. C'est l'affirmation 2 du
-chapitre précédent (pas d'accès réservé), appliquée en sens inverse : cette
-fois, c'est le nouveau venu qui se rend interrogeable par les anciens
+sans savoir qu'ils communiquent avec du Lisp. On retrouve l'absence d'accès
+réservé de la section *D-Bus et l'idée du chapitre*, dans l'autre sens :
+cette fois, c'est le nouveau venu qui se rend interrogeable par les anciens
 programmes.
 
 La boucle est ainsi bouclée. L'environnement texte (terminal, shell, ligne de
@@ -139,14 +136,13 @@ registre public que lui.
 
 ---
 
-## 13.2 Trois clients d'outils extérieurs : magit, dired, tramp
+## 10.2 Trois clients d'outils extérieurs : magit, dired, tramp
 
 Trois composants d'Emacs comptent parmi les meilleurs clients des outils
 qu'ils pilotent, et aucun des trois n'a demandé la moindre modification à ces
-outils. Ce sont les meilleures illustrations de l'affirmation 1 du chapitre
-précédent, la composition sans accord préalable, et elles ne viennent pas d'un
-script de quinze lignes mais d'applications complètes que des milliers de
-personnes utilisent chaque jour.
+outils. Ce sont des exemples de composition sans accord préalable, à
+l'échelle d'applications complètes que des milliers de personnes utilisent
+chaque jour.
 
 ### magit et le programme git
 
@@ -254,7 +250,7 @@ ajoute à la fin du listage une ligne de commentaire qui donne la position
 exacte de chaque nom de fichier dans le texte, pour qu'un programme n'ait pas
 à les retrouver par analyse. Elle existe dans GNU `coreutils` pour Emacs,
 comme son nom l'indique. C'est donc un cas où un outil de la chaîne a été
-modifié pour un client, une entorse à l'affirmation 1.
+modifié pour un client, une entorse à la composition sans accord préalable.
 
 Cette entorse reste modeste. Elle ajoute une ligne à la fin d'une sortie
 existante sans rien changer au reste ; un programme qui ignore cette ligne
@@ -293,8 +289,7 @@ deuxième partie, puis pilote un shell POSIX à l'autre bout. La seule exigence
 est que la machine distante dispose d'un shell et des commandes habituelles,
 ce que la section consacrée aux filtres appelait l'interface commune.
 
-L'affirmation 2 devient ici une fonctionnalité. Comme il n'existe pas d'accès
-réservé, une machine accessible par `ssh` peut être entièrement pilotée, et un
+L'absence d'accès réservé devient ici une fonctionnalité : une machine accessible par `ssh` peut être entièrement pilotée, et un
 éditeur peut présenter ses fichiers comme locaux sans qu'elle s'en aperçoive.
 Il en va de même pour un conteneur, un pod Kubernetes ou un téléphone branché
 en USB : chaque fois, un programme en ligne de commande existait déjà, et
@@ -311,7 +306,7 @@ justement ceux qu'on dit meilleurs que l'outil d'origine.
 
 ---
 
-## 13.3 Les réimplémentations : eshell, eww, gnus
+## 10.3 Les réimplémentations : eshell, eww, gnus
 
 L'autre moitié d'Emacs ne s'appuie sur aucun programme extérieur : elle
 réimplémente.
@@ -435,12 +430,12 @@ problème examiné dans la section suivante.
 
 ---
 
-## 13.4 Deux modèles : la chaîne d'outils et le programme unique
+## 10.4 Deux modèles : la chaîne d'outils et le programme unique
 
 Les deux sections précédentes ont décrit deux façons de travailler sur du
 texte, qu'il faut maintenant distinguer précisément.
 
-**La chaîne** est le modèle des quatre premières parties de ce livre : des
+**La chaîne** est le modèle décrit depuis le début de ce livre : des
 processus séparés, qui ne partagent pas de mémoire, ne connaissent pas les
 noms internes les uns des autres et communiquent par des octets. Les
 conventions entre deux programmes de la chaîne sont minimales : des lignes de
@@ -479,7 +474,7 @@ structure partagée restera valable. À l'échelle d'un système entier, la seul
 convention durable est celle qui ne suppose presque rien : des octets, des
 lignes, un code de retour.
 
-Emacs ne contredit pas cette règle, il l'illustre de deux façons.
+Emacs suit cette règle de deux façons.
 
 D'abord dans ses échanges avec l'extérieur. Là où il dépend d'autres
 programmes (`magit`, `dired`, `tramp`), il choisit la convention la plus
@@ -498,18 +493,15 @@ que celles d'un courrier, parce que les deux sont des tampons. Emacs applique
 donc le principe de ce livre à un niveau supérieur, avec d'autres briques :
 des tampons au lieu de fichiers, des appels de fonction au lieu de processus.
 
-C'est pourquoi Emacs n'est pas le contre-exemple qu'il paraît être. Ce n'est
-pas un modèle concurrent du modèle Unix, mais le même principe appliqué à un
-ensemble plus petit, où une convention plus riche reste tenable. Les deux
-modèles s'articulent bien quand la séparation entre l'intérieur et l'extérieur
-est respectée, et se gênent quand Emacs réécrit ce qui existait déjà à
-l'extérieur.
-
-Il reste à examiner cette règle depuis l'extérieur d'Emacs.
+La chaîne d'outils et le programme unique ne sont donc pas deux modèles
+rivaux. C'est le même principe appliqué à un ensemble plus petit, où une
+convention plus riche reste tenable. Les deux s'articulent bien quand la
+séparation entre l'intérieur et l'extérieur est respectée, et se gênent quand
+Emacs réécrit ce qui existait déjà à l'extérieur.
 
 ---
 
-## 13.5 Piloter Emacs de l'extérieur
+## 10.5 Piloter Emacs de l'extérieur
 
 Un programme extérieur peut-il piloter Emacs ?
 
@@ -543,9 +535,10 @@ C'est beaucoup plus que ce qu'offre une application de bureau ordinaire, et
 cela vient directement du choix de la matière : comme tout est du texte dans
 un tampon, l'état est lisible ; comme toute action est une commande nommée,
 elle peut être déclenchée. Un agent logiciel qui travaille dans Emacs peut
-donc voir ce que voit l'utilisateur et faire ce qu'il ferait. Pour le lecteur
-du chapitre précédent, c'est la propriété qui compte : ce qui se passe peut
-être inspecté et tracé, et un humain peut relire ce qu'une machine a fait.
+donc voir ce que voit l'utilisateur et faire ce qu'il ferait. C'est la
+propriété que le chapitre *L'environnement texte aujourd'hui* retient pour les
+agents : ce qui se passe peut être inspecté et tracé, et un humain peut relire
+ce qu'une machine a fait.
 
 Il faut cependant regarder la nature de ce canal, car la règle de la section
 précédente s'y applique pleinement. Le point d'entrée d'Emacs n'a rien de
@@ -579,7 +572,7 @@ conventions qu'elles supposent, et chacune convient à son propre cadre.
 
 ---
 
-## 13.6 eglot et les serveurs de langage
+## 10.6 eglot et les serveurs de langage
 
 Un dernier fait est le plus parlant, car il concerne la fonctionnalité la plus
 importante ajoutée à Emacs depuis dix ans.
@@ -618,7 +611,8 @@ le shell de la première partie, et utilise avec lui une convention simple,
 publique et écrite, que des dizaines d'éditeurs différents respectent. La
 fonctionnalité la plus riche est passée par le canal le plus simple.
 
-C'est aussi le canal que le chapitre précédent décrivait pour les agents : un
+C'est aussi le canal qu'emploient les agents logiciels, décrits dans le
+chapitre *L'environnement texte aujourd'hui* : un
 processus enfant, des tubes, des messages structurés. Et c'est la forme que la
 section *Texte contre objets : la comparaison honnête* constatait avec
 l'arrivée de JSON : quand une structure doit circuler, elle passe par le tube,
@@ -630,34 +624,23 @@ d'exploitation.
 
 ### Bilan
 
-La question posée au début du chapitre était de savoir si Emacs fonctionne
-bien parce qu'il s'écarte du modèle de ce livre, ou parce qu'il l'applique à
-une autre échelle. Les mesures donnent une réponse assez nette.
-
 Emacs est solide là où il garde des conventions simples avec l'extérieur.
-`magit`, `dired` et `tramp` sont ses composants les plus fiables, ils ne
-réimplémentent rien, et l'un d'eux est devenu la meilleure interface de
-l'outil qu'il pilote sans que cet outil ait eu à changer.
+`magit`, `dired` et `tramp` ne réimplémentent rien, et `magit` est devenu,
+pour beaucoup, l'interface préférée de `git` sans que `git` ait eu à changer.
 
-Emacs coûte cher là où il remplace l'extérieur par du Lisp. `eshell` et `eww`
-fonctionnent bien à l'intérieur mais imposent un suivi permanent :
-cinquante-six commandes à maintenir, six mille lignes pour un rendu qui ne
-rattrapera pas le Web. Ce qu'on gagne en cohérence à l'intérieur se paie en
-maintenance dans les échanges avec l'extérieur.
+Il coûte plus cher là où il remplace l'extérieur par du Lisp : `eshell`
+compte cinquante-six commandes à maintenir, `eww` et `shr` six mille lignes
+pour un rendu qui ne suivra pas le Web.
 
-À l'intérieur, Emacs applique le principe de ce livre avec d'autres briques :
-une matière unique, le tampon de texte, et une façon unique d'appeler, la
-commande nommée. C'est le même principe dans un ensemble plus petit, où une
-convention plus riche reste tenable.
+À l'intérieur, il applique avec d'autres briques la même idée que la ligne de
+commande : une matière unique, le tampon, et une façon unique d'appeler, la
+commande nommée. Et quand il a eu besoin d'analyser du code, il a lancé un
+programme extérieur et lui a parlé par un tube.
 
-Et quand il a eu besoin de quelque chose de vraiment nouveau, il a ouvert un
-tube.
-
-Ce chapitre ne remet donc pas en cause le point de vue de ce livre, il le
-précise : ce qui compte n'est pas la séparation des processus, mais la
-simplicité des conventions, rapportée au nombre de participants qui doivent
-les respecter. Emacs est l'environnement le plus complet que le monde du texte
-ait produit, et il obéit à la même règle.
+Ce qui compte n'est donc pas la séparation des processus, mais la simplicité
+des conventions, rapportée au nombre de participants qui doivent les
+respecter. Emacs, l'environnement le plus complet que le monde du texte ait
+produit, suit cette règle comme les autres outils de ce livre.
 
 ---
 
@@ -693,7 +676,7 @@ pour un client.
 
 ## Note de production
 
-Ce chapitre est un brouillon. Comme le précédent, il argumente, mais il
+Ce chapitre est un brouillon. Il argumente plus que ses voisins, mais il
 s'appuie sur des mesures plutôt que sur des références, et ces mesures ont été
 faites dans des conditions qu'il faut préciser.
 
@@ -746,7 +729,8 @@ d'écran n'a été produite, et aucune interaction clavier n'a été exercée :
   créé sur place ;
 - la référence de l'AI Memo 519a de Stallman, titre et numéro exacts ;
 - la date et l'état de la spécification du *Language Server Protocol*,
-  pour les mêmes raisons que dans le chapitre précédent ; le modèle qui a
+  pour les mêmes raisons que dans le chapitre *L'environnement texte
+  aujourd'hui* ; le modèle qui a
   aidé à la rédaction a une connaissance arrêtée à mai 2026.
 
 **Illustrations à produire :**

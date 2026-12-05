@@ -41,5 +41,7 @@ façons d'obtenir un tty sous Linux, qui donnent les trois familles de
 terminaux. On montre ce que cette pile ajoute par-dessus les octets : les
 sessions, les groupes de processus, les signaux. On arrive alors aux codes de
 contrôle, qui permettent de *placer* le texte au lieu de l'empiler, et qui
-ouvrent la porte aux interfaces en mode texte. Et pour finir, on étudie le
-premier et le plus durable de ces programmes : `vi`.
+ouvrent la porte aux interfaces en mode texte, avec pour exemple le premier
+et le plus durable de ces programmes : `vi`. Le dernier chapitre suit Emacs,
+né sur les mêmes terminaux, devenu une application graphique, et qui pilote
+toujours `git`, `ls` et `ssh` par leur sortie texte.

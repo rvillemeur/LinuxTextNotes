@@ -1,4 +1,4 @@
-# Chapitre 10 — Composer avec groff
+# Chapitre 11 — Composer avec groff
 
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
@@ -9,7 +9,7 @@ macros qui le rendent utilisable, et l'écriture de ses propres macros.
 
 ---
 
-## 10.1 Ce que le texte sait faire
+## 11.1 Ce que le texte sait faire
 
 Commençons par le résultat, parce que l'argument ne tient que si le résultat
 tient.
@@ -59,9 +59,9 @@ style.mom                      ← mise en page, macros maison
 chapitres/00-avant-propos/     ← avant-propos
 chapitres/01-bash/             ← ouverture de partie + trois chapitres
 chapitres/02-outils/           ← ouverture de partie + quatre chapitres
-chapitres/03-terminal/         ← ouverture de partie + deux chapitres
+chapitres/03-terminal/         ← ouverture de partie + trois chapitres
 chapitres/04-groff/            ← ouverture de partie + deux chapitres
-chapitres/05-epreuve/          ← ouverture de partie + deux chapitres
+chapitres/05-evolution/        ← ouverture de partie + deux chapitres
 chapitres/99-conclusion/       ← conclusion, hors partie
 ```
 
@@ -101,7 +101,7 @@ livre — et que groff l'a prouvé avant tous les autres.
 
 ---
 
-## 10.2 Généalogie : de RUNOFF à groff 1.23
+## 11.2 Généalogie : de RUNOFF à groff 1.23
 
 L'histoire de groff explique sa forme, exactement comme l'histoire du télétype
 expliquait la forme du terminal dans la partie *Le terminal*. Elle explique
@@ -327,7 +327,7 @@ mais « a eu raison avant tout le monde, et pour les bonnes raisons ».
 
 ---
 
-## 10.3 Les commandes de base
+## 11.3 Les commandes de base
 
 Assez d'histoire. Voici le minimum opérationnel.
 
@@ -533,7 +533,7 @@ met à jour pendant qu'on écrit, sans aucun composant graphique dans la chaîne
 
 ---
 
-## 10.4 Trois niveaux de syntaxe
+## 11.4 Trois niveaux de syntaxe
 
 Le plus gros obstacle à la lecture d'une source groff n'est pas la quantité de
 commandes : c'est qu'il y en a de trois sortes, qui se ressemblent et qui ne
@@ -711,7 +711,7 @@ prendre des décisions, et la section
 
 ---
 
-## 10.5 Les paquets de macros
+## 11.5 Les paquets de macros
 
 Personne n'écrit un livre en requêtes. Le niveau 1 est un assembleur, et on
 travaille au niveau 2 : un *paquet de macros* fournit le vocabulaire du
@@ -907,7 +907,7 @@ portée locale.
 
 ---
 
-## 10.6 Écrire ses propres macros
+## 11.6 Écrire ses propres macros
 
 C'est ici que se joue la « logique de création d'un document personnalisé ».
 L'idée directrice est simple à énoncer et exigeante à tenir : **on n'écrit pas

@@ -866,7 +866,8 @@ surprise ne durent pas sur de telles interfaces.
 Les trois constats disent la même chose sous trois angles. L'environnement
 texte sous Linux n'est pas riche parce que ses programmes sont puissants ; il
 est riche parce que ses **interfaces sont minimales**, stables et partagées. Le
-chapitre suivant le montrera sur les outils eux-mêmes.
+chapitre suivant regarde ce qu'il en reste dans Emacs, un éditeur qui fait
+entrer ces outils dans un seul programme.
 
 ---
 
