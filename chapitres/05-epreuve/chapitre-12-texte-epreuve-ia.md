@@ -3,97 +3,88 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Les quatre parties précédentes ont défendu une position. Le shell ordonnance
-des commandes sans savoir ce qu'elles font ; les outils communiquent par des
-octets sans se connaître ; le terminal est fait de couches interchangeables ;
-un système de composition de 1973 produit encore des livres. Et chaque fois,
-la même cause est invoquée : une interface pauvre, publique, sans porte
-réservée.
+Les quatre premières parties ont défendu un point de vue. Le shell enchaîne des
+commandes sans savoir ce qu'elles font ; les outils échangent des octets sans
+se connaître ; le terminal est fait de couches interchangeables ; un système
+de composition de 1973 produit encore des livres. Chaque fois, nous avons
+invoqué la même cause : une interface pauvre, publique, sans accès réservé.
 
-Une thèse qui n'a été défendue que par ses partisans ne vaut pas grand-chose.
-Ce chapitre essaie donc de la casser, puis regarde ce qu'il en reste.
+Il faut maintenant confronter cette thèse à ses contre-exemples et voir ce
+qu'il en reste.
 
-Il le fait d'autant plus volontiers que quelque chose a changé récemment.
-Depuis que des modèles de langage pilotent des machines, l'environnement texte
-est passé d'objet de curiosité historique à infrastructure de travail
-quotidienne pour une population qui ne l'avait pas choisi. Ce n'est pas un
-détail d'actualité : c'est la première épreuve réellement nouvelle que ces
-outils subissent depuis l'arrivée des interfaces graphiques, et elle mérite un
-chapitre plutôt qu'une note de bas de page.
+L'exercice est d'autant plus utile que la situation a changé récemment. Depuis
+que des modèles de langage pilotent des machines, l'environnement texte n'est
+plus une curiosité historique : il sert chaque jour d'outil de travail à des
+utilisateurs qui ne l'ont pas choisi. C'est la première épreuve vraiment
+nouvelle pour ces outils depuis l'arrivée des interfaces graphiques, et elle
+demande plus qu'une note de bas de page.
 
 ---
 
-## 12.1 La thèse, énoncée de façon attaquable
+## 12.1 Trois affirmations réfutables
 
-Avant de l'éprouver, il faut la formuler précisément. Jusqu'ici, elle a été
-dite de plusieurs manières, et aucune n'était réfutable. Voici les trois
-affirmations qu'elle contient réellement.
+Jusqu'ici, nous l'avons énoncée de plusieurs manières, dont aucune n'était
+réfutable. Elle se ramène en fait à trois affirmations.
 
-**Affirmation 1 — composition sans accord préalable.** Deux programmes écrits
-à des époques différentes, dans des langages différents, par des gens qui ne
-se connaissent pas, peuvent coopérer sans qu'aucun des deux n'ait été modifié,
-pourvu que l'un écrive sur sa sortie standard et l'autre lise sur son entrée
-standard.
+**Affirmation 1 : la composition sans accord préalable.** Deux programmes
+écrits à des époques différentes, dans des langages différents, par des gens
+qui ne se connaissent pas, peuvent coopérer sans modification, pourvu que l'un
+écrive sur sa sortie standard et que l'autre lise son entrée standard.
 
 *Ce qui la réfuterait* : montrer que la coopération exige en pratique un
 accord sur le format, et que cet accord est aussi contraignant qu'une
 interface typée.
 
-**Affirmation 2 — pas de porte réservée.** Tout ce qu'un programme peut faire
+**Affirmation 2 : pas d'accès réservé.** Tout ce qu'un programme peut faire
 sur une machine Linux, un autre programme peut le faire par le même chemin. Il
-n'existe pas d'interface privilégiée accessible aux seules applications
-graphiques.
+n'existe pas d'interface privilégiée réservée aux applications graphiques.
 
 *Ce qui la réfuterait* : trouver une fonction du système accessible par une
 interface graphique et par aucun autre moyen.
 
-**Affirmation 3 — durabilité.** Les interfaces en question survivent aux
-décennies, parce qu'il n'y a pas de type public à faire évoluer, donc rien à
-casser.
+**Affirmation 3 : la durabilité.** Ces interfaces traversent les décennies
+parce qu'elles n'ont pas de types publics à faire évoluer, donc rien à casser.
 
-*Ce qui la réfuterait* : montrer que la survie s'explique mieux par
-l'inertie — par le coût de la migration — que par la qualité de l'interface.
+*Ce qui la réfuterait* : montrer que leur survie s'explique mieux par
+l'inertie, c'est-à-dire par le coût d'une migration, que par leur qualité.
 
-Les trois affirmations ne sont pas d'égale solidité. La deuxième est presque
-vraie, la première est vraie avec un coût, la troisième est la plus faible des
-trois. Les sections qui suivent le montrent.
+Ces trois affirmations n'ont pas la même solidité : la deuxième est presque
+vraie, la première est vraie mais a un coût, et la troisième est la plus
+fragile.
 
 ---
 
-## 12.2 Là où le texte perd
+## 12.2 Les limites du texte
 
-Commençons par les défaites, parce que c'est ce qui manque le plus aux
-plaidoyers habituels en faveur d'Unix.
+Commençons par les points faibles, que les plaidoyers en faveur d'Unix passent
+d'habitude sous silence.
 
-### Les données massives
+### Les gros volumes de données
 
-`awk` traite un enregistrement à la fois. Il lit une ligne, l'analyse,
-l'oublie. C'est ce qui le rend capable de traiter un fichier plus grand que la
-mémoire, et c'est aussi ce qui le disqualifie dès que le volume devient
-sérieux.
+`awk` traite un enregistrement à la fois : il lit une ligne, l'analyse, puis
+l'oublie. C'est ce qui lui permet de traiter un fichier plus grand que la
+mémoire, mais c'est aussi ce qui l'écarte dès que les volumes deviennent
+importants.
 
-Trois raisons, et aucune n'est contournable.
-
-**L'analyse est refaite à chaque passage.** Un fichier CSV de cent gigaoctets
-lu dix fois par dix pipelines différents est analysé dix fois. Un format
-colonnaire typé — Parquet, ORC — est analysé une fois, à l'écriture.
+**L'analyse est refaite à chaque lecture.** Un fichier CSV de cent gigaoctets
+lu par dix pipelines différents est analysé dix fois. Un format colonnaire
+typé, comme Parquet ou ORC, n'est analysé qu'une fois, à l'écriture.
 
 **Les colonnes inutiles sont lues quand même.** Un pipeline de texte lit
-chaque ligne entière pour en extraire le troisième champ. Un format colonnaire
-ne lit que la colonne demandée : sur une table de quarante colonnes dont on
-utilise trois, c'est un facteur dix sur les entrées-sorties, sans aucune
-optimisation.
+chaque ligne en entier pour en extraire le troisième champ. Un format
+colonnaire ne lit que la colonne demandée : sur une table de quarante colonnes
+dont on n'utilise que trois, les entrées-sorties sont divisées par dix, sans
+autre optimisation.
 
-**Le traitement est scalaire.** `awk` traite une valeur à la fois, en
-convertissant du texte vers un nombre et retour. Un moteur vectorisé —
-DuckDB, ClickHouse, Polars — traite des blocs de quelques milliers de valeurs
+**Le traitement est scalaire.** `awk` traite une valeur à la fois et convertit
+sans cesse du texte en nombre, puis le nombre en texte. Un moteur vectorisé
+(DuckDB, ClickHouse, Polars) traite des blocs de quelques milliers de valeurs
 déjà typées, dans des registres SIMD, sur plusieurs cœurs.
 
-L'écart n'est pas de quelques pourcents. Il est d'un ou deux ordres de
-grandeur, et il s'aggrave avec le volume. Sur un travail d'analyse sérieux,
-l'agrégation par catégorie de la section consacrée à `awk` — celle qui tenait
-en une ligne
-d'`awk` et dont nous étions si contents — devient :
+L'écart se compte en un ou deux ordres de grandeur, et il augmente avec le
+volume. Pour une vraie analyse, l'agrégation par catégorie de la section
+consacrée à `awk`, qui tenait en une ligne et dont nous étions assez fiers,
+devient :
 
 ```sql
 SELECT ville, count(*), avg(salaire)
@@ -101,34 +92,31 @@ FROM 'employes.parquet'
 GROUP BY ville;
 ```
 
-Et cette requête, sur un fichier que `awk` mettrait un quart d'heure à lire,
+Sur un fichier que `awk` mettrait un quart d'heure à lire, cette requête
 répond en quelques secondes.
 
-Il faut dire aussi où est la frontière, parce qu'elle n'est pas là où on la
-place d'habitude. En dessous de quelques gigaoctets, `awk` est le bon outil :
-il est déjà installé, il ne demande ni schéma, ni import, ni conversion, et il
-répond avant qu'on ait fini d'écrire la commande `CREATE TABLE`. Le coût
-d'entrée d'un moteur analytique n'est pas nul, et il se paie en entier même
-pour une question posée une seule fois.
+Le seuil n'est cependant pas là où on le place d'habitude. En dessous de
+quelques gigaoctets, `awk` reste le bon outil : il est déjà installé, il ne
+demande ni schéma, ni import, ni conversion, et il a répondu avant qu'on ait
+fini d'écrire le `CREATE TABLE`. Un moteur analytique a un coût d'entrée, et
+on le paie en entier même pour une question posée une seule fois.
 
 > **Note.** Les chiffres de cette sous-section sont des ordres de grandeur,
-> pas des mesures. Ils dépendent trop du jeu de données, du nombre de
-> colonnes, du taux de compression et du matériel pour être cités de seconde
-> main. Le lecteur qui veut une mesure doit la faire lui-même, sur ses
-> données, avec `hyperfine` — et cette mesure est elle-même un bon exercice de
-> pipeline.
+> pas des mesures. Ils dépendent trop des données, du nombre de colonnes, du
+> taux de compression et du matériel pour être repris d'une autre source. Pour
+> obtenir une mesure, il faut la faire soi-même, sur ses propres données, avec
+> `hyperfine` ; c'est d'ailleurs un bon exercice de pipeline.
 
 ### Le travail visuel
 
-La retouche photographique, le montage vidéo, la conception d'une interface,
-le dessin : la ligne de commande n'a rien à proposer. Ce n'est pas une
-limitation de l'outillage, c'est une limitation de principe. Ces activités
-consistent à juger un résultat visuel et à l'ajuster par petites corrections,
-et ce cycle demande de voir immédiatement l'effet d'un geste.
+Pour la retouche photo, le montage vidéo, la conception d'une interface ou le
+dessin, la ligne de commande n'a rien à proposer, et un meilleur outillage n'y
+changerait rien. Ces activités consistent à juger un résultat visuel et à
+l'ajuster par petites corrections, ce qui suppose de voir immédiatement
+l'effet de chaque geste.
 
-La frontière est pourtant plus intéressante qu'il n'y paraît, et elle ne passe
-pas entre « image » et « texte ». Elle passe entre **décider** et
-**appliquer**.
+Le partage ne passe pourtant pas entre l'image et le texte, mais entre
+**décider** et **appliquer**.
 
 ```bash
 # appliquer : la ligne de commande est imbattable
@@ -138,65 +126,64 @@ for f in *.png; do magick "$f" -trim "recadre/$f"; done
 exiftool -all= -overwrite_original *.jpg
 ```
 
-Décider du recadrage d'une photo demande un écran. Appliquer le même
-recadrage à quatre mille photos demande une boucle. Aucune interface
-graphique n'a jamais bien fait la seconde moitié de ce travail, et c'est
-pourquoi `ImageMagick` et `ffmpeg` sont installés sur les postes des gens qui
-font du visuel pour vivre.
+Pour décider du recadrage d'une photo, il faut un écran. Pour appliquer le
+même recadrage à quatre mille photos, il faut une boucle. Aucune interface
+graphique n'a jamais bien fait cette seconde partie du travail, et c'est
+pourquoi `ImageMagick` et `ffmpeg` sont installés chez la plupart des
+professionnels de l'image.
 
-### L'interactif et le concurrent
+### Les traitements avec état
 
 Un pipeline est un graphe acyclique de flux, lancé une fois, qui réussit ou
-échoue en bloc. Cela convient à une transformation. Cela ne convient pas à ce
-qui demande de l'état.
+échoue d'un bloc. Il convient à une transformation, mais pas à un traitement
+qui doit conserver un état.
 
-Quatre choses qu'un pipeline ne sait pas faire :
+Un pipeline ne sait pas :
 
-- **reprendre après un échec partiel** : si l'étage trois casse au bout de
-  deux heures, il n'y a pas de point de reprise ;
-- **converger vers un état désiré** : un pipeline exécute des actions, il ne
-  vérifie pas que le résultat est celui voulu, et le relancer n'est pas
-  toujours sans effet ;
+- **reprendre après un échec partiel** : si le troisième étage échoue au bout
+  de deux heures, il n'existe aucun point de reprise ;
+- **atteindre un état cible** : un pipeline exécute des actions sans vérifier
+  que le résultat est celui qu'on voulait, et le relancer peut avoir des
+  effets de bord ;
 - **coordonner plusieurs flux dépendants** : un tube relie une sortie à une
-  entrée, pas quatre à trois ;
-- **réagir à un événement** : un pipeline lit jusqu'à la fin de son entrée,
-  puis s'arrête.
+  entrée, pas quatre sorties à trois entrées ;
+- **réagir à un événement** : un pipeline lit son entrée jusqu'au bout, puis
+  s'arrête.
 
-C'est pour ces quatre raisons qu'existent les unités `systemd`, Ansible,
-Terraform, les ordonnanceurs de tâches et les files de messages. Aucun de ces
-outils n'est un pipeline plus long : ce sont des modèles différents —
-déclaratif, idempotent, orienté état — parce que le modèle du flux ne couvrait
-pas le besoin.
+C'est pour ces raisons qu'existent les unités `systemd`, Ansible, Terraform,
+les ordonnanceurs de tâches et les files de messages. Ces outils ne prolongent
+pas le pipeline : ils reposent sur d'autres modèles (déclaratif, idempotent,
+fondé sur l'état), parce que le modèle du flux ne répondait pas au besoin.
 
-Et il faut reconnaître la migration pour ce qu'elle est : **l'automatisation
-sérieuse a quitté le shell**. Un déploiement de 1998 était un script shell de
-trois mille lignes. Un déploiement de 2026 est du YAML déclaratif ou un
-programme Python. Ce n'est pas une mode : c'est l'aveu que le shell n'avait
-ni types, ni tests, ni gestion d'erreurs, ni idempotence.
+Il faut admettre ce que montre cette migration : **l'automatisation
+d'envergure a quitté le shell**. Un déploiement de 1998 était un script shell
+de trois mille lignes ; un déploiement de 2026 est un fichier YAML déclaratif
+ou un programme Python. Le shell n'avait ni types, ni tests, ni gestion
+d'erreurs, ni idempotence, et cette migration en est la conséquence.
 
-### La fragilité, en détail
+### La fragilité des pipelines
 
-C'est la limite la plus coûteuse au quotidien, et le livre l'a abordée par
-petits morceaux — le `-print0` de la section *Fichiers, archives et
-binaires*, le `IFS` de la première partie, les guillemets du CSV de la section
-*Les expressions régulières*. Rassemblée, elle est lourde.
+C'est la limite qui coûte le plus au quotidien. Nous l'avons rencontrée par
+morceaux : le `-print0` de la section *Fichiers, archives et binaires*, la
+variable `IFS` de la première partie, les guillemets du CSV dans la section
+*Les expressions régulières*. Mises bout à bout, ces difficultés pèsent lourd.
 
-**Le séparateur fait partie des données.** Un nom de fichier contenant un
-espace, un saut de ligne ou un guillemet casse tout pipeline naïf. La solution
-— `find -print0 | xargs -0` — est une rustine, et elle ne fonctionne que
-lorsque les deux extrémités la connaissent.
+**Le séparateur fait partie des données.** Un nom de fichier qui contient un
+espace, un saut de ligne ou un guillemet casse tout pipeline naïf. La parade,
+`find -print0 | xargs -0`, est un pis-aller, et elle ne fonctionne que si les
+deux extrémités la connaissent.
 
-**Les erreurs sont silencieuses.** Un pipeline dont l'étage trois échoue rend
-le code de retour de l'étage cinq. `set -euo pipefail` corrige ce défaut, et
-le fait qu'il faille une incantation de trois options pour obtenir le
-comportement attendu dit tout.
+**Les erreurs passent inaperçues.** Un pipeline dont le troisième étage échoue
+renvoie le code de retour du cinquième. `set -euo pipefail` corrige ce défaut,
+mais qu'il faille trois options pour obtenir le comportement attendu en dit
+long.
 
 ```bash
 # sans précaution : succès apparent, résultat tronqué
 grep motif fichier.gz | awk '{s+=$2} END{print s}'
 # le grep échoue sur un fichier comprimé, awk reçoit un flux vide,
 # et le pipeline rend 0 : c'est le code de awk qui compte.
-# Il n'affiche même pas 0, mais une ligne vide — s n'ayant jamais été
+# Il n'affiche même pas 0, mais une ligne vide : s n'ayant jamais été
 # affectée, awk l'imprime comme la chaîne vide. Il faut écrire
 # END{print s+0} pour obtenir le zéro qu'on croyait lire.
 
@@ -205,109 +192,104 @@ set -euo pipefail
 zgrep motif fichier.gz | awk '{s+=$2} END{print s}'
 ```
 
-**Il n'y a pas de types, donc pas de vérification.** Une faute de frappe dans
-un nom de variable `awk` ne produit aucune erreur : juste un zéro. Un `sort`
-sans `-n` trie des nombres comme des chaînes et ne proteste pas.
+**Sans types, pas de vérification.** Une faute de frappe dans un nom de
+variable `awk` ne provoque aucune erreur, seulement un zéro. Un `sort` sans
+`-n` trie des nombres comme des chaînes, sans le signaler.
 
-**Il n'y a pas de trace d'exécution.** Quand un pipeline de six étages rend un
-résultat faux, il n'y a ni pile d'appels, ni numéro de ligne, ni valeur
-intermédiaire. Il y a `tee`, et de la patience.
+**Il n'y a pas de trace d'exécution.** Quand un pipeline de six étages donne
+un résultat faux, on n'a ni pile d'appels, ni numéro de ligne, ni valeur
+intermédiaire. On a `tee`, et de la patience.
 
-**Il n'y a pas de tests.** Un pipeline est écrit dans l'historique du shell,
-pas dans un fichier avec une suite de tests. La correction d'un script shell
-est, dans la pratique, établie par le fait qu'il a marché une fois.
+**Il n'y a pas de tests.** Un pipeline s'écrit dans l'historique du shell, pas
+dans un fichier accompagné de tests. En pratique, on considère qu'un script
+shell est correct parce qu'il a fonctionné une fois.
 
 ### Le pilotage du bureau
 
 La section *L'inventaire, par domaine* affirmait que « tout ce qu'une machine
-Linux sait faire est
-accessible depuis la ligne de commande ». C'est vrai côté noyau et côté
-services système, où les interfaces sont documentées et stables. C'est partiel
-côté bureau, et il faut le dire franchement.
+Linux sait faire est accessible depuis la ligne de commande ». C'est vrai pour
+le noyau et les services système, dont les interfaces sont documentées et
+stables. Pour le bureau, ce n'est vrai qu'en partie.
 
-Le mécanisme existe — D-Bus est introspectable, la section
-*D-Bus, le bus de l'espace utilisateur* l'a montré.
-Mais trois obstacles pratiques s'y opposent :
+Le mécanisme existe : D-Bus permet l'introspection, comme l'a montré la
+section *D-Bus, le bus de l'espace utilisateur*. Mais trois obstacles
+pratiques s'y opposent :
 
-- les interfaces des applications de bureau ne sont pas des contrats publics ;
-  elles changent sans préavis entre deux versions ;
-- elles ne sont presque jamais documentées : on les découvre avec
-  `busctl monitor`, ce qui est de la rétro-ingénierie, pas de la lecture d'une
+- les interfaces des applications de bureau ne sont pas des contrats publics
+  et changent sans préavis d'une version à l'autre ;
+- elles ne sont presque jamais documentées : on les découvre avec `busctl
+  monitor`, ce qui relève de la rétro-ingénierie et non de la lecture d'une
   spécification ;
 - certaines fonctions ne sont pas exposées du tout, parce que personne n'a eu
-  besoin de les appeler depuis l'extérieur.
+  besoin de les appeler de l'extérieur.
 
-L'affirmation 2 énoncée plus haut survit donc avec une restriction : il n'y a
-pas de porte réservée **par conception**, mais il y a des pièces sans porte,
-faute que quelqu'un en ait percé une. La différence compte : dans le premier
-cas, le système vous exclut ; dans le second, il attend un correctif.
+L'affirmation 2 tient donc, avec une restriction : il n'y a pas d'accès
+réservé **par conception**, mais certaines pièces n'ont pas de porte, parce
+que personne n'en a encore percé. La différence compte : dans le premier cas,
+le système vous exclut ; dans le second, il manque un correctif.
 
-### La dépendance au chemin
+### Le poids de l'existant
 
-Voici la concession la plus difficile, et c'est celle qui touche l'affirmation
-3.
+C'est la concession la plus difficile, et elle touche l'affirmation 3.
 
-Les outils Unix ont survécu cinquante ans. Le livre en déduit qu'ils sont bien
-conçus. Mais la survie a une seconde cause, indépendante de la qualité : le
-coût du remplacement. Des millions de scripts dépendent du comportement exact
-de `sort` et de `grep`. Ce parc interdit de les changer, et interdit du même
-coup à un concurrent d'exister : tout remplaçant doit d'abord être compatible,
-donc hériter des défauts qu'il voulait corriger.
+Les outils Unix ont survécu cinquante ans, et nous en avons conclu qu'ils
+étaient bien conçus. Mais leur survie a une seconde cause, sans rapport avec
+leur qualité : le coût de leur remplacement. Des millions de scripts dépendent
+du comportement exact de `sort` et de `grep`. Ce parc empêche de modifier ces
+outils, et empêche du même coup un concurrent d'apparaître, car tout
+remplaçant doit d'abord être compatible, donc reprendre les défauts qu'il
+voulait corriger.
 
-C'est le même phénomène que la disposition QWERTY du clavier, conçue pour des
-machines à écrire mécaniques et conservée longtemps après la disparition de la
-contrainte. L'universalité produit l'inertie, et l'inertie ressemble à la
-réussite.
+Le clavier QWERTY en est l'exemple classique : conçu pour des machines à
+écrire mécaniques, il a été conservé longtemps après la disparition de la
+contrainte. Un standard universel crée de l'inertie, et l'inertie peut passer
+pour une réussite.
 
-Une partie des défauts recensés dans ce chapitre en est la preuve directe. Le
-comportement de `cut` sur les séparateurs répétés est une erreur de
-conception ; il n'a jamais été corrigé, parce que le corriger casserait des
-scripts. L'absence de `pipefail` par défaut est une erreur de conception ;
-elle est toujours là. Un écosystème sain aurait réparé ces deux choses en
-1985.
+Plusieurs défauts relevés dans ce chapitre l'illustrent directement. Le
+comportement de `cut` face aux séparateurs répétés est une erreur de
+conception, jamais corrigée parce que la corriger casserait des scripts.
+L'absence de `pipefail` par défaut en est une autre, et elle est toujours là.
+Un écosystème en bonne santé aurait réglé ces deux problèmes en 1985.
 
-Honnêtement : on ne peut pas départager les deux causes, parce qu'on ne peut
-pas observer le monde où un meilleur système aurait eu sa chance.
-L'affirmation 3 doit donc être affaiblie. La formulation défendable est : *les
-interfaces textuelles sont peu coûteuses à maintenir compatibles, ce qui a
-rendu possible une longévité que l'inertie a ensuite rendue inévitable.*
+On ne peut pas départager ces deux causes, car on ne peut pas observer le
+monde où un meilleur système aurait eu sa chance. Il faut donc affaiblir
+l'affirmation 3, et la formulation défendable devient : *les interfaces
+textuelles coûtent peu à maintenir compatibles, ce qui a rendu possible une
+longévité que l'inertie a ensuite rendue inévitable.*
 
-### La vague JSON, lue dans les deux sens
+### Deux lectures de l'arrivée de JSON
 
-Dernière concession, et elle porte sur le chapitre
-*Fichiers, formats et objets*.
+La dernière concession porte sur le chapitre *Fichiers, formats et objets*.
 
-Ce livre présente `jq`, Miller, `--format json` et `ip -j` comme la preuve que
-le mécanisme accepte des outils neufs : le tube n'a pas changé, et le typage
-est arrivé par les extrémités. C'est exact.
+Nous y avons présenté `jq`, Miller, `--format json` et `ip -j` comme la preuve
+que le mécanisme accepte des outils nouveaux : le tube n'a pas changé, et le
+typage est arrivé par les extrémités. C'est exact.
 
-L'autre lecture est tout aussi exacte. Pendant quarante ans, chaque programme
-a inventé son format de sortie ; chaque consommateur a écrit son analyseur à
-coups d'expressions régulières ; et une proportion considérable du travail de
-scriptage a consisté à réparer les conséquences. L'arrivée de `--format json`
-n'est pas seulement une extension élégante : c'est une correction tardive d'un
-défaut connu depuis le début.
+Une autre lecture l'est tout autant. Pendant quarante ans, chaque programme a
+inventé son format de sortie, chaque consommateur a écrit son propre analyseur
+à coups d'expressions régulières, et une bonne part du travail de script a
+consisté à réparer les conséquences. L'apparition de `--format json` corrige,
+tardivement, un défaut connu depuis le début.
 
-Les deux lectures sont vraies ensemble, et c'est la position honnête. Le
-modèle était insuffisant, et il était assez ouvert pour être complété sans
-être remplacé. Peu de modèles techniques peuvent en dire autant — mais il faut
-dire les deux moitiés.
+Les deux lectures sont vraies à la fois. Le modèle était insuffisant, mais
+assez ouvert pour être complété sans être remplacé, ce que peu de modèles
+techniques peuvent revendiquer.
 
 ---
 
-## 12.3 Ce que ces défaites ne prouvent pas
+## 12.3 La composition n'est pas en cause
 
-Sept concessions d'affilée, cela peut donner l'impression que la thèse est
-morte. Elle ne l'est pas, et il faut voir pourquoi.
+Après sept concessions, on pourrait croire la thèse abandonnée. Elle ne l'est
+pas.
 
-Aucune des défaites ci-dessus ne porte sur la composition. Elles portent
+Aucune des limites précédentes ne concerne la composition. Elles portent
 toutes sur la **puissance de calcul**, sur la **gestion d'état** ou sur la
-**sûreté** d'un étage pris isolément. Or la thèse ne dit pas que `awk` est un
-bon moteur analytique, ni que le shell est un bon langage de déploiement. Elle
-dit que l'interface entre les étages est bonne.
+**sûreté** d'un étage pris isolément. Or la thèse n'affirme pas que `awk` est
+un bon moteur analytique, ni que le shell est un bon langage de déploiement.
+Elle affirme que l'interface entre les étages est bonne.
 
-Et cette distinction se vérifie : les outils qui ont gagné sur les terrains
-ci-dessus **se branchent dans le pipeline**.
+On le vérifie facilement : les outils qui se sont imposés dans ces domaines **se
+branchent dans le pipeline**.
 
 ```bash
 # DuckDB lit un CSV depuis stdin et écrit du CSV sur stdout
@@ -325,134 +307,123 @@ find . -name '*.mp3' -print0 \
   | jq -s 'map(.format.duration|tonumber) | add / 3600'
 ```
 
-Le moteur colonnaire, l'outil déclaratif et l'analyseur multimédia sont tous
-des réponses à une faiblesse du modèle texte, et tous les trois acceptent de
-parler texte à leurs extrémités. Ils n'ont pas remplacé le tube : ils s'y sont
-branchés. C'est précisément l'affirmation 1.
+Le moteur colonnaire, l'outil déclaratif et l'analyseur multimédia répondent
+chacun à une faiblesse du modèle texte, et tous trois acceptent du texte en
+entrée et en sortie. Ils n'ont pas remplacé le tube, ils s'y branchent, ce qui
+est exactement l'affirmation 1.
 
-La thèse correctement bornée s'énonce donc ainsi : **le texte est le meilleur
-format de liaison connu, et un mauvais format de travail interne.** Les outils
-du chapitre *Fichiers, formats et objets* le disaient déjà — une interface
-pauvre entre les étages, un analyseur réel à l'intérieur de chaque étage. Les
-défaites recensées plus haut
-confirment la seconde moitié de cette phrase au lieu de la contredire.
+Une fois correctement délimitée, la thèse devient : **le texte est le meilleur
+format d'échange connu entre programmes, et un mauvais format de travail
+interne.** Les outils du chapitre *Fichiers, formats et objets* le montraient
+déjà, avec une interface pauvre entre les étages et un véritable analyseur à
+l'intérieur de chacun. Les limites relevées plus haut confirment la seconde
+moitié de cette phrase au lieu de la contredire.
 
 ---
 
-## 12.4 L'IA comme épreuve
+## 12.4 Les agents logiciels en ligne de commande
 
-Arrive alors une épreuve que personne n'avait prévue. Depuis 2024, une
-population nouvelle utilise massivement l'environnement texte : des modèles de
-langage qui pilotent des machines. Ce que cette population a choisi mérite
-d'être regardé, parce que ce choix n'était pas contraint par la nostalgie.
+Depuis 2024, des modèles de langage pilotent des machines, et ils le font
+surtout par la ligne de commande. Personne ne l'avait prévu, et ce choix est
+instructif, car la nostalgie n'y joue aucun rôle.
 
-### Les trois primitives
+### Trois opérations de base
 
-Un agent logiciel qui travaille sur une machine dispose, dans toutes les
-implémentations actuelles, des mêmes trois capacités fondamentales :
+Dans toutes les implémentations actuelles, un agent logiciel qui travaille sur
+une machine dispose des trois mêmes capacités :
 
 1. lire un fichier ;
 2. écrire un fichier ;
 3. lancer une commande, et lire ce qu'elle écrit.
 
-C'est le contrat du filtre de la section *Le texte comme interface commune*, à
-l'identique. La troisième
-capacité est même littéralement un `fork`, un `exec`, et la lecture de deux
-descripteurs.
+C'est exactement le contrat du filtre décrit dans la section *Le texte comme
+interface commune*. La troisième capacité correspond même littéralement à un
+`fork`, un `exec` et la lecture de deux descripteurs.
 
-Le protocole qui normalise l'accès d'un modèle à des outils extérieurs — le
-Model Context Protocol — transporte du JSON sur stdin et stdout, ou sur un
-socket. Son transport local par défaut est **un processus enfant, parlant par
-tubes**. Le mécanisme de la première partie est au cœur du protocole le plus
-récent de
-cet écosystème.
+Le protocole qui normalise l'accès d'un modèle à des outils extérieurs, le
+Model Context Protocol, transporte du JSON sur l'entrée et la sortie standard,
+ou sur une socket. Son transport local par défaut est **un processus enfant
+qui communique par des tubes**. Le mécanisme décrit dans la première partie se
+retrouve ainsi au cœur du protocole le plus récent de cet écosystème.
 
-Ce n'est pas un choix sentimental. Il s'explique.
+### Pourquoi le shell plutôt qu'une API objet
 
-### Pourquoi le shell, et pas une API d'objets
+**La documentation existe, et elle fait partie des données d'entraînement.**
+Un modèle a lu les pages de manuel, quarante ans de questions-réponses et des
+millions de scripts. Il connaît `awk` et `sed` mieux que n'importe quelle
+bibliothèque publiée en 2023. Lui fournir une API objet toute neuve revient à
+lui demander de travailler dans une langue qu'il n'a jamais apprise ; lui
+donner un shell, c'est le laisser parler sa langue maternelle.
 
-Quatre raisons, dans l'ordre de leur importance réelle.
-
-**La documentation existe, et elle est dans le corpus.** Un modèle a lu les
-pages de manuel, quarante ans de questions-réponses, des millions de scripts.
-Il connaît `awk` et `sed` mieux que n'importe quelle bibliothèque publiée en
-2023. Fournir à un modèle une API d'objets toute neuve, c'est lui demander de
-travailler dans un langage qu'il n'a jamais vu ; lui donner un shell, c'est
-l'installer dans sa langue maternelle.
-
-**Le résultat est observable.** Une commande rend du texte, et ce texte est à
-la fois le résultat et sa propre explication. Quand `rm: cannot remove 'x':
-Permission denied` revient, le diagnostic est dans la réponse. Une API qui
-rend un code d'erreur numérique demande un tableau de correspondance ; un
-message d'erreur en anglais est directement interprétable.
+**Le résultat est lisible.** Une commande renvoie du texte, et ce texte
+contient à la fois le résultat et son explication. Quand `rm: cannot remove
+'x': Permission denied` s'affiche, le diagnostic est dans la réponse. Une API
+qui renvoie un code d'erreur numérique oblige à consulter une table de
+correspondance, alors qu'un message d'erreur en anglais s'interprète
+directement.
 
 **La composition se fait à l'exécution.** Un agent peut écrire un pipeline
 qu'aucun auteur d'outil n'avait prévu, sans compiler, sans lier, sans
-redémarrer. L'affirmation 1 énoncée plus haut est exactement la propriété dont
-il a besoin : combiner des choses qui n'ont pas été conçues pour l'être.
+redémarrer. C'est exactement la propriété énoncée par l'affirmation 1 :
+combiner des programmes qui n'ont pas été conçus pour l'être.
 
-**L'état est inspectable et réversible.** Les fichiers sont là, `git diff`
+**L'état peut être inspecté et restauré.** Les fichiers sont là, `git diff`
 montre ce qui a changé, et un commit permet de revenir en arrière. Un agent
-qui agirait par appels d'API sur un service distant ne laisserait aucune trace
-comparable.
+qui agirait par des appels d'API sur un service distant ne laisserait aucune
+trace comparable.
 
-### La boucle de rétroaction, et son risque
+### Un écosystème renforcé par les modèles
 
-Il y a une conséquence à laquelle il faut faire attention, parce qu'elle est à
-double tranchant.
+Les modèles sont entraînés sur ce qui existe déjà. Ils sont donc excellents
+avec `sed`, `awk` et `make`, et médiocres avec un outil sorti l'an dernier.
+Comme une part croissante du code est désormais écrite avec leur aide, le code
+produit ressemble au code existant, et l'usage de l'IA **renforce l'écosystème
+texte**, indépendamment de ses mérites.
 
-Les modèles sont entraînés sur ce qui existe. Ils sont donc excellents sur
-`sed`, `awk` et `make`, et médiocres sur un outil sorti l'an dernier. Comme
-une part croissante du code est maintenant écrite avec leur aide, le code
-produit ressemble au code existant. L'écosystème texte se trouve ainsi
-**renforcé par l'usage de l'IA**, indépendamment de ses mérites.
+Cet argument plaide pour la pérennité des outils de ce livre, pas pour leur
+qualité. Les confondre reviendrait à refaire, sous une forme nouvelle et plus
+puissante, l'erreur de raisonnement relevée à propos du poids de l'existant.
 
-C'est un argument pour la pérennité des outils de ce livre, et il est solide.
-Ce n'est pas un argument pour leur qualité, et il faut se garder de confondre
-les deux — c'est exactement l'erreur de raisonnement dénoncée plus haut à
-propos de la dépendance au chemin, sous une forme nouvelle et plus puissante.
-
-Le risque est l'ossification. Si les outils nouveaux sont systématiquement
-désavantagés parce qu'ils sont absents des corpus d'entraînement, le
-renouvellement ralentit. `nushell` a de bonnes idées ; un modèle écrira du
-`bash` par défaut. Cela mérite d'être surveillé, et cela se combat d'une seule
-façon : en documentant très bien les outils neufs, en texte, publiquement.
+Le risque est la sclérose. Si les outils nouveaux sont toujours désavantagés
+parce qu'ils sont absents des données d'entraînement, le renouvellement
+ralentit : `nushell` a de bonnes idées, mais un modèle écrira du `bash` par
+défaut. Le seul remède est de documenter très bien les outils nouveaux, en
+texte et publiquement.
 
 ---
 
-## 12.5 Le déplacement de la valeur : de la mémorisation vers la vérification
+## 12.5 Vérifier plutôt que mémoriser
 
-Voici le point qui concerne le plus directement le lecteur de ce livre, et il
-faut le dire sans ménagement.
+Ce point concerne directement le lecteur de ce livre.
 
-### Ce qui a été dévalué
+### Ce qui a perdu de sa valeur
 
-Savoir par cœur que `sed -n '1!G;h;$p'` inverse les lignes d'un fichier était,
-il y a trois ans, un capital professionnel. Ce capital a perdu l'essentiel de
-sa valeur. N'importe quel modèle écrit cette commande à la demande, et il
-écrit aussi l'option de `find` qu'on cherchait dans la page de manuel, et le
-`--queryformat` de `rpm` qu'on ne connaissait pas.
+Il y a trois ans, savoir par cœur que `sed -n '1!G;h;$p'` inverse les lignes
+d'un fichier représentait un atout professionnel. Cet atout a perdu
+l'essentiel de sa valeur : n'importe quel modèle écrit cette commande à la
+demande, tout comme l'option de `find` qu'on cherchait dans la page de manuel,
+ou le `--queryformat` de `rpm` qu'on ne connaissait pas.
 
-Il serait malhonnête de prétendre le contraire, et un livre sur la ligne de
-commande qui ne le dirait pas vendrait quelque chose qui n'existe plus.
+Un livre sur la ligne de commande qui passerait ce fait sous silence vendrait
+une compétence qui n'a plus cours.
 
 ### Ce qui a pris de la valeur
 
-En revanche — et c'est la bonne nouvelle pour les chapitres consacrés au
-traitement du texte — la capacité à juger qu'une commande est **juste** est
-devenue beaucoup plus précieuse. Le modèle produit une commande en deux
-secondes ; c'est le lecteur qui la lance sur ses données.
+En revanche, savoir juger qu'une commande est **juste** a pris beaucoup de
+valeur, ce qui donne un nouvel intérêt aux chapitres consacrés au traitement
+du texte. Le modèle écrit la commande en deux secondes, mais c'est le lecteur
+qui la lance sur ses données.
 
-Les connaissances qui comptent maintenant sont celles qui permettent de
-repérer une erreur en lisant. Elles tiennent en une page.
+Les connaissances utiles aujourd'hui sont celles qui permettent de repérer une
+erreur à la lecture, et elles tiennent en une page.
 
 | Piège | Le signe à repérer | La vérification |
 |---|---|---|
 | Tri numérique | `sort` sans `-n` sur des nombres | `printf '9\n10\n' \| sort` |
 | Tri sur une clé | `-k2` au lieu de `-k2,2` | essayer sur trois lignes |
-| Collation | tri censé être stable sans `LC_ALL=C` | `locale` puis réessayer |
+| Ordre de tri | tri censé être stable sans `LC_ALL=C` | `locale` puis réessayer |
 | Séparateurs | `cut -d' '` sur une sortie alignée | `cat -A` sur l'entrée |
-| Casse accentuée | `tr a-z A-Z` sur du français | `echo café \| tr a-z A-Z` |
+| Majuscules accentuées | `tr a-z A-Z` sur du français | `echo café \| tr a-z A-Z` |
 | Comptage | `wc -c` quand on voulait `-m` | `printf 'café' \| wc -c -m` |
 | Dernière ligne | `wc -l` sur un fichier sans `\n` final | `printf 'a\nb' \| wc -l` |
 | Doublons | `uniq` sans `sort` avant | vérifier l'ordre d'entrée |
@@ -461,35 +432,35 @@ repérer une erreur en lisant. Elles tiennent en une page.
 | Édition en place | `sed -i` sans `.bak` | essayer sans `-i` d'abord |
 | Noms de fichiers | `for f in $(ls)` | tester avec un nom à espace |
 | Formats structurés | `grep` ou `cut` sur du JSON ou du CSV | utiliser `jq` ou `mlr` |
-| Gourmandise | `.*` là où il faut `[^>]*` | tester sur deux balises |
+| Quantificateur gourmand | `.*` là où il faut `[^>]*` | tester sur deux balises |
 | Dialecte | `\d` ou `\w` passés à `grep` sans `-P` | `grep -P` ou classe POSIX |
 
-Aucune de ces quinze lignes n'est nouvelle : toutes sont dans les chapitres
-consacrés au traitement du texte. Ce qui est nouveau, c'est leur usage. Elles
-ne servent plus à écrire la commande : elles servent à décider si on la lance.
+Ces quinze lignes n'ont rien de nouveau, on les trouve toutes dans les
+chapitres sur le traitement du texte. Seul leur usage a changé : elles ne
+servent plus à écrire la commande, mais à décider si on la lance.
 
 ### Ce que le modèle ne peut pas savoir
 
-Il y a une classe d'erreurs qu'aucune amélioration des modèles ne supprimera,
-parce qu'elle ne relève pas de la connaissance générale mais de l'état d'une
-machine particulière.
+Certaines erreurs ne disparaîtront pas, quels que soient les progrès des
+modèles, parce qu'elles ne relèvent pas de la connaissance générale mais de
+l'état d'une machine particulière.
 
-Un modèle ne sait pas, sauf si on le lui fait vérifier :
+Sauf si on le lui fait vérifier, un modèle ne sait pas :
 
-- quelle implémentation est installée — GNU, BSD ou busybox ; les options
+- quelle implémentation est installée (GNU, BSD ou busybox) : les options
   diffèrent, et `sed -i` n'a pas la même syntaxe sur macOS ;
-- quelles locales existent : `LC_ALL=fr_FR.UTF-8` échoue silencieusement si la
+- quelles locales existent : `LC_ALL=fr_FR.UTF-8` échoue sans message si la
   locale n'est pas générée, et le tri redevient celui de `C` ;
 - quelle version de l'outil répond : `gensub` n'existe pas dans `mawk`, et
-  `grep -P` peut être absent ;
-- si `grep` dans le `PATH` est bien GNU grep — la machine sur laquelle ce
-  livre est rédigé a `ugrep` sous ce nom, ce qui a faussé une première série
-  de vérifications ;
+  `grep -P` peut manquer ;
+- si le `grep` trouvé dans le `PATH` est bien GNU grep : sur la machine où ce
+  livre a été rédigé, c'est `ugrep` qui porte ce nom, ce qui a faussé une
+  première série de vérifications ;
 - ce que contiennent réellement les données, et si le fichier est en UTF-8, en
-  Latin-1, ou mélangé.
+  Latin-1 ou un mélange des deux.
 
-D'où une règle de travail simple, et c'est la plus utile de ce chapitre :
-**faire vérifier l'environnement avant de faire écrire la commande.**
+D'où la règle de travail la plus utile de ce chapitre : **faire vérifier
+l'environnement avant de faire écrire la commande.**
 
 ```bash
 # ce qu'il faut savoir avant de croire une commande
@@ -503,20 +474,20 @@ file -i donnees.csv
 
 ---
 
-## 12.6 L'auditabilité, propriété de gouvernance
+## 12.6 La traçabilité
 
-C'est l'argument le plus fort en faveur de l'environnement texte, et c'est
-celui qui n'existait pas avant 2024.
+C'est l'argument le plus fort en faveur de l'environnement texte, et il
+n'existait pas avant 2024.
 
-Quand une machine agit à notre place, la question n'est plus « cela
-fonctionne-t-il ? » mais « que s'est-il passé exactement ? ». Et sur ce
-terrain, l'environnement texte n'a pas de concurrent.
+Quand une machine agit à notre place, on ne se demande plus seulement si cela
+fonctionne, mais ce qui s'est passé exactement. Sur ce point, l'environnement
+texte n'a pas d'équivalent.
 
-Un agent qui travaille par commandes et par fichiers laisse derrière lui :
+Un agent qui travaille avec des commandes et des fichiers laisse derrière lui
 l'historique exact de ce qu'il a lancé, la sortie de chaque commande, le
-contenu avant et après de chaque fichier, et un `git diff` qui dit tout. Rien
-de cela ne demande un outil spécialisé : `less`, `diff` et `git log`
-suffisent.
+contenu de chaque fichier avant et après modification, et un `git diff`
+complet. Aucun outil spécialisé n'est nécessaire pour les consulter : `less`,
+`diff` et `git log` suffisent.
 
 ```bash
 # avant de laisser un agent travailler
@@ -532,167 +503,156 @@ git diff                        # le détail, ligne par ligne
 git diff --word-diff            # pour un texte rédigé
 ```
 
-Comparons avec les deux autres modèles.
-
 Un agent qui agirait en **cliquant** dans une interface graphique ne
-laisserait qu'une suite de coordonnées et de captures d'écran. Il n'y aurait
-rien à relire, rien à comparer, rien à rejouer.
+laisserait qu'une suite de coordonnées et de captures d'écran, sans rien à
+relire, à comparer ou à rejouer.
 
 Un agent qui agirait par **appels d'API** laisserait une suite de requêtes
-dont l'effet n'est inspectable que par d'autres requêtes, sur un service dont
-on ne possède pas l'état. Et rien ne garantirait qu'on puisse revenir en
-arrière.
+dont on ne peut vérifier l'effet que par d'autres requêtes, sur un service
+dont on ne maîtrise pas l'état. Rien ne garantirait non plus qu'on puisse
+revenir en arrière.
 
-Un agent qui agit par **commandes et fichiers** laisse un objet qu'un humain
-peut lire, dans un format qu'un humain peut comparer, sur un support dont il a
-une copie. La transparence du texte était une commodité de débogage en 1975 ;
-elle devient une condition de la responsabilité en 2026.
+Un agent qui agit par **commandes et fichiers** laisse un résultat qu'on peut
+lire, dans un format qu'on peut comparer, sur un support dont on possède une
+copie. En 1975, la lisibilité du texte facilitait le débogage ; en 2026, c'est
+elle qui permet de savoir qui a fait quoi et d'en rendre compte.
 
-D'où une discipline de travail, qui n'est rien d'autre que celle des sections
-*Le déplacement de la valeur : de la mémorisation vers la vérification* et
-*Ce que l'IA demande en retour aux outils* rendue obligatoire :
+Il en résulte une façon de travailler, celle des sections *Vérifier plutôt
+que mémoriser* et *Ce que les agents attendent des outils*, mais rendue
+obligatoire :
 
-- **partir d'un dépôt propre**, pour que `git diff` dise la vérité ;
+- **partir d'un dépôt propre**, pour que `git diff` montre bien tout ce qui a
+  changé ;
 - **préférer les commandes idempotentes**, qu'on peut relancer sans dégât ;
-- **exiger un essai à blanc** quand il existe : `--dry-run`, `-n`, ou la
+- **exiger une simulation** quand l'outil le permet : `--dry-run`, `-n`, ou la
   commande sans `-i` ;
 - **interdire `sed -i` sans `.bak`**, et plus généralement toute opération
   irréversible non confirmée ;
-- **lire le diff avant de valider**, pas après ;
+- **lire le diff avant de valider**, et non après ;
 - **confirmer soi-même les actions destructrices** : un agent peut proposer un
-  `rm -rf`, l'humain décide.
+  `rm -rf`, mais c'est l'humain qui décide.
 
-Cette discipline n'a pas été inventée pour l'IA. Elle était déjà la bonne
-façon de travailler, et beaucoup de gens s'en passaient. Elle est maintenant
-la condition pour déléguer sans perdre le contrôle.
+Cette façon de faire n'a pas été inventée pour l'IA. C'était déjà la bonne
+manière de travailler, même si beaucoup s'en dispensaient. C'est désormais la
+condition pour déléguer sans perdre le contrôle.
 
 ---
 
-## 12.7 Ce que l'IA demande en retour aux outils
+## 12.7 Ce que les agents attendent des outils
 
-L'épreuve a un effet en retour, et il est en train de se produire. Les outils
-qu'un agent utilise bien partagent cinq propriétés :
+Les outils évoluent déjà en conséquence. Ceux qu'un agent utilise bien ont
+cinq propriétés en commun :
 
-1. **une sortie structurée disponible** — `--format json`, `-j`, `-o json` —
-   parce qu'un format tabulaire aligné pour l'œil se lit mal et se décale ;
-2. **des codes de retour fiables**, parce qu'un agent décide de l'étape
-   suivante dessus ;
-3. **des messages d'erreur explicites**, qui disent quoi faire et pas
+1. **une sortie structurée disponible** (`--format json`, `-j`, `-o json`),
+   parce qu'un tableau aligné pour l'œil se lit mal par programme et se décale
+   facilement ;
+2. **des codes de retour fiables**, puisque l'agent choisit l'étape suivante
+   en fonction d'eux ;
+3. **des messages d'erreur explicites**, qui indiquent quoi faire et pas
    seulement ce qui a échoué ;
-4. **un mode d'essai à blanc**, qui rend l'action proposable avant d'être
-   faite ;
-5. **l'idempotence**, qui rend la reprise possible après une interruption.
+4. **un mode simulation**, qui permet de proposer une action avant de
+   l'exécuter ;
+5. **l'idempotence**, qui permet de reprendre après une interruption.
 
-Ce sont les mêmes propriétés qui rendaient un outil agréable à scripter. La
-pression nouvelle ne change pas la direction, elle augmente la force : le
-constat nº 2 de la section *Ce que les outils nous apprennent* — chaque outil
-sait formater sa sortie — est
-en train de devenir une obligation plutôt qu'une courtoisie.
+Ce sont les propriétés qui rendaient déjà un outil agréable à utiliser dans un
+script. La demande est plus forte, mais elle va dans le même sens : le constat
+nº 2 de la section *Ce que les outils nous apprennent*, selon lequel chaque
+outil sait formater sa sortie, est en train de devenir une obligation.
 
-Il faut y ajouter un avertissement. Un outil conçu pour être piloté par une
-machine peut cesser d'être utilisable par un humain : sortie uniquement en
-JSON, messages d'erreur destinés à un analyseur, absence de valeurs par
-défaut. Ce serait un mauvais échange. Les bons outils de cette génération
-gardent les deux faces : un affichage lisible par défaut, une sortie
-structurée à la demande. C'est ce que font `ip`, `podman`, `systemctl` et
-`ffprobe`, et c'est le modèle à suivre.
+Un outil conçu pour être piloté par une machine risque toutefois de devenir
+inutilisable par un humain : sortie uniquement en JSON, messages d'erreur
+destinés à un analyseur, absence de valeurs par défaut. Ce serait un mauvais
+compromis. Les bons outils récents offrent les deux : un affichage lisible par
+défaut et une sortie structurée sur demande. C'est le cas d'`ip`, de `podman`,
+de `systemctl` et de `ffprobe`, et c'est le modèle à suivre.
 
 ---
 
 ## 12.8 Ce que l'IA n'apporte pas
 
-Pour finir sur les limites, et pour ne pas remplacer une croyance par une
-autre.
+**Un modèle se trompe avec assurance.** Il invente des options qui n'existent
+pas, produit une expression régulière presque juste, confond la syntaxe de GNU
+sed et celle de BSD. La forme de la réponse ne dit rien de sa justesse : avec
+cet outil, les erreurs ressemblent exactement aux bonnes réponses.
 
-**Un modèle se trompe avec aplomb.** Il invente des options qui n'existent
-pas, il produit une expression régulière presque juste, il confond la syntaxe
-de GNU sed et celle de BSD. La forme de la réponse ne dit rien de sa
-correction, et c'est le propre de cet outil : les erreurs ressemblent
-exactement aux réponses justes.
+**La responsabilité ne se délègue pas.** Un `rm -rf` lancé sur une suggestion
+reste un `rm -rf` lancé par la personne qui a appuyé sur Entrée. Ce qui compte
+n'est pas de savoir qui a écrit la commande, mais qui a décidé de l'exécuter.
 
-**La responsabilité ne se transfère pas.** Un `rm -rf` lancé sur une
-suggestion reste un `rm -rf` lancé par la personne qui a appuyé sur Entrée. La
-question n'est pas de savoir qui a écrit la commande, mais qui a décidé de
-l'exécuter.
+**Disposer d'un outil ne dispense pas de comprendre.** Un pipeline obtenu sans
+comprendre ce qu'il fait est une dette : le jour où il donne un résultat faux,
+sans aucun message d'erreur, personne ne saura où chercher. Les limites
+relevées plus haut existent toujours, et un modèle ne les connaît pas mieux
+que la documentation, qui n'en parle pas.
 
-**L'outillage n'est pas une compréhension.** Un pipeline obtenu sans
-comprendre ce qu'il fait est une dette : le jour où il donne un résultat
-faux — pas une erreur, un résultat faux — personne ne saura où regarder. Les
-limites recensées plus haut sont toujours là, et un modèle ne les connaît pas
-mieux que la documentation dont elles sont absentes.
-
-**Et ce chapitre est lui-même concerné.** Il a été rédigé avec l'aide d'un
-modèle de langage, à partir de notes et de discussions. Les exemples des
-quatre premières parties marqués comme vérifiés ont été exécutés ; les autres
-sont signalés comme documentés et non testés, chapitre par chapitre, dans
-leurs notes de production respectives. Cette distinction est la seule garantie
-que ce livre peut offrir, et elle est elle-même une application de ce que le
-chapitre vient de défendre : écrire ce qui a été vérifié, dire ce qui ne l'a
-pas été, et laisser le lecteur contrôler.
+**Ce chapitre est lui-même concerné.** Il a été rédigé avec l'aide d'un modèle
+de langage, à partir de notes et de discussions. Les exemples des quatre
+premières parties marqués comme vérifiés ont été exécutés ; les autres sont
+signalés comme documentés et non testés dans la note de production de chaque
+chapitre. Cette distinction est la seule garantie que ce livre peut offrir, et
+elle applique ce que nous venons de défendre : écrire ce qui a été vérifié,
+dire ce qui ne l'a pas été, et laisser le lecteur contrôler.
 
 ---
 
-## 12.9 La thèse, reformulée
-
-Après l'épreuve, voici ce qui reste — et c'est plus solide que ce qui est
-entré.
+## 12.9 Ce qui reste de la thèse
 
 **L'affirmation 1 tient.** La composition sans accord préalable est réelle, et
-elle a un coût mesurable : l'analyse répétée, la perte des types, la
-fragilité des séparateurs. Ce coût est le prix d'une propriété qu'aucune
-interface typée n'a jamais offerte — l'entrée gratuite d'un outil qui n'était
-pas prévu. Les moteurs analytiques, les outils déclaratifs et les agents
-logiciels des dernières années sont tous entrés par cette porte.
+elle a un coût mesurable : l'analyse répétée, la perte des types, la fragilité
+des séparateurs. C'est le prix d'une propriété qu'aucune interface typée n'a
+jamais offerte, à savoir l'arrivée sans frais d'un outil que personne n'avait
+prévu. Les moteurs analytiques, les outils déclaratifs et les agents logiciels
+apparus ces dernières années sont tous passés par là.
 
-**L'affirmation 2 tient avec une restriction.** Il n'y a pas de porte réservée
-par conception. Il y a des pièces sans porte, côté bureau, faute que quelqu'un
-en ait percé une. C'est un défaut d'implémentation, pas d'architecture, et il
-se corrige.
+**L'affirmation 2 tient, avec une restriction.** Il n'y a pas d'accès réservé
+par conception, mais il y a, côté bureau, des pièces sans porte, faute que
+quelqu'un en ait percé une. C'est un défaut d'implémentation et non
+d'architecture, et il peut être corrigé.
 
 **L'affirmation 3 doit être affaiblie.** La longévité s'explique à la fois par
 le faible coût de la compatibilité et par l'inertie d'un parc immense. Les
 deux causes sont réelles, et on ne peut pas les départager. Les défauts jamais
-corrigés — `cut` sur les séparateurs répétés, l'absence de `pipefail` par
-défaut — sont la trace de la seconde.
+corrigés, comme le comportement de `cut` face aux séparateurs répétés ou
+l'absence de `pipefail` par défaut, sont la marque de la seconde.
 
-Ce qui donne la formulation finale, qui est celle que ce livre défend :
+Nous arrivons donc à la formulation suivante :
 
-> L'environnement texte sous Linux est un mauvais moteur et une excellente
-> liaison. Il perd sur le calcul massif, sur le visuel, sur l'état et sur la
-> sûreté d'un étage isolé. Il gagne sur quatre choses qui, mises ensemble,
-> expliquent cinquante ans de survie et un regain d'actualité : n'importe quel
-> programme peut y entrer sans permission, n'importe quel état y est
-> inspectable sans outil spécialisé, n'importe quelle action y est traçable et
-> réversible, et n'importe quel humain peut relire ce qu'une machine y a fait.
+> L'environnement texte sous Linux est un mauvais moteur de calcul mais un
+> excellent liant. Il est faible pour le calcul massif, le travail visuel, la
+> gestion d'état et la sûreté d'un étage isolé. Il est fort sur quatre points
+> qui, ensemble, expliquent cinquante ans de survie et son regain d'intérêt :
+> n'importe quel programme peut s'y brancher sans autorisation, tout état peut
+> y être inspecté sans outil spécialisé, toute action peut y être tracée et
+> annulée, et n'importe qui peut relire ce qu'une machine y a fait.
 
-Les quatre premières parties décrivent chacune une face de cette liaison. La
-première montre le mécanisme qui raccorde — un shell qui ordonnance sans
-savoir. La deuxième montre ce qui circule, et jusqu'où le pilotage va. La
-troisième montre que les couches sont interchangeables, et le passage des
-consoles Linux à `kmscon` en est la démonstration en cours. La quatrième
-montre qu'un flux de texte suffit à produire un livre composé, et que cette
-chaîne fonctionne encore cinquante ans après.
+Chacune des quatre premières parties décrit un aspect de ce rôle de liant. La
+première montre le mécanisme de raccordement, un shell qui enchaîne des
+commandes sans savoir ce qu'elles font. La deuxième montre ce qui circule, et
+jusqu'où va le pilotage du système. La troisième montre que les couches sont
+interchangeables, ce que confirme le remplacement en cours des consoles Linux
+par `kmscon`. La quatrième montre qu'un flux de texte suffit à produire un
+livre composé, avec une chaîne qui fonctionne encore cinquante ans plus tard.
 
-Ce chapitre ajoute la cinquième face, qui n'existait pas quand les quatre
-autres ont été écrits : c'est aussi l'environnement dans lequel une machine
-peut travailler pour nous **sans que nous perdions la trace de ce qu'elle a
-fait**. Ce n'était pas un objectif de conception en 1973. C'est aujourd'hui la
-raison la plus sérieuse de ne pas s'en passer.
+Ce chapitre ajoute un cinquième aspect, qui n'existait pas quand les autres
+ont été écrits : c'est aussi l'environnement dans lequel une machine peut
+travailler pour nous **sans que nous perdions la trace de ce qu'elle a fait**.
+Ce n'était pas un objectif en 1973 ; c'est aujourd'hui la meilleure raison de
+le conserver.
 
 ---
 
 ## Pour aller plus loin
 
 **Sur les limites du modèle texte.** *The Unix-Haters Handbook*, de Garfinkel,
-Weise et Strassmann (1994), libre en PDF : une critique sérieuse sous
-l'humour, et le meilleur contrepoison au plaidoyer habituel. Et les archives
-des listes POSIX, pour le détail des défauts jamais corrigés et des raisons
-de ne pas les corriger.
+Weise et Strassmann (1994), disponible librement en PDF : une critique
+sérieuse sous des dehors humoristiques, et le meilleur antidote aux plaidoyers
+habituels. Les archives des listes de diffusion POSIX, pour le détail des
+défauts jamais corrigés et des raisons de ne pas les corriger.
 
 **Sur les moteurs analytiques.** La documentation de DuckDB
 (`duckdb.org/docs`), qui explique le modèle colonnaire mieux que la plupart
 des livres ; la spécification Parquet pour le format ; et `hyperfine` pour
-mesurer soi-même au lieu de citer des chiffres.
+mesurer soi-même plutôt que de citer des chiffres.
 
 **Sur l'automatisation déclarative.** La documentation d'Ansible et celle des
 unités `systemd`, pour voir ce que le modèle du flux ne couvrait pas et
@@ -701,38 +661,37 @@ pourquoi l'idempotence a dû être inventée ailleurs.
 **Sur les agents et les outils.** La spécification du Model Context Protocol,
 sur `modelcontextprotocol.io`, pour le détail du transport par tubes et du
 format des messages. Les journaux de session d'un agent de développement, qui
-sont la meilleure lecture disponible sur ce que l'environnement texte permet
-réellement — et qui sont, eux aussi, du texte.
+montrent mieux que toute autre lecture ce que l'environnement texte permet
+réellement, et qui sont eux aussi du texte.
 
-**Sur la dépendance au chemin.** Les travaux de Paul David et de Brian Arthur
-sur les standards et les rendements croissants d'adoption, pour le cadre
-théorique ; la disposition QWERTY pour l'exemple canonique.
+**Sur le verrouillage technologique.** Les travaux de Paul David et de Brian
+Arthur sur les standards et les rendements croissants d'adoption, pour le
+cadre théorique ; la disposition QWERTY pour l'exemple classique.
 
 ---
 
 ## Note de production
 
-Ce chapitre est un brouillon, et il est de nature différente des quatre
-autres : il argumente au lieu de décrire, et il contient donc moins
-d'exemples exécutables et plus d'affirmations à défendre.
+Ce chapitre est un brouillon, et il diffère des précédents : il argumente au
+lieu de décrire, et contient donc moins d'exemples exécutables et plus
+d'affirmations à défendre.
 
 **Exécutés et vérifiés** sur la machine de rédaction : les commandes de
-vérification d'environnement de la section *Le déplacement de la valeur : de
-la mémorisation vers la vérification*, les exemples de pipeline de la section
-*Ce que ces défaites ne prouvent pas* qui n'utilisent que `find`, `xargs`,
-`jq` et `column`, et les commandes `git` de la section *L'auditabilité,
-propriété de gouvernance*.
+vérification d'environnement de la section *Vérifier plutôt que mémoriser*,
+les exemples de pipeline de la section *La composition n'est pas en cause*
+qui n'utilisent que `find`, `xargs`, `jq` et `column`, et les commandes `git`
+de la section *La traçabilité*.
 
 **Donnés d'après la documentation**, non exécutés : les exemples DuckDB et
-Ansible de la section *Ce que ces défaites ne prouvent pas*, et les commandes
-`ImageMagick`, `ffmpeg` et `exiftool` de la section *Là où le texte perd* —
+Ansible de la section *La composition n'est pas en cause*, et les commandes
+`ImageMagick`, `ffmpeg` et `exiftool` de la section *Les limites du texte* ;
 aucun de ces outils n'est installé dans le conteneur de rédaction.
 
 **Points à vérifier** avant publication :
 
 - l'état et le numéro de version de la spécification du Model Context
   Protocol, et la formulation exacte de son transport local ; le modèle qui a
-  aidé à la rédaction a une date de connaissance arrêtée à mai 2026, et ce
+  aidé à la rédaction a des connaissances arrêtées à mai 2026, et ce
   point évolue vite ;
 - la syntaxe `read_csv('/dev/stdin')` de DuckDB, et le comportement de
   `COPY … TO '/dev/stdout'` dans la version courante ;
@@ -744,10 +703,10 @@ aucun de ces outils n'est installé dans le conteneur de rédaction.
 
 **Décisions de rédaction à confirmer avec l'auteur :**
 
-- la section *Là où le texte perd* contredit explicitement l'affirmation
+- la section *Les limites du texte* contredit explicitement l'affirmation
   absolue de la section *L'inventaire, par domaine*. Il faut soit corriger
-  cette dernière, soit y ajouter un renvoi au présent chapitre. La seconde solution est préférable : elle garde la force de
-  l'affirmation là où elle est vraie, et annonce la nuance.
+  cette dernière, soit y ajouter un renvoi au présent chapitre. La seconde solution est préférable : elle garde la
+  force de l'affirmation là où elle est vraie, et annonce la nuance.
 - la phrase « ce n'est pas de la nostalgie » de la section
   *Ce que les outils nous apprennent* est maintenant
   démontrée ici. Elle peut rester, avec un renvoi.
@@ -760,7 +719,7 @@ aucun de ces outils n'est installé dans le conteneur de rédaction.
 1. le coût de l'analyse répétée : le même jeu de données traversant un
    pipeline de texte et un moteur colonnaire, avec les volumes lus à chaque
    étage ;
-2. les trois modèles d'agent comparés sur l'auditabilité : clics, appels
-   d'API, commandes et fichiers — ce que chacun laisse derrière lui ;
+2. les trois modèles d'agent comparés sur la traçabilité : clics, appels
+   d'API, commandes et fichiers ; ce que chacun laisse derrière lui ;
 3. le déplacement de la valeur : un axe « écrire la commande » qui s'effondre,
    un axe « juger la commande » qui monte.
