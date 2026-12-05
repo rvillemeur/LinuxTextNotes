@@ -167,7 +167,7 @@ dans les mêmes termes aux deux bouts du livre.
   reprise ici ; si l'avant-propos est reformulé, cette section doit l'être
   aussi ;
 - l'absence de recouvrement avec la fin du chapitre *Le texte à l'épreuve de
-  l'IA* et avec le verdict du chapitre *Emacs, ou le texte comme habitat* :
+  l'IA* et avec le bilan du chapitre *Emacs : tout faire dans un seul programme* :
   les trois textes disent la même chose à trois échelles, et il faut que la
   progression se sente à la lecture suivie ;
 - la décision éditoriale sur la mention d'un modèle de langage dans la

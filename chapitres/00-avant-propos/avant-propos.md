@@ -169,7 +169,7 @@ réelle et face à ses concurrents de 2026.
 l'IA* énonce les limites sans les adoucir, explique pourquoi un agent logiciel
 pilote une machine en ligne de commande, et décrit le déplacement qui en
 résulte : la valeur a quitté la mémorisation des commandes pour se porter sur
-leur vérification. Le chapitre *Emacs, ou le texte comme habitat* prend le
+leur vérification. Le chapitre *Emacs : tout faire dans un seul programme* prend le
 contre-pied : un système qui applique le même principe à l'intérieur de
 lui-même, et ce que cette autre architecture gagne et perd à sa frontière avec
 le dehors. Une conclusion, hors partie, reprend le fil de l'ensemble.

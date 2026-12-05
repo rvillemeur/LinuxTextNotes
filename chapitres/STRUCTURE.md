@@ -32,7 +32,7 @@ sans entrée de table des matières de niveau 1.
 | 11 | `04-groff/chapitre-11-machine-mise-en-page.md` | La machine à mettre en page |
 | V | `05-epreuve/partie-5.md` | Partie V — Le texte à l'épreuve |
 | 12 | `05-epreuve/chapitre-12-texte-epreuve-ia.md` | Le texte à l'épreuve de l'IA |
-| 13 | `05-epreuve/chapitre-13-emacs-habitat.md` | Emacs, ou le texte comme habitat |
+| 13 | `05-epreuve/chapitre-13-emacs-habitat.md` | Emacs : tout faire dans un seul programme |
 | — | `99-conclusion/conclusion.md` | Conclusion (hors partie) |
 
 ## Conventions de renvoi
