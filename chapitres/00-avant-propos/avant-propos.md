@@ -39,8 +39,8 @@ l'enchaîner.
 interface qu'on ne casse presque jamais. Cinquante ans plus tard, les mêmes
 commandes fonctionnent, sur un matériel qui n'existait pas.
 
-Une thèse qui n'a été défendue que par ses partisans ne vaut pas grand-chose.
-La dernière partie du livre essaie donc de la casser — les défaites réelles,
+Un point de vue qui n'a été défendu que par ses partisans ne vaut pas grand-chose.
+La dernière partie du livre essaie donc de le casser — les défaites réelles,
 les endroits où le texte perd franchement, et ce que l'arrivée des modèles de
 langage change à l'affaire. Le lecteur trouvera là des concessions, pas une
 conclusion triomphale. C'est volontaire : un argument qui ne survit qu'en
@@ -55,7 +55,7 @@ tenait les deux bouts.
 
 *The Unix Programming Environment*, de Brian Kernighan et Rob Pike (1984), est
 l'ancêtre direct de ce livre : le shell, les filtres, `sed` et `awk`, puis un
-chapitre de composition avec troff. Sa thèse est partout, mais toujours
+chapitre de composition avec troff. Son point de vue est partout, mais toujours
 implicite — c'est un manuel, pas un plaidoyer — et le terminal lui-même reste
 hors champ.
 
@@ -91,7 +91,7 @@ réclamait.
 Reste donc une place vide, et c'est celle qu'occupe ce livre : la pile du
 terminal expliquée à qui s'en sert plutôt qu'à qui la programme, la
 composition typographique traitée comme la preuve de l'argument et non comme
-une annexe, et une thèse énoncée de façon qu'on puisse la contredire. Le
+une annexe, et un point de vue énoncé de façon qu'on puisse le contredire. Le
 dernier chapitre, en particulier, n'a pas d'équivalent connu : les livres
 cités s'arrêtent avant que des modèles de langage ne se mettent à piloter des
 machines en ligne de commande, ce qui est la première épreuve réellement

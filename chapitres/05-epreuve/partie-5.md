@@ -14,5 +14,5 @@ ce qu'elle y gagne, ce qu'elle y casse et ce qu'elle rend soudain visible. Du
 dedans ensuite, avec Emacs : une application qui pousse le traitement du texte
 plus loin que la ligne de commande, et qui obtient ce résultat en absorbant à
 l'intérieur d'elle-même ce que la ligne de commande laisse dehors. Le premier
-chapitre demande si la thèse de ce livre tient encore. Le second demande si
-elle tient quand on l'applique à autre chose que des processus séparés.
+chapitre demande si le point de vue de ce livre tient encore. Le second
+demande s'il tient quand on l'applique à autre chose que des processus séparés.

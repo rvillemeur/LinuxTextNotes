@@ -9,7 +9,7 @@ se connaître ; le terminal est fait de couches interchangeables ; un système
 de composition de 1973 produit encore des livres. Chaque fois, nous avons
 invoqué la même cause : une interface pauvre, publique, sans accès réservé.
 
-Il faut maintenant confronter cette thèse à ses contre-exemples et voir ce
+Il faut maintenant confronter ce point de vue à ses contre-exemples et voir ce
 qu'il en reste.
 
 L'exercice est d'autant plus utile que la situation a changé récemment. Depuis
@@ -23,8 +23,8 @@ demande plus qu'une note de bas de page.
 
 ## 12.1 Trois affirmations réfutables
 
-Jusqu'ici, nous l'avons énoncée de plusieurs manières, dont aucune n'était
-réfutable. Elle se ramène en fait à trois affirmations.
+Jusqu'ici, nous l'avons énoncé de plusieurs manières, dont aucune n'était
+réfutable. Il se ramène en fait à trois affirmations.
 
 **Affirmation 1 : la composition sans accord préalable.** Deux programmes
 écrits à des époques différentes, dans des langages différents, par des gens
@@ -279,14 +279,14 @@ techniques peuvent revendiquer.
 
 ## 12.3 La composition n'est pas en cause
 
-Après sept concessions, on pourrait croire la thèse abandonnée. Elle ne l'est
-pas.
+Après sept concessions, on pourrait croire ce point de vue abandonné. Il
+ne l'est pas.
 
 Aucune des limites précédentes ne concerne la composition. Elles portent
 toutes sur la **puissance de calcul**, sur la **gestion d'état** ou sur la
-**sûreté** d'un étage pris isolément. Or la thèse n'affirme pas que `awk` est
+**sûreté** d'un étage pris isolément. Or ce point de vue n'affirme pas que `awk` est
 un bon moteur analytique, ni que le shell est un bon langage de déploiement.
-Elle affirme que l'interface entre les étages est bonne.
+Il affirme que l'interface entre les étages est bonne.
 
 On le vérifie facilement : les outils qui se sont imposés dans ces domaines **se
 branchent dans le pipeline**.
@@ -312,7 +312,7 @@ chacun à une faiblesse du modèle texte, et tous trois acceptent du texte en
 entrée et en sortie. Ils n'ont pas remplacé le tube, ils s'y branchent, ce qui
 est exactement l'affirmation 1.
 
-Une fois correctement délimitée, la thèse devient : **le texte est le meilleur
+Une fois correctement délimité, ce point de vue devient : **le texte est le meilleur
 format d'échange connu entre programmes, et un mauvais format de travail
 interne.** Les outils du chapitre *Fichiers, formats et objets* le montraient
 déjà, avec une interface pauvre entre les étages et un véritable analyseur à
@@ -595,7 +595,7 @@ dire ce qui ne l'a pas été, et laisser le lecteur contrôler.
 
 ---
 
-## 12.9 Ce qui reste de la thèse
+## 12.9 Ce qui reste de ce point de vue
 
 **L'affirmation 1 tient.** La composition sans accord préalable est réelle, et
 elle a un coût mesurable : l'analyse répétée, la perte des types, la fragilité

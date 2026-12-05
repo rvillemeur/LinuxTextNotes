@@ -12,11 +12,11 @@ quoi elle sert pour la suite.
 
 ## Ce qui reste
 
-L'avant-propos énonçait une thèse en une phrase : la force de l'environnement
+L'avant-propos résumait le point de vue du livre en une phrase : la force de l'environnement
 texte sous Linux ne vient pas de la richesse de ses outils, mais de la
 pauvreté de l'accord qu'ils passent entre eux. Il en tirait trois
 conséquences, formulées pour pouvoir être démenties. Elles l'ont été à moitié,
-et c'est le meilleur résultat qu'on pouvait espérer : une thèse qui sort
+et c'est le meilleur résultat qu'on pouvait espérer : une idée qui sort
 intacte d'une épreuve n'a probablement pas été éprouvée.
 
 **La composition sans accord préalable est réelle, et elle coûte.** Deux

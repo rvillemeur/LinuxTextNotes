@@ -1040,7 +1040,7 @@ projet, pas de base de données de document, pas de format de sauvegarde, pas
 de version de fichier à migrer. Il y a des fichiers texte, un `Makefile` de
 quatorze lignes, et des programmes qui lisent et écrivent des flux.
 
-C'est la thèse du livre entier, vérifiée sur le cas le plus exigeant qu'on
+C'est l'idée du livre entier, vérifiée sur le cas le plus exigeant qu'on
 puisse lui soumettre : non pas administrer une machine ou traiter des
 journaux, mais produire un livre.
 

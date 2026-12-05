@@ -10,7 +10,7 @@ aucune colonne. Toute la matière du travail est ailleurs : dans quelques
 centaines de petits programmes installés avec le système, dont aucun ne
 connaît les autres.
 
-Cette partie est consacrée à ces programmes. Elle défend la même thèse par
+Cette partie est consacrée à ces programmes. Elle défend le même point de vue par
 deux chemins, en quatre chapitres.
 
 Les trois premiers traitent du **texte**. Linux arrive avec tout ce qu'il faut

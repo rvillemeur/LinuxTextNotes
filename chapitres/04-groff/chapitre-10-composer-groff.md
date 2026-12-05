@@ -94,8 +94,8 @@ L'installation d'une police demande un script. Et sa documentation, tout en
 étant exhaustive, suppose qu'on connaisse déjà le vocabulaire.
 
 On reviendra sur chacun de ces points à la section *Les limites, et le paysage
-de 2026*. Les mentionner ici évite le malentendu : la thèse de ce chapitre
-n'est pas que groff est le meilleur outil de composition de 2026. Elle est que
+de 2026*. Les mentionner ici évite le malentendu : ce chapitre ne prétend pas
+que groff est le meilleur outil de composition de 2026. Il montre que
 le texte brut, plus des programmes qui le transforment, suffit à produire un
 livre — et que groff l'a prouvé avant tous les autres.
 

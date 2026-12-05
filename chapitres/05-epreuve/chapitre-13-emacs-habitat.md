@@ -3,7 +3,7 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Le chapitre précédent a soumis la thèse de ce livre à une épreuve venue du
+Le chapitre précédent a soumis le point de vue de ce livre à une épreuve venue du
 dehors : une machine qui lit et écrit du texte est arrivée dans un
 environnement dont le texte est l'interface commune, et il a fallu regarder ce
 qu'elle y gagnait et ce qu'elle y cassait. Ce chapitre fait l'inverse.
@@ -665,8 +665,8 @@ où un accord plus riche est soutenable.
 Et quand il a eu besoin de quelque chose de vraiment neuf, il a rouvert un
 tube.
 
-La thèse ne sort donc pas affaiblie de cette seconde épreuve. Elle sort
-précisée : ce n'est pas la séparation des processus qui compte, c'est la
+Le point de vue de ce livre ne sort donc pas affaibli de
+cette seconde épreuve. Il sort précisé : ce n'est pas la séparation des processus qui compte, c'est la
 pauvreté de l'accord rapportée à la largeur de la population qui doit s'y
 tenir. Emacs est l'habitat le plus abouti que l'environnement texte ait
 produit, et il obéit à la même règle que lui.

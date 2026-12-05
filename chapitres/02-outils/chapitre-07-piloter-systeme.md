@@ -809,10 +809,10 @@ implémentent — VLC, Spotify, Firefox, un lecteur de podcast. `playerctl` parl
 commune, une implémentation par programme, un client unique : c'est la
 philosophie du chapitre, appliquée à des messages plutôt qu'à du texte.
 
-### D-Bus et la thèse du chapitre
+### D-Bus et l'idée du chapitre
 
 D-Bus n'est pas du texte. Son protocole filaire est binaire, typé, et il
-utilise un socket plutôt qu'un tube. À première vue, il contredit la thèse de
+utilise un socket plutôt qu'un tube. À première vue, il contredit l'idée de
 ce livre.
 
 Il la confirme en réalité sur le point essentiel. Ce qui compte n'est pas que
@@ -1153,7 +1153,7 @@ D-Bus est introspectable : un service décrit ses méthodes, et un client en
 ligne de commande les appelle comme n'importe quel autre client. `busctl
 monitor` pendant un clic sur une icône montre le message qui part — et ce
 message, on peut le réémettre. Ce n'est pas du texte, et cela ne contredit pas
-la thèse : ce qui compte est l'absence d'accès réservé.
+l'idée du livre : ce qui compte est l'absence d'accès réservé.
 
 **Cinq : les mécanismes sont plus petits qu'on ne croit.** Un conteneur, c'est
 deux fonctionnalités du noyau, observables dans `/proc` et déclenchables par

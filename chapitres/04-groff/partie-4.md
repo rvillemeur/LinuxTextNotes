@@ -49,7 +49,7 @@ pourquoi la mise en page automatique est un problème difficile — et pourquoi
 la solution retenue en 1971 tient encore.
 
 Le plan suit ces trois raisons. On commence par ce que groff produit
-aujourd'hui, pour établir la thèse. On remonte ensuite la généalogie, de
+aujourd'hui, pour poser le constat. On remonte ensuite la généalogie, de
 RUNOFF à groff 1.23, pour montrer où étaient les ruptures. On passe aux
 commandes de base, c'est-à-dire au minimum qu'il faut taper pour obtenir un
 PDF. On décortique alors les trois niveaux de syntaxe du langage, puis les
