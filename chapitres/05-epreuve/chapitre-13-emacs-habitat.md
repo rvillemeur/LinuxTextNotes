@@ -28,8 +28,8 @@ détail en apprennent davantage que cinquante simplement cités.
 
 Nous traitons donc Emacs comme une architecture, au même titre que le shell de
 la première partie ou la chaîne de composition de la quatrième, et nous lui
-posons les mêmes questions qu'aux autres : sur quoi repose l'accord entre ses
-composants, qui le respecte, et ce que coûte son étendue.
+posons les mêmes questions qu'aux autres : sur quelles conventions reposent
+ses composants, qui les respecte, et ce que coûte leur étendue.
 
 Les mesures de ce chapitre ont été faites avec la version suivante :
 
@@ -303,11 +303,11 @@ en USB : chaque fois, un programme en ligne de commande existait déjà, et
 ### Ce que les trois cas ont en commun
 
 Les trois composants les plus réussis d'Emacs ont la même structure : un
-client en Lisp, un programme extérieur lancé comme processus fils, et un
-accord simple et public entre les deux. Aucun ne réimplémente l'outil qu'il
-pilote, et aucun n'a demandé la coopération de l'autre projet, à l'exception
-d'une ligne de commentaire dans la sortie de `ls`. Ce sont justement ceux
-qu'on dit meilleurs que l'outil d'origine.
+client en Lisp, un programme extérieur lancé comme processus fils, et une
+convention simple et publique entre les deux. Aucun ne réimplémente l'outil
+qu'il pilote, et aucun n'a demandé la coopération de l'autre projet, à
+l'exception d'une ligne de commentaire dans la sortie de `ls`. Ce sont
+justement ceux qu'on dit meilleurs que l'outil d'origine.
 
 ---
 
@@ -442,50 +442,50 @@ texte, qu'il faut maintenant distinguer précisément.
 
 **La chaîne** est le modèle des quatre premières parties de ce livre : des
 processus séparés, qui ne partagent pas de mémoire, ne connaissent pas les
-noms internes les uns des autres et communiquent par des octets. L'accord
-entre deux programmes de la chaîne est minime : des lignes de texte sur la
-sortie standard, un code de retour, quelques conventions sur les séparateurs.
-Tout le reste est privé, et un programme peut être entièrement réécrit dans un
-autre langage sans que ses voisins s'en aperçoivent.
+noms internes les uns des autres et communiquent par des octets. Les
+conventions entre deux programmes de la chaîne sont minimales : des lignes de
+texte sur la sortie standard, un code de retour, quelques règles sur les
+séparateurs. Tout le reste est privé, et un programme peut être entièrement
+réécrit dans un autre langage sans que ses voisins s'en aperçoivent.
 
 **Le programme unique** est le modèle d'Emacs : un seul processus, un seul
-langage, une mémoire partagée par tout le code chargé. L'accord y est très
-étendu : il couvre les tampons, les marqueurs, les propriétés de texte, les
-tables d'association des touches, les crochets (*hooks*), les variables
-locales, et les quelque neuf mille fonctions comptées plus haut. Tout code
-chargé voit tout et peut tout modifier pendant l'exécution.
+langage, une mémoire partagée par tout le code chargé. Les conventions y sont
+très étendues : elles couvrent les tampons, les marqueurs, les propriétés de
+texte, les tables d'association des touches, les crochets (*hooks*), les
+variables locales, et les quelque neuf mille fonctions comptées plus haut.
+Tout code chargé voit tout et peut tout modifier pendant l'exécution.
 
-Cet accord étendu apporte des avantages réels, et ce sont eux qui expliquent
-les réimplémentations : une seule façon de se déplacer dans n'importe quel
-tampon, une seule recherche, qui fonctionne dans le courrier comme dans le
-code, une seule commande d'annulation. On peut aussi inspecter et modifier
-l'état du programme pendant qu'il tourne, sans le redémarrer, et écrire en
-trois lignes une fonction qui combine deux fonctionnalités que personne
-n'avait prévu de combiner. La chaîne n'offre rien de tel : deux processus
-n'ont aucune raison de se comporter de la même façon, et chaque outil a sa
-propre idée de la recherche.
+Ces conventions étendues apportent des avantages réels, et ce sont eux qui
+expliquent les réimplémentations : une seule façon de se déplacer dans
+n'importe quel tampon, une seule recherche, qui fonctionne dans le courrier
+comme dans le code, une seule commande d'annulation. On peut aussi inspecter
+et modifier l'état du programme pendant qu'il tourne, sans le redémarrer, et
+écrire en trois lignes une fonction qui combine deux fonctionnalités que
+personne n'avait prévu de combiner. La chaîne n'offre rien de tel : deux
+processus n'ont aucune raison de se comporter de la même façon, et chaque
+outil a sa propre idée de la recherche.
 
 Ces avantages ont toutefois une condition, que l'on peut énoncer ainsi :
 
-> Plus l'accord concerne de participants, plus il doit être simple.
+> Plus une convention concerne de participants, plus elle doit être minimale.
 
-Un accord riche, qui suppose de connaître les noms, les structures et l'état
-interne, n'est tenable qu'au sein d'un ensemble restreint et cohérent : un
-seul programme, un seul langage, une communauté qui lit le même code et
+Une convention riche, qui suppose de connaître les noms, les structures et
+l'état interne, n'est tenable qu'au sein d'un ensemble restreint et cohérent :
+un seul programme, un seul langage, une communauté qui lit le même code et
 accepte de le suivre quand il change. Dès que cet ensemble s'élargit à
-plusieurs langages, plusieurs époques et des auteurs qui ne se parlent pas,
-l'accord doit se simplifier, parce que plus personne ne peut garantir qu'une
-structure partagée restera valable. À l'échelle d'un système entier, le seul
-accord durable est celui qui ne suppose presque rien : des octets, des lignes,
-un code de retour.
+plusieurs langages, plusieurs époques et des auteurs qui ne se parlent pas, la
+convention doit se simplifier, parce que plus personne ne peut garantir qu'une
+structure partagée restera valable. À l'échelle d'un système entier, la seule
+convention durable est celle qui ne suppose presque rien : des octets, des
+lignes, un code de retour.
 
 Emacs ne contredit pas cette règle, il l'illustre de deux façons.
 
 D'abord dans ses échanges avec l'extérieur. Là où il dépend d'autres
-programmes (`magit`, `dired`, `tramp`), il choisit l'accord le plus simple
-disponible, et va jusqu'à demander à `git` une sortie encore plus simple. Ce
-sont ses composants les plus solides, et les seuls qui n'ont aucun travail de
-mise à jour à faire quand l'outil qu'ils pilotent évolue.
+programmes (`magit`, `dired`, `tramp`), il choisit la convention la plus
+simple disponible, et va jusqu'à demander à `git` une sortie encore plus
+simple. Ce sont ses composants les plus solides, et les seuls qui n'ont aucun
+travail de mise à jour à faire quand l'outil qu'ils pilotent évolue.
 
 Ensuite à l'intérieur. Les neuf mille fonctions ne forment pas un ensemble
 désordonné : Emacs a lui-même une interface interne simple, et c'est elle qui
@@ -500,9 +500,9 @@ des tampons au lieu de fichiers, des appels de fonction au lieu de processus.
 
 C'est pourquoi Emacs n'est pas le contre-exemple qu'il paraît être. Ce n'est
 pas un modèle concurrent du modèle Unix, mais le même principe appliqué à un
-ensemble plus petit, où un accord plus riche reste tenable. Les deux modèles
-s'articulent bien quand la séparation entre l'intérieur et l'extérieur est
-respectée, et se gênent quand Emacs réécrit ce qui existait déjà à
+ensemble plus petit, où une convention plus riche reste tenable. Les deux
+modèles s'articulent bien quand la séparation entre l'intérieur et l'extérieur
+est respectée, et se gênent quand Emacs réécrit ce qui existait déjà à
 l'extérieur.
 
 Il reste à examiner cette règle depuis l'extérieur d'Emacs.
@@ -551,15 +551,15 @@ Il faut cependant regarder la nature de ce canal, car la règle de la section
 précédente s'y applique pleinement. Le point d'entrée d'Emacs n'a rien de
 simple : il consiste à « évaluer une expression Lisp dans le processus ». Pour
 s'en servir utilement, il faut connaître le langage, le nom des fonctions, la
-forme de l'état interne, et savoir dans quel tampon on se trouve. L'accord est
-aussi étendu que le programme lui-même.
+forme de l'état interne, et savoir dans quel tampon on se trouve. La
+convention est aussi étendue que le programme lui-même.
 
 Pour piloter `git`, en revanche, il suffit de savoir écrire des arguments et
 lire des lignes ; la sortie `--porcelain` est documentée et garantie stable,
-si bien que l'accord est restreint, public et versionné. Pour piloter Emacs,
-il faut connaître son fonctionnement interne. N'importe qui peut respecter le
-premier accord, y compris un programme écrit vingt ans plus tard ; seul un
-habitué d'Emacs peut respecter le second.
+si bien que la convention est restreinte, publique et versionnée. Pour piloter
+Emacs, il faut connaître son fonctionnement interne. N'importe qui peut
+respecter la première convention, y compris un programme écrit vingt ans plus
+tard ; seul un habitué d'Emacs peut respecter le second.
 
 Il n'existe pas de solution intermédiaire. Emacs ne propose pas, à côté de
 `emacsclient --eval`, un petit jeu d'opérations simples et stables qu'un outil
@@ -574,8 +574,8 @@ On retrouve donc, vue de l'extérieur, la même asymétrie qu'à l'intérieur.
 Emacs donne un pouvoir maximal à qui accepte d'apprendre sa langue, et un
 pouvoir limité aux autres. La chaîne donne un pouvoir modeste mais immédiat à
 tout le monde, sans rien exiger d'autre que de savoir écrire des octets. Les
-deux interfaces ne se distinguent pas par leur qualité mais par l'étendue de
-l'accord qu'elles supposent, et chacune convient à son propre cadre.
+deux interfaces ne se distinguent pas par leur qualité mais par l'étendue des
+conventions qu'elles supposent, et chacune convient à son propre cadre.
 
 ---
 
@@ -614,9 +614,9 @@ qu'utilise le client.
 
 Face à un besoin vraiment nouveau et coûteux, Emacs n'a donc pas réimplémenté
 une fois de plus. Il a ouvert un tube vers un processus fils, exactement comme
-le shell de la première partie, et utilise avec lui un accord simple, public
-et écrit, que des dizaines d'éditeurs différents respectent. La fonctionnalité
-la plus riche est passée par le canal le plus simple.
+le shell de la première partie, et utilise avec lui une convention simple,
+publique et écrite, que des dizaines d'éditeurs différents respectent. La
+fonctionnalité la plus riche est passée par le canal le plus simple.
 
 C'est aussi le canal que le chapitre précédent décrivait pour les agents : un
 processus enfant, des tubes, des messages structurés. Et c'est la forme que la
@@ -634,10 +634,10 @@ La question posée au début du chapitre était de savoir si Emacs fonctionne
 bien parce qu'il s'écarte du modèle de ce livre, ou parce qu'il l'applique à
 une autre échelle. Les mesures donnent une réponse assez nette.
 
-Emacs est solide là où il garde un accord simple avec l'extérieur. `magit`,
-`dired` et `tramp` sont ses composants les plus fiables, ils ne réimplémentent
-rien, et l'un d'eux est devenu la meilleure interface de l'outil qu'il pilote
-sans que cet outil ait eu à changer.
+Emacs est solide là où il garde des conventions simples avec l'extérieur.
+`magit`, `dired` et `tramp` sont ses composants les plus fiables, ils ne
+réimplémentent rien, et l'un d'eux est devenu la meilleure interface de
+l'outil qu'il pilote sans que cet outil ait eu à changer.
 
 Emacs coûte cher là où il remplace l'extérieur par du Lisp. `eshell` et `eww`
 fonctionnent bien à l'intérieur mais imposent un suivi permanent :
@@ -647,17 +647,17 @@ maintenance dans les échanges avec l'extérieur.
 
 À l'intérieur, Emacs applique le principe de ce livre avec d'autres briques :
 une matière unique, le tampon de texte, et une façon unique d'appeler, la
-commande nommée. C'est le même principe dans un ensemble plus petit, où un
-accord plus riche reste tenable.
+commande nommée. C'est le même principe dans un ensemble plus petit, où une
+convention plus riche reste tenable.
 
 Et quand il a eu besoin de quelque chose de vraiment nouveau, il a ouvert un
 tube.
 
 Ce chapitre ne remet donc pas en cause le point de vue de ce livre, il le
 précise : ce qui compte n'est pas la séparation des processus, mais la
-simplicité de l'accord, rapportée au nombre de participants qui doivent le
-respecter. Emacs est l'environnement le plus complet que le monde du texte ait
-produit, et il obéit à la même règle.
+simplicité des conventions, rapportée au nombre de participants qui doivent
+les respecter. Emacs est l'environnement le plus complet que le monde du texte
+ait produit, et il obéit à la même règle.
 
 ---
 
@@ -680,7 +680,7 @@ d'architecture, à une époque où l'éditeur ne tournait que sur des terminaux.
 
 **La spécification du *Language Server Protocol*.** Sur
 `microsoft.github.io/language-server-protocol`. Elle montre à quoi ressemble
-un accord conçu pour être respecté par des éditeurs concurrents, et son
+une convention conçue pour être respectée par des éditeurs concurrents, et son
 transport par défaut est l'entrée et la sortie standard d'un processus fils.
 
 **Du côté de la chaîne.** La documentation de `git status --porcelain`, dans
@@ -751,14 +751,14 @@ d'écran n'a été produite, et aucune interaction clavier n'a été exercée :
 
 **Illustrations à produire :**
 
-1. l'emboîtement décrit dans la première section : un cadre « application graphique
-   GTK », dedans un cadre « tampon de texte », dedans un cadre « émulateur de
-   terminal en Lisp », dedans un `bash` qui interroge `terminfo` et reçoit
-   `eterm-color` ;
+1. l'emboîtement décrit dans la première section : un cadre « application
+   graphique GTK », dedans un cadre « tampon de texte », dedans un cadre «
+   émulateur de terminal en Lisp », dedans un `bash` qui interroge `terminfo`
+   et reçoit `eterm-color` ;
 2. les deux moitiés d'Emacs côte à côte : à gauche les clients qui lancent un
    processus (`magit` → `git`, `dired` → `ls`, `tramp` → `ssh`, `eglot` →
    serveur de langage), à droite les réimplémentations (`eshell`, `eww`,
    `gnus`), avec la limite du processus tracée au milieu ;
-3. la règle de l'accord : un axe horizontal « largeur de la population », un axe
-   vertical « richesse de l'accord tenable », et les points placés :
-   l'intérieur d'Emacs, le protocole de langage, le tube de texte.
+3. la règle des conventions : un axe horizontal « largeur de la population »,
+   un axe vertical « richesse de la convention tenable », et les points placés
+   : l'intérieur d'Emacs, le protocole de langage, le tube de texte.

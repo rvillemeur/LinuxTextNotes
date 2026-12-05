@@ -3,7 +3,7 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-La première moitié de ce chapitre a montré que le texte, malgré sa pauvreté,
+La première moitié de ce chapitre a montré que le texte, malgré son dénuement,
 suffit à extraire et à transformer de l'information. La seconde moitié fait
 une affirmation plus forte, et c'est celle qu'annonce la partie consacrée à
 groff : **tout ce qu'une machine Linux sait faire est accessible depuis la
@@ -210,7 +210,7 @@ rpm -qa --queryformat '%{LICENSE}\n' | sort | uniq -c | sort -rn | head
 Aucune de ces trois questions n'est prévue par `rpm`. Elles sont possibles
 parce que `rpm` sait écrire du texte dans le format qu'on lui demande, et
 parce que `sort`, `uniq` et `awk` savent lire du texte. C'est exactement
-l'argument du chapitre *Fichiers, formats et objets* : une interface pauvre,
+l'argument du chapitre *Fichiers, formats et objets* : une interface minimale,
 mais composable avec ce qui n'avait pas été prévu.
 
 ### `dnf` et les dépôts
@@ -601,10 +601,11 @@ journalctl -p err -S "2 hours ago"       # les erreurs des deux dernières heure
 journalctl -u nom.service -o json | jq -r .MESSAGE   # en JSON
 ```
 
-`journalctl -o json` est encore une interface pauvre qui sait se présenter
-richement quand on le demande. Le journal de `systemd` est un format binaire
-indexé, et il consent pourtant à sortir en JSON, en texte simple, ou au format
-syslog — parce que ses auteurs savaient qu'un pipeline voudrait le lire.
+`journalctl -o json` est encore une interface minimale qui sait se présenter
+de façon plus riche quand on le demande. Le journal de `systemd` est un format
+binaire indexé, et il consent pourtant à sortir en JSON, en texte simple, ou
+au format syslog — parce que ses auteurs savaient qu'un pipeline voudrait le
+lire.
 
 ### Le bureau
 
@@ -823,9 +824,8 @@ parler le protocole peut les appeler. Le fait qu'un client en ligne de
 commande existe pour chaque implémentation du protocole en découle.
 
 La leçon est la même que celle de la partie *Le terminal* sur la séparation
-des couches du
-terminal : ce qui rend un système pilotable n'est pas la pauvreté de son
-interface, c'est l'absence de porte réservée.
+des couches du terminal : ce qui rend un système pilotable n'est pas la
+simplicité de son interface, c'est l'absence de porte réservée.
 
 ---
 
@@ -1124,13 +1124,13 @@ en commun, parce que c'est le véritable sujet du livre.
 
 ### Cinq constats
 
-**Un : l'interface pauvre est ce qui rend la composition possible.** Un flux
+**Un : l'interface minimale est ce qui rend la composition possible.** Un flux
 d'octets ne porte ni type, ni schéma, ni nom de champ. C'est un défaut, mesuré
 au chapitre *Fichiers, formats et objets*. C'est aussi la raison pour laquelle
 `jq`, écrit en 2012, s'emboîte derrière `curl`, publié sous ce nom en 1998,
 sans qu'aucun des deux n'ait eu à connaître l'autre. Une interface riche
-demande un accord préalable ; une interface pauvre n'en demande aucun. Le prix
-est payé à chaque étage, le bénéfice est perçu à chaque outil nouveau.
+demande une convention préalable ; une interface minimale n'en demande aucune.
+Le prix est payé à chaque étage, le bénéfice est perçu à chaque outil nouveau.
 
 **Deux : chaque outil sait formater sa sortie.** `find -printf`, `stat -c`,
 `rpm --queryformat`, `nmcli -t -f`, `podman --format`, `ip -j`, `curl -w`,

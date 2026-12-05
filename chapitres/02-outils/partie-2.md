@@ -21,7 +21,7 @@ traiter du texte structuré champ par champ. Et nous regarderons en face
 l'objection sérieuse : un flux d'octets porte moins d'information qu'un objet
 typé. C'est vrai, cela coûte quelque chose, et nous dirons quoi.
 
-Le dernier montre que cette même interface pauvre suffit à **piloter le
+Le dernier montre que cette même interface minimale suffit à **piloter le
 système entier**. Les paquets installés, les disques, le réseau, le son, les
 périphériques, l'environnement de bureau, l'isolation des programmes dans des
 conteneurs : tout cela se commande depuis la ligne de commande, et tout cela

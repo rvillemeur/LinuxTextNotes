@@ -19,9 +19,9 @@ met encore en page des livres — celui-ci, par exemple.
 Cet assemblage n'est pas un musée. C'est l'un des environnements de travail
 les plus expressifs et les plus durables que l'informatique ait produits, et
 ce livre essaie d'expliquer pourquoi. La réponse qu'il propose tient en une
-phrase : **ces outils composent parce qu'ils se sont mis d'accord sur une
-interface pauvre — des octets organisés en lignes — et parce qu'aucun d'eux ne
-dispose d'une porte d'entrée réservée que les autres n'auraient pas.**
+phrase : **ces outils composent parce qu'ils partagent une interface minimale
+— des octets organisés en lignes — et parce qu'aucun d'eux ne dispose d'une
+porte d'entrée réservée que les autres n'auraient pas.**
 
 Trois conséquences, que le livre cherche à établir plutôt qu'à affirmer.
 
@@ -105,8 +105,8 @@ emportait tout, et un plaidoyer pour le texte se lisait comme un refus du
 progrès. Dans les deux cas, il manquait la seule chose qui tranche : le
 résultat. Ce résultat existe maintenant. L'interface n'a pas été remplacée,
 ses couches ont été réécrites sous un nom stable, et un entrant que personne
-n'avait prévu est entré par la même porte pauvre sans qu'on lui en perce une
-autre. Ce livre n'est donc pas celui de 1999 avec près de trente ans de
+n'avait prévu est entré par la même interface minimale sans qu'on lui en ouvre
+une autre. Ce livre n'est donc pas celui de 1999 avec près de trente ans de
 retard : c'est le même livre avec près de trente ans de résultats.
 
 ## À qui ce livre s'adresse
@@ -142,15 +142,15 @@ entrées et des sorties, c'est-à-dire le mécanisme dont tout le reste du livre
 dépend. Le chapitre *Processus, orchestration et signaux* traite de ce qui se
 passe une fois la commande lancée, et de ce que bash sait mal faire.
 
-**Partie II — Les outils en ligne de commande.** Bash n'exécute rien
-lui-même ; la matière du travail est dans les programmes qu'il appelle. Le
-chapitre *Le texte, les filtres et les motifs* établit le contrat commun et
-les expressions régulières. Le chapitre *`grep`, `sed` et `awk`* traite des
-trois outils qui portent l'essentiel du travail sur le texte. Le chapitre
-*Fichiers, formats et objets* aborde ce qui n'est pas du texte, et regarde en
-face l'objection sérieuse : un flux d'octets porte moins d'information qu'un
-objet typé. Le chapitre *Piloter le système* montre jusqu'où la même interface
-pauvre permet de commander la machine entière — et où elle s'essouffle.
+**Partie II — Les outils en ligne de commande.** Bash n'exécute rien lui-même
+; la matière du travail est dans les programmes qu'il appelle. Le chapitre *Le
+texte, les filtres et les motifs* établit le contrat commun et les expressions
+régulières. Le chapitre *`grep`, `sed` et `awk`* traite des trois outils qui
+portent l'essentiel du travail sur le texte. Le chapitre *Fichiers, formats et
+objets* aborde ce qui n'est pas du texte, et regarde en face l'objection
+sérieuse : un flux d'octets porte moins d'information qu'un objet typé. Le
+chapitre *Piloter le système* montre jusqu'où la même interface minimale
+permet de commander la machine entière — et où elle s'essouffle.
 
 **Partie III — Le terminal.** Le chapitre *Du télétype au pseudo-terminal*
 remonte l'histoire, puis décrit la pile du noyau, les trois façons d'obtenir

@@ -406,7 +406,7 @@ droit du pipeline. Il n'y a ni SDK, ni déclaration, ni enregistrement.
 ### La réponse moderne : des analyseurs dans le pipeline
 
 La position défendue par ce livre n'est pas que le texte brut suffise à tout.
-Elle est que l'interface texte, parce qu'elle est pauvre, **permet d'ajouter
+Elle est que l'interface texte, parce qu'elle est minimale, **permet d'ajouter
 les formats structurés après coup** — ce qu'un pipeline typé ne permet pas,
 puisque son type est décidé à l'avance.
 
@@ -488,7 +488,7 @@ prévues.** Un pipeline typé est plus sûr sur le travail qu'il a été conçu 
 faire ; un pipeline de texte accepte le travail auquel personne n'avait pensé,
 avec un outil que personne n'avait écrit.
 
-Et la pratique recommandée découle de l'analyse : garder l'interface pauvre
+Et la pratique recommandée découle de l'analyse : garder l'interface minimale
 comme **colle**, et utiliser un analyseur réel **à chaque fois que le format
 en a un**. Du JSON se lit avec `jq`, pas avec `grep`. Du CSV à guillemets se
 lit avec `mlr`, pas avec `cut`. Du XML se lit avec `xmlstarlet`, pas avec

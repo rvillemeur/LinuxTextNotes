@@ -59,8 +59,8 @@ ESC  [  n ; m  lettre
 ```
 
 Toutes les séquences ont ce squelette. Ce qui change est la lettre finale et
-les paramètres. C'est une grammaire pauvre, et c'est sa pauvreté qui fait sa
-portée.
+les paramètres. C'est une grammaire minimale, et c'est justement ce qui lui
+donne sa portée.
 
 ![La symétrie des séquences d'échappement : entrée et sortie](tty/symetrie-sequences.svg)
 
@@ -847,10 +847,10 @@ sans que les couches supérieures s'en aperçoivent n'avait pas sa place dans
 cette couche. Une bonne frontière se reconnaît à ce qu'on peut déménager d'un
 côté sans prévenir l'autre.
 
-**Une grammaire pauvre a plus de portée qu'un protocole riche.** `ESC`, un
+**Une grammaire minimale a plus de portée qu'un protocole riche.** `ESC`, un
 crochet, des nombres, une lettre : cet alphabet minimal commande l'affichage
 *et* décrit l'entrée, dans les deux sens, depuis près de cinquante ans. Ni
-l'émetteur ni le récepteur n'ont eu besoin d'un accord préalable, d'une
+l'émetteur ni le récepteur n'ont eu besoin d'une convention préalable, d'une
 négociation de version, ou d'un catalogue d'interfaces. Chacun produit et
 consomme le même texte minimal. C'est la même économie que les flux d'octets
 de la première partie — et c'est la raison pour laquelle on peut encore écrire
@@ -865,7 +865,7 @@ surprise ne durent pas sur de telles interfaces.
 
 Les trois constats disent la même chose sous trois angles. L'environnement
 texte sous Linux n'est pas riche parce que ses programmes sont puissants ; il
-est riche parce que ses **interfaces sont pauvres**, stables et partagées. Le
+est riche parce que ses **interfaces sont minimales**, stables et partagées. Le
 chapitre suivant le montrera sur les outils eux-mêmes.
 
 ---

@@ -7,7 +7,7 @@ Les quatre premières parties ont défendu un point de vue. Le shell enchaîne d
 commandes sans savoir ce qu'elles font ; les outils échangent des octets sans
 se connaître ; le terminal est fait de couches interchangeables ; un système
 de composition de 1973 produit encore des livres. Chaque fois, nous avons
-invoqué la même cause : une interface pauvre, publique, sans accès réservé.
+invoqué la même cause : une interface minimale, publique, sans accès réservé.
 
 Il faut maintenant confronter ce point de vue à ses contre-exemples et voir ce
 qu'il en reste.
@@ -31,8 +31,8 @@ réfutable. Il se ramène en fait à trois affirmations.
 qui ne se connaissent pas, peuvent coopérer sans modification, pourvu que l'un
 écrive sur sa sortie standard et que l'autre lise son entrée standard.
 
-*Ce qui la réfuterait* : montrer que la coopération exige en pratique un
-accord sur le format, et que cet accord est aussi contraignant qu'une
+*Ce qui la réfuterait* : montrer que la coopération exige en pratique une
+convention de format, et que cette convention est aussi contraignante qu'une
 interface typée.
 
 **Affirmation 2 : pas d'accès réservé.** Tout ce qu'un programme peut faire
@@ -312,12 +312,12 @@ chacun à une faiblesse du modèle texte, et tous trois acceptent du texte en
 entrée et en sortie. Ils n'ont pas remplacé le tube, ils s'y branchent, ce qui
 est exactement l'affirmation 1.
 
-Une fois correctement délimité, ce point de vue devient : **le texte est le meilleur
-format d'échange connu entre programmes, et un mauvais format de travail
-interne.** Les outils du chapitre *Fichiers, formats et objets* le montraient
-déjà, avec une interface pauvre entre les étages et un véritable analyseur à
-l'intérieur de chacun. Les limites relevées plus haut confirment la seconde
-moitié de cette phrase au lieu de la contredire.
+Une fois correctement délimité, ce point de vue devient : **le texte est le
+meilleur format d'échange connu entre programmes, et un mauvais format de
+travail interne.** Les outils du chapitre *Fichiers, formats et objets* le
+montraient déjà, avec une interface minimale entre les étages et un véritable
+analyseur à l'intérieur de chacun. Les limites relevées plus haut confirment
+la seconde moitié de cette phrase au lieu de la contredire.
 
 ---
 
