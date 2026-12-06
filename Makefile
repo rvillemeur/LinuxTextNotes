@@ -17,13 +17,13 @@ watch:
 	while inotifywait -e modify $(SOURCE); do make; done
 
 # Compte les pages que feraient les brouillons Markdown, en passant par
-# outils/md2mom.py. Mesure approchée : ni tableaux tbl, ni illustrations, ni
+# outils/md2mom.pl. Mesure approchée : ni tableaux tbl, ni illustrations, ni
 # table des matières, donc un plancher.
 pages:
 	@rm -rf .pages && mkdir -p .pages
 	@total=0; for md in $(BROUILLONS); do \
 	  mom=.pages/`echo $$md | tr / _ | sed 's/\.md$$/.mom/'`; \
-	  outils/md2mom.py $$md $$mom; \
+	  outils/md2mom.pl $$md $$mom; \
 	  n=`groff -t -mom -Kutf8 -Tps $$mom 2>/dev/null | grep -c '^%%Page:'`; \
 	  printf '%-46s %4s\n' $$md $$n; \
 	  total=`expr $$total + $$n`; \
