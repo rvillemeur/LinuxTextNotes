@@ -3,22 +3,21 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Trois outils portent l'essentiel du travail sur le texte, et ils se
-répartissent la tâche proprement : `grep` décide ce qui passe, `sed` réécrit
-ce qui passe, `awk` traite ce qui passe comme des champs. Chacun est un petit
-langage, et chacun a une frontière qu'il ne faut pas franchir.
+Trois outils font l'essentiel du travail sur le texte, et chacun a son rôle :
+`grep` choisit les lignes à garder, `sed` les modifie, `awk` les découpe en
+champs pour calculer dessus. Chacun est un petit langage, et chacun a des
+limites qu'il vaut mieux connaître.
 
 ---
 
-## 5.1 `grep` — garder ou jeter des lignes
+## 5.1 Garder ou jeter des lignes : `grep`
 
-`grep` répond à une seule question, pour chaque ligne : correspond-elle au
-motif ? Son nom vient de la commande `ed` qui faisait déjà cela —
-`g/re/p`, *globally search a regular expression and print*. Cinquante ans
-plus tard la commande s'écrit pareil, et c'est sans doute le programme le plus
-appelé de tout l'écosystème.
+`grep` pose une seule question à chaque ligne : correspond-elle au motif ? Son
+nom vient d'une commande de l'éditeur `ed` qui faisait déjà cela, `g/re/p`
+(*globally search a regular expression and print*). Cinquante ans plus tard,
+elle s'écrit toujours de la même façon.
 
-### Les options qui servent vraiment
+### Les options utiles
 
 ```bash
 grep motif fichier              # lignes correspondantes
@@ -42,11 +41,11 @@ grep -m5 motif fichier          # s'arrêter après 5 correspondances
 grep -f motifs.txt fichier      # lire les motifs dans un fichier
 ```
 
-Quatre de ces options changent la façon de travailler.
+Quatre de ces options méritent un exemple.
 
-**`-q`, pour tester.** `grep -q` n'affiche rien et rend 0 s'il a trouvé. C'est
-la forme correcte d'un test dans un script, et elle s'arrête à la première
-correspondance au lieu de lire tout le fichier :
+**`-q`, pour tester.** `grep -q` n'affiche rien et renvoie 0 s'il a trouvé.
+C'est la bonne façon d'écrire un test dans un script, et il s'arrête à la
+première correspondance au lieu de lire tout le fichier :
 
 ```bash
 if grep -q "^PRETS=oui" /etc/application.conf; then
@@ -63,17 +62,17 @@ grep -oP '\b\d{1,3}(\.\d{1,3}){3}\b' journal.log | sort -u   # les IPv4 du journ
 grep -oE '[[:alnum:]._%+-]+@[[:alnum:].-]+' courriers.txt    # les adresses
 ```
 
-**`-F`, pour la vitesse et la littéralité.** Sans regex à compiler, `grep -F`
-est nettement plus rapide, et surtout il ne surprend pas : un point reste un
-point.
+**`-F`, pour chercher une chaîne littérale.** Sans expression régulière à
+compiler, `grep -F` est nettement plus rapide, et il n'y a pas de surprise :
+un point reste un point.
 
 ```bash
 grep -F '198.51.100.1' access.log   # pas d'interprétation du point
 grep -Ff ips_a_bannir.txt access.log  # des milliers de motifs littéraux
 ```
 
-La combinaison `-Ff` est l'arme contre les grandes listes : `grep` construit
-un automate unique pour tous les motifs du fichier et lit l'entrée une seule
+La combinaison `-Ff` sert pour les longues listes de motifs : `grep` construit
+un seul automate pour tous les motifs du fichier et ne lit l'entrée qu'une
 fois. Comparer dix mille adresses à un journal d'un million de lignes prend
 quelques secondes, là où une boucle shell prendrait des heures.
 
@@ -85,19 +84,18 @@ grep -rn --exclude-dir=.git 'TODO' .
 grep -rl 'ancienne_fonction' src/ | xargs sed -i 's/ancienne_fonction/nouvelle/g'
 ```
 
-Ce dernier pipeline est le remplacement global dans un projet : `grep -rl`
-donne la liste des fichiers concernés, `xargs sed -i` les réécrit. Trois
-commandes, et c'est l'opération que les éditeurs présentent comme une
-fonctionnalité.
+La dernière ligne fait un remplacement global dans un projet : `grep -rl`
+donne la liste des fichiers concernés, et `xargs sed -i` les modifie. Beaucoup
+d'éditeurs proposent la même chose dans un menu.
 
 ### Ce que `grep` ne fait pas
 
-`grep` travaille **ligne par ligne**, et c'est sa limite structurelle. Un
-motif qui s'étend sur deux lignes lui échappe. Il n'a ni mémoire ni état : il
-ne peut pas dire « affiche la ligne qui suit la troisième occurrence », ni «
-affiche les lignes entre tel marqueur et tel autre ».
+`grep` travaille **ligne par ligne**. Un motif qui s'étend sur deux lignes lui
+échappe, et comme il ne garde aucun état, il ne peut pas afficher « la ligne
+qui suit la troisième occurrence », ni « les lignes entre tel marqueur et tel
+autre ».
 
-Ces besoins sont exactement ceux de `sed` et d'`awk`. Le partage est net :
+Pour cela, il faut `sed` ou `awk`. On peut résumer ainsi la répartition :
 
 | Besoin | Outil |
 |---|---|
@@ -110,33 +108,32 @@ Ces besoins sont exactement ceux de `sed` et d'`awk`. Le partage est net :
 
 ### Les variantes modernes
 
-`ripgrep` (`rg`), `ugrep` et `ag` sont des `grep` réécrits, plus rapides sur
-une arborescence parce qu'ils parallélisent et respectent `.gitignore`. Ils
-valent l'installation pour fouiller du code, et le conteneur de rédaction de
-ce livre dispose d'ailleurs d'`ugrep`.
+`ripgrep` (`rg`), `ugrep` et `ag` sont des réécritures de `grep`, plus rapides
+sur une arborescence parce qu'ils travaillent en parallèle et tiennent compte
+de `.gitignore`. Pour chercher dans du code, ils valent la peine d'être
+installés.
 
-Ils ne remplacent pas `grep` pour autant. Dans un script destiné à durer,
-`grep` est présent partout, son comportement est normalisé par POSIX, et il
-n'a pas d'opinion sur les fichiers qu'il doit ignorer — ce qui est précisément
-ce qu'on veut d'un outil appelé par un programme.
+Dans un script destiné à durer, on garde pourtant `grep` : il est présent
+partout, son comportement est normalisé par POSIX, et il n'ignore aucun
+fichier de lui-même, ce qu'on attend d'un outil appelé par un programme.
 
 ---
 
-## 5.2 `sed` — éditer un flux
+## 5.2 Éditer un flux : `sed`
 
-`sed` est un éditeur de texte sans écran. Il reçoit un flux, applique un
-programme d'édition à chaque ligne, et émet le résultat. Il descend
-directement de l'éditeur `ed`, et sa syntaxe est celle des commandes qu'on
-tapait dans `ed` — ce qui explique sa concision et son aspect hermétique.
+`sed` est un éditeur de texte sans écran. Il lit un flux, applique un
+programme d'édition à chaque ligne et écrit le résultat. Il descend
+directement de l'éditeur `ed`, dont il reprend la syntaxe des commandes, d'où
+son aspect concis et un peu hermétique.
 
-Son intérêt pratique est immense : c'est le seul outil qui permette de
-modifier du texte dans un pipeline, sans fichier temporaire, sans charger le
-fichier en mémoire, sur un flux de n'importe quelle taille.
+C'est le seul outil qui permette de modifier du texte au milieu d'un pipeline,
+sans fichier temporaire et sans charger le fichier en mémoire, quelle que soit
+la taille du flux.
 
 ### Le modèle d'exécution
 
-Comprendre `sed` demande de comprendre une boucle de cinq temps, qui tourne
-une fois par ligne d'entrée :
+Pour comprendre `sed`, il faut connaître la boucle qu'il exécute pour chaque
+ligne d'entrée :
 
 1. lire la ligne suivante dans l'**espace de travail** (*pattern space*), sans
    son saut de ligne ;
@@ -146,24 +143,23 @@ une fois par ligne d'entrée :
 4. vider l'espace de travail ;
 5. recommencer.
 
-Deux conséquences se déduisent de ce modèle, et elles expliquent presque tous
-les comportements surprenants de `sed`.
+Ce modèle explique la plupart des comportements surprenants de `sed`.
 
-La première : **les commandes s'enchaînent sur le même espace de travail.** Un
+D'abord, **toutes les commandes travaillent sur le même espace de travail.**
 `sed 's/a/b/; s/b/c/'` transforme `a` en `c`, parce que la deuxième
-substitution voit le résultat de la première. C'est une fonctionnalité, et
-c'est aussi un piège quand on écrit deux substitutions sans y penser.
+substitution voit le résultat de la première. C'est voulu, mais on s'y laisse
+prendre quand on écrit deux substitutions à la suite sans y penser.
 
-La seconde : **`sed` ne voit qu'une ligne à la fois**, sauf si on le lui fait
-changer d'avis avec `N`, `n`, `H`, `G` et `x`, qui sont décrits plus loin.
+Ensuite, **`sed` ne voit qu'une ligne à la fois**, sauf si on utilise `N`,
+`n`, `H`, `G` ou `x`, décrits plus loin.
 
-Il existe un second tampon, l'**espace de réserve** (*hold space*), qui n'est
-jamais affiché et qui survit d'une ligne à l'autre. C'est la seule mémoire de
-`sed`, et c'est elle qui le rend, techniquement, Turing-complet.
+Il existe un second tampon, l'**espace de réserve** (*hold space*), jamais
+affiché, qui est conservé d'une ligne à l'autre. C'est la seule mémoire de
+`sed`.
 
 ### La substitution
 
-La commande `s` est 90 % de l'usage de `sed`.
+La commande `s` représente l'essentiel de l'usage de `sed`.
 
 ```bash
 sed 's/ancien/nouveau/' fichier       # première occurrence de chaque ligne
@@ -189,8 +185,8 @@ sed -E 's/^/> /' message.txt            # citer un message
 sed -E 's/$/;/' lignes.txt              # ajouter un point-virgule
 ```
 
-GNU sed ajoute les conversions de casse, qui sont souvent exactement ce qu'il
-faut et qui respectent la locale, là où `tr` échouerait :
+GNU sed ajoute les conversions de casse, qui respectent la locale,
+contrairement à `tr` :
 
 ```
 $ echo "café" | sed 's/.*/\U&/'
@@ -203,8 +199,8 @@ CAFÉ
 | `\u`, `\l` | le caractère suivant seulement |
 | `\E` | fin de la conversion |
 
-Le délimiteur de `s` n'est pas obligatoirement `/`. C'est le détail qui rend
-lisibles les substitutions sur des chemins :
+Le délimiteur de `s` n'est pas forcément `/`, ce qui rend lisibles les
+substitutions sur des chemins :
 
 ```bash
 sed 's|/usr/local/bin|/opt/bin|g' script.sh      # au lieu de s/\/usr\/local…
@@ -228,8 +224,8 @@ Chaque commande peut être restreinte à certaines lignes.
 | `1~2` | les lignes impaires (GNU) |
 | `/motif/!` | la négation : toutes les lignes *sauf* celles qui correspondent |
 
-La plage entre deux motifs est la fonctionnalité qu'on ne trouve nulle part
-ailleurs, et elle sert tous les jours :
+La plage entre deux motifs est la fonction la plus utile de `sed` au
+quotidien, et peu d'outils la proposent :
 
 ```
 $ printf 'x\nDEBUT\na\nb\nFIN\ny\n' | sed -n '/DEBUT/,/FIN/p'
@@ -255,23 +251,23 @@ sed '/motif/d' fichier         # supprimer par motif
 sed '3i\texte' fichier         # i : insérer avant
 sed '3a\texte' fichier         # a : ajouter après
 sed '3c\texte' fichier         # c : remplacer la ligne
-sed '/motif/q' fichier         # q : quitter — s'arrête de lire
+sed '/motif/q' fichier         # q : quitter, s'arrête de lire
 sed 'y/abc/xyz/' fichier       # y : translittérer, comme tr
 sed -n '$=' fichier            # = : afficher le numéro de ligne
 sed -n '/motif/w extrait.txt' f  # w : écrire dans un fichier
 sed 's/a/b/; T; s/c/d/' f      # T : brancher si la substitution a échoué
 ```
 
-`q` mérite une mention : il arrête `sed`, donc il arrête la lecture. C'est la
-façon la plus rapide d'extraire le début d'un fichier énorme selon une
-condition, parce qu'on ne lit pas la suite :
+`q` arrête `sed`, et donc la lecture. C'est la façon la plus rapide d'extraire
+le début d'un très gros fichier jusqu'à une condition, puisque la suite n'est
+pas lue :
 
 ```bash
 sed '1000q' enorme.log            # équivaut à head -1000, sans lire le reste
 sed -n '/^FIN_ENTETE/q;p' f.txt   # tout jusqu'au marqueur, puis stop
 ```
 
-Et `w` permet de ventiler un flux en plusieurs fichiers en une seule passe :
+`w` répartit un flux entre plusieurs fichiers en une seule passe :
 
 ```
 $ sed -n '/Paris/w paris.txt' p.csv
@@ -288,10 +284,8 @@ sed -i.bak 's/http:/https:/g' config.txt       # avec une sauvegarde .bak
 sed -i 's/a/b/g' *.conf                        # plusieurs fichiers
 ```
 
-`-i` n'est pas magique et il n'est pas standard POSIX : GNU sed écrit un
-fichier temporaire et le renomme par-dessus l'original. Trois conséquences
-pratiques, et la troisième a déjà fait perdre des données à beaucoup de
-monde :
+`-i` ne fait pas partie de POSIX. GNU sed écrit un fichier temporaire, puis le
+renomme à la place de l'original, ce qui a trois conséquences :
 
 - le fichier change d'inode, donc les liens physiques sont rompus ;
 - les permissions et le propriétaire sont normalement préservés, mais pas les
@@ -299,20 +293,20 @@ monde :
 - **`-i` sans sauvegarde est irréversible**, et un motif mal écrit détruit le
   fichier sans avertissement.
 
-La discipline est simple : toujours essayer sans `-i` d'abord, regarder le
-résultat, et seulement ensuite ajouter `-i`. Ou utiliser `-i.bak`, qui coûte
-un fichier et évite une mauvaise soirée.
+La bonne façon de faire est d'essayer d'abord sans `-i`, de regarder le
+résultat, puis seulement d'ajouter `-i`. On peut aussi écrire `-i.bak`, qui
+garde une copie de l'original.
 
 > **Avertissement.** `sed -i` sur un lien symbolique remplace le lien par un
 > fichier régulier, sauf avec `--follow-symlinks`. Sur `/etc`, où beaucoup de
 > fichiers sont des liens gérés par `alternatives` ou par `systemd`, c'est un
 > vrai danger.
 
-### Le multiligne, et l'espace de réserve
+### Travailler sur plusieurs lignes
 
-Les six commandes qui franchissent la frontière de la ligne sont la partie
-difficile de `sed`, et elles ne servent qu'une fois de temps en temps — mais
-cette fois-là, rien d'autre ne fait l'affaire.
+Six commandes permettent de travailler sur plusieurs lignes. C'est la partie
+difficile de `sed`, et on s'en sert rarement, mais pour certains traitements
+aucun autre outil n'est aussi direct.
 
 | Commande | Effet |
 |---|---|
@@ -323,8 +317,7 @@ cette fois-là, rien d'autre ne fait l'affaire.
 | `g`, `G` | copie, ajoute l'espace de réserve dans l'espace de travail |
 | `x` | échange les deux espaces |
 
-Deux exemples valent mieux qu'une explication. D'abord, grouper les lignes par
-paires, avec `N` :
+D'abord, regrouper les lignes deux par deux avec `N` :
 
 ```
 $ printf '1\n2\n3\n4\n' | sed -n 'N;s/\n/ /p'
@@ -332,8 +325,8 @@ $ printf '1\n2\n3\n4\n' | sed -n 'N;s/\n/ /p'
 3 4
 ```
 
-Ensuite, le classique : inverser l'ordre des lignes d'un fichier, ce qui est
-exactement ce que fait `tac`, avec l'espace de réserve pour seule mémoire :
+Ensuite, un exemple classique : inverser l'ordre des lignes d'un fichier,
+comme le fait `tac`, avec l'espace de réserve pour seule mémoire :
 
 ```
 $ printf '1\n2\n3\n' | sed -n '1!G;h;$p'
@@ -343,12 +336,12 @@ $ printf '1\n2\n3\n' | sed -n '1!G;h;$p'
 ```
 
 Le programme se lit ainsi : sauf à la première ligne (`1!`), ajouter l'espace
-de réserve à l'espace de travail (`G`) ; puis copier le tout dans l'espace de
-réserve (`h`) ; et à la dernière ligne seulement (`$`), afficher (`p`). Le
-fichier est accumulé à l'envers, puis émis d'un coup.
+de réserve à l'espace de travail (`G`) ; copier le tout dans l'espace de
+réserve (`h`) ; à la dernière ligne seulement (`$`), afficher (`p`). Le
+fichier est accumulé à l'envers, puis affiché en une fois.
 
-Et l'usage le plus utile de tous : recoller les lignes de continuation d'un
-fichier de configuration, avec une boucle et une étiquette :
+Plus utile en pratique : recoller les lignes de continuation d'un fichier de
+configuration, avec une boucle et une étiquette :
 
 ```
 $ printf 'a\\\nb\nc\n' | sed -e ':a' -e '/\\$/N; s/\\\n//; ta'
@@ -356,67 +349,63 @@ ab
 c
 ```
 
-`:a` définit une étiquette, `ta` y branche si la dernière substitution a
-réussi. C'est une boucle, dans un éditeur de flux de 1974.
+`:a` définit une étiquette, et `ta` y revient si la dernière substitution a
+réussi : une boucle, dans un éditeur de flux de 1974.
 
-> **Note.** Si un programme `sed` dépasse trois lignes ou commence à utiliser
-> l'espace de réserve, c'est presque toujours le signe qu'il faut passer à
-> `awk`. `sed` est imbattable sur la substitution et sur les plages ; au-delà,
-> sa concision devient de l'illisibilité, et son programme n'aura pas de
-> commentaires ni de noms de variables pour aider le prochain lecteur.
+> **Note.** Quand un programme `sed` dépasse trois lignes ou se met à utiliser
+> l'espace de réserve, il vaut presque toujours mieux passer à `awk`. `sed`
+> est très efficace pour les substitutions et les plages ; au-delà, sa
+> concision le rend illisible, et il n'offre ni commentaires ni noms de
+> variables pour aider le lecteur suivant.
 
 ### `sed` ou `awk` ?
 
 ```bash
-# remplacer le troisième champ d'un CSV — pénible en sed :
+# remplacer le troisième champ d'un CSV : pénible en sed
 sed -E 's/^(([^,]*,){2})[^,]*/\1NOUVEAU/' fichier.csv
 
-# naturel en awk :
+# naturel en awk
 awk -F',' 'BEGIN{OFS=","} {$3="NOUVEAU"; print}' fichier.csv
 ```
 
-La ligne de partage est celle-ci : `sed` voit du **texte**, `awk` voit des
+La différence tient en une phrase : `sed` voit du **texte**, `awk` voit des
 **enregistrements découpés en champs**. Dès que la position d'une donnée
-compte, `awk` l'exprime directement et `sed` doit la reconstruire à coups de
-groupes de capture.
+compte, `awk` l'exprime directement, alors que `sed` doit la reconstruire avec
+des groupes de capture.
 
 ---
 
-## 5.3 `awk` — le texte structuré
+## 5.3 Traiter des champs : `awk`
 
-`awk` est le point culminant de ce chapitre. Ce n'est pas un filtre : c'est un
-**langage de programmation complet**, spécialisé dans une forme de données —
-des enregistrements découpés en champs. Il a été écrit en 1977 par Alfred Aho,
-Peter Weinberger et Brian Kernighan, dont il porte les initiales, et il est
-resté une référence : son manuel tient en soixante pages, et il n'a connu
-qu'une seule refonte. Elle date de 1985, et c'est elle qui lui a donné les
-fonctions définies par l'utilisateur, les expressions rationnelles dynamiques
-et `getline` — c'est-à-dire une bonne part de ce que ce chapitre utilise.
-Rien d'essentiel n'a bougé depuis.
+`awk` n'est pas seulement un filtre : c'est un **langage de programmation
+complet**, spécialisé dans un type de données, les enregistrements découpés en
+champs. Alfred Aho, Peter Weinberger et Brian Kernighan l'ont écrit en 1977,
+et son nom vient de leurs initiales. Une refonte en 1985 lui a apporté les
+fonctions définies par l'utilisateur, les expressions régulières dynamiques et
+`getline`, que ce chapitre utilise largement. La dernière évolution notable
+date de 2023 : la prise en charge d'UTF-8 et du CSV, dans `gawk` comme dans
+l'awk de Kernighan.
 
-Sa raison d'être est exactement celle qui manquait à la fin de la section
-*Le texte comme interface commune*. Un flux de
-texte n'a pas de structure déclarée ; `awk` lui en impose une, à peu de frais,
-et donne aussitôt les moyens de calculer dessus.
+Il répond au problème soulevé dans la section *Le tube ne transporte que des
+octets* : un flux de texte n'a pas de structure déclarée. `awk` lui en donne
+une, à peu de frais, et permet aussitôt de calculer dessus.
 
 ### Le modèle
 
-Trois idées, et tout le reste en découle.
+Le modèle d'`awk` repose sur trois idées.
 
-**Un : l'entrée est une suite d'enregistrements.** Par défaut, un
-enregistrement est une ligne. Le séparateur est la variable `RS`, qu'on peut
-changer.
+**L'entrée est une suite d'enregistrements.** Par défaut, un enregistrement
+est une ligne. Le séparateur est la variable `RS`, qu'on peut changer.
 
-**Deux : chaque enregistrement est découpé en champs.** Les champs sont `$1`,
-`$2`, … et `$0` est l'enregistrement entier. Le séparateur est `FS`, par
-défaut « toute suite d'espaces et de tabulations ». `NF` donne le nombre de
-champs, ce qui permet `$NF` pour le dernier champ et `$(NF-1)` pour
-l'avant-dernier.
+**Chaque enregistrement est découpé en champs.** Les champs sont `$1`, `$2`,
+etc., et `$0` est l'enregistrement entier. Le séparateur est `FS`, par défaut
+« toute suite d'espaces et de tabulations ». `NF` donne le nombre de champs :
+`$NF` désigne le dernier champ et `$(NF-1)` l'avant-dernier.
 
-**Trois : un programme `awk` est une liste de règles `motif { action }`.**
-Pour chaque enregistrement, `awk` évalue chaque motif, et exécute l'action de
-ceux qui sont vrais. Un motif sans action veut dire « afficher » ; une action
-sans motif veut dire « pour tout enregistrement ».
+**Un programme `awk` est une liste de règles `motif { action }`.** Pour chaque
+enregistrement, `awk` évalue chaque motif et exécute l'action de ceux qui sont
+vrais. Un motif sans action signifie « afficher » ; une action sans motif
+s'applique à tous les enregistrements.
 
 ```bash
 awk 'motif { action }' fichier
@@ -426,9 +415,9 @@ awk 'BEGIN { action }' fichier      # avant toute lecture
 awk 'END { action }' fichier        # après la dernière ligne
 ```
 
-`BEGIN` et `END` sont deux motifs spéciaux qui transforment `awk` en outil
-d'agrégation : on initialise dans `BEGIN`, on accumule dans les règles, on
-conclut dans `END`.
+`BEGIN` et `END` sont deux motifs spéciaux qui servent à agréger : on
+initialise dans `BEGIN`, on accumule dans les règles, on affiche le résultat
+dans `END`.
 
 ### Les variables internes
 
@@ -448,8 +437,8 @@ conclut dans `END`.
 | `ENVIRON` | tableau des variables d'environnement |
 | `CONVFMT`, `OFMT` | format de conversion nombre vers chaîne |
 
-`NR` et `FNR` sont les deux variables à retenir en premier : leur différence
-est le fondement de l'idiome à deux fichiers qui termine cette section.
+`NR` et `FNR` sont les deux premières variables à retenir : leur différence
+permet l'idiome à deux fichiers présenté en fin de section.
 
 ### Sélectionner
 
@@ -467,12 +456,11 @@ awk '/DEBUT/,/FIN/' fichier               # une plage entre deux motifs
 awk 'END { print NR }' fichier            # compter les lignes, comme wc -l
 ```
 
-La comparaison de `awk` est typée dynamiquement, et c'est à la fois ce qui le
-rend agréable et ce qui exige de l'attention. `$3 > 40000` compare des nombres
-si `$3` ressemble à un nombre, et des chaînes sinon. Un champ contenant `12
-ans` sera traité comme le nombre 12 dans un contexte numérique. C'est le
-confort du texte non typé — et sa principale faiblesse, sur laquelle nous
-reviendrons au chapitre *Fichiers, formats et objets*.
+En `awk`, le type d'une comparaison dépend des valeurs, ce qui est pratique
+mais demande de l'attention. `$3 > 40000` compare des nombres si `$3`
+ressemble à un nombre, et des chaînes sinon. Un champ contenant `12 ans`
+vaudra 12 dans un contexte numérique. C'est le revers d'un texte sans types,
+sur lequel revient le chapitre *Fichiers, formats et objets*.
 
 ### Afficher
 
@@ -488,11 +476,11 @@ awk '{print > "sortie.txt"}' f         # écrire dans un fichier
 awk '{print > ($4 ".txt")}' p.csv      # un fichier par valeur du champ 4
 ```
 
-Cette dernière forme est remarquable : `awk` ouvre autant de fichiers de
-sortie qu'il y a de valeurs distinctes, et ventile le flux. Une ligne de code
-pour découper un gros fichier par catégorie.
+La dernière forme ouvre autant de fichiers de sortie qu'il y a de valeurs
+distinctes et y répartit le flux : une ligne suffit pour découper un gros
+fichier par catégorie.
 
-`printf` suit la syntaxe du C et sert dès qu'il faut aligner :
+`printf` reprend la syntaxe du C et sert dès qu'il faut aligner :
 
 ```
 $ awk -F';' 'BEGIN{printf "%-10s %3s %9s\n","NOM","AGE","SALAIRE"}
@@ -528,19 +516,17 @@ awk -v FS=':' -v OFS=',' '{print $1,$6}' /etc/passwd
 awk 'BEGIN{FS=":"} {print $1}' /etc/passwd  # équivalent
 ```
 
-Le séparateur peut être une expression régulière complète, ce qui est la
-réponse à la moitié des formats mal faits qu'on reçoit. Multi-caractères
-inclus :
+Le séparateur peut être une expression régulière complète, de plusieurs
+caractères si besoin, ce qui règle le cas de beaucoup de formats mal conçus :
 
 ```
 $ echo "aXXbXXc" | awk -F'XX' '{print $2}'
 b
 ```
 
-Un piège mérite d'être connu, parce qu'il est contre-intuitif. Changer `OFS`
-ne suffit pas à changer la sortie de `print` : `awk` ne reconstruit `$0` que
-si un champ a été **modifié**. D'où l'idiome `$1=$1`, qui ne change rien mais
-force la reconstruction :
+Un piège à connaître : changer `OFS` ne suffit pas à changer la sortie de
+`print`, car `awk` ne reconstruit `$0` que si un champ a été **modifié**. D'où
+l'idiome `$1=$1`, qui ne change rien mais force la reconstruction :
 
 ```
 $ echo "a:b:c" | awk -F: -v OFS=- '{print}'
@@ -549,9 +535,9 @@ $ echo "a:b:c" | awk -F: -v OFS=- '{$1=$1; print}'
 a-b-c
 ```
 
-Enfin, `RS` change la notion d'enregistrement, et le cas `RS=""` est le plus
-utile : il active le **mode paragraphe**, où un enregistrement est un bloc
-séparé par des lignes vides, et où le saut de ligne devient un séparateur de
+Enfin, `RS` change la notion d'enregistrement. Le cas le plus utile est
+`RS=""`, qui active le **mode paragraphe** : un enregistrement est alors un
+bloc séparé par des lignes vides, et le saut de ligne devient un séparateur de
 champs en plus de `FS`.
 
 ```
@@ -560,13 +546,12 @@ $ printf 'a1\na2\n\nb1\nb2\n' | awk -v RS= '{print NR": "$1"/"$2}'
 2: b1/b2
 ```
 
-C'est la façon de traiter un fichier `.ini`, un courriel, un en-tête HTTP, ou
-la sortie de `lspci -v` — tout format où l'unité logique est un bloc et non
-une ligne.
+Ce mode convient à tous les formats où l'unité est un bloc et non une ligne :
+un fichier `.ini`, un courriel, un en-tête HTTP ou la sortie de `lspci -v`.
 
 ### Calculer et agréger
 
-C'est le domaine où `awk` n'a pas de concurrent parmi les filtres.
+Parmi les filtres, `awk` est le seul à savoir calculer.
 
 ```bash
 awk '{s += $3} END {print "Total :", s}' emp.txt
@@ -576,20 +561,20 @@ awk '{s += $3; s2 += $3*$3} END {print sqrt(s2/NR - (s/NR)^2)}' emp.txt
 awk '{if (min=="" || $3<min) min=$3} END {print min}' emp.txt
 ```
 
-Les variables n'ont pas besoin d'être déclarées, et une variable non
-initialisée vaut 0 dans un contexte numérique et la chaîne vide dans un
-contexte de chaîne. C'est ce qui permet `s += $3` sans préambule — et c'est
-aussi ce qui fait qu'une faute de frappe dans un nom de variable ne produit
-aucune erreur, juste un zéro. `gawk --lint` signale ces cas.
+Les variables n'ont pas besoin d'être déclarées : une variable non initialisée
+vaut 0 dans un contexte numérique et la chaîne vide dans un contexte de
+chaîne. C'est ce qui permet d'écrire `s += $3` sans préambule, mais aussi ce
+qui fait qu'une faute de frappe dans un nom de variable ne produit aucune
+erreur, juste un zéro. `gawk --lint` signale ces cas.
 
 Les fonctions mathématiques disponibles sont `sqrt`, `exp`, `log`, `sin`,
 `cos`, `atan2`, `int`, `rand` et `srand`.
 
 ### Les tableaux associatifs
 
-Tout tableau `awk` est associatif : les indices sont des chaînes. C'est la
-structure de données qui fait de `awk` un outil d'analyse et non un simple
-filtre.
+En `awk`, tous les tableaux sont associatifs : les indices sont des chaînes.
+Ce sont eux qui permettent d'analyser des données, et pas seulement de les
+filtrer.
 
 ```bash
 # compter les occurrences de chaque valeur
@@ -608,13 +593,13 @@ awk '!vu[$1]++' fichier
 awk '$1 in connus { print "déjà vu :", $1 }' fichier
 ```
 
-L'idiome `awk '!vu[$0]++'` vaut d'être décortiqué, parce qu'il est partout. À
-la première rencontre d'une ligne, `vu[$0]` vaut 0, donc `!0` est vrai, donc
-la ligne est affichée — et le `++` la marque. Aux rencontres suivantes,
-`vu[$0]` est non nul, `!` le rend faux, la ligne est jetée. C'est un `sort -u`
-qui préserve l'ordre d'origine et ne lit le fichier qu'une fois.
+L'idiome `awk '!vu[$0]++'` se rencontre partout. À la première apparition
+d'une ligne, `vu[$0]` vaut 0, `!0` est vrai et la ligne est affichée, puis
+`++` la marque. Aux apparitions suivantes, `vu[$0]` n'est plus nul, `!` le
+rend faux et la ligne est ignorée. On obtient un `sort -u` qui garde l'ordre
+d'origine et ne lit le fichier qu'une fois.
 
-Un rapport complet par catégorie tient en une ligne :
+Un rapport par catégorie tient en une commande :
 
 ```
 $ awk -F';' '{s[$4]+=$3; n[$4]++}
@@ -625,14 +610,15 @@ Lyon      1    52000
 Paris     2    41500
 ```
 
-Ville, effectif, salaire moyen. L'équivalent SQL serait
-`SELECT ville, COUNT(*), AVG(salaire) FROM … GROUP BY ville`, et l'équivalent
-tableur demanderait un tableau croisé dynamique.
+On obtient la ville, l'effectif et le salaire moyen. En SQL, ce serait `SELECT
+ville, COUNT(*), AVG(salaire) FROM … GROUP BY ville` ; dans un tableur, un
+tableau croisé dynamique.
 
 > **Note.** L'ordre de parcours de `for (k in tableau)` n'est **pas défini**.
-> Il ne faut jamais compter dessus : on canalise la sortie dans `sort`, comme
-> ci-dessus, ou bien on utilise `PROCINFO["sorted_in"]` de gawk. Un script qui
-> semble trier correctement par hasard cassera sur une autre version d'`awk`.
+> Il ne faut pas en dépendre : on envoie la sortie dans `sort`, comme
+> ci-dessus, ou on utilise `PROCINFO["sorted_in"]` de gawk. Un script qui
+> semble trier correctement par hasard ne le fera plus sur une autre version
+> d'`awk`.
 
 Les tableaux à plusieurs indices existent, via `SUBSEP` :
 
@@ -646,8 +632,8 @@ Paris junior 1
 Paris senior 1
 ```
 
-`awk` concatène les indices avec `SUBSEP`, et `split` les sépare au retour.
-C'est un tableau croisé à deux dimensions, en trois lignes.
+`awk` concatène les indices avec `SUBSEP`, et `split` les sépare au retour :
+on obtient un tableau croisé à deux dimensions en trois lignes.
 
 ### Les fonctions de chaîne
 
@@ -671,9 +657,9 @@ awk '{n = gsub(/a/, "a"); print n, $0}' fichier   # compter les « a » par lign
 awk '{split($0, m, "-"); print m[3]"/"m[2]"/"m[1]}' dates.txt  # ISO vers français
 ```
 
-`gensub` est propre à gawk et résout un défaut réel de `sub`/`gsub` :
-celles-ci modifient leur cible au lieu de rendre un résultat, ce qui empêche
-de les composer.
+`gensub` n'existe que dans gawk. Il corrige un défaut de `sub` et `gsub`, qui
+modifient leur cible au lieu de renvoyer un résultat, ce qui empêche de les
+composer.
 
 ```
 $ echo "a-b-c" | awk '{print gensub(/-/, "+", "g")}'
@@ -682,8 +668,7 @@ a+b+c
 
 ### Les fonctions définies par l'utilisateur
 
-`awk` accepte des fonctions, avec des paramètres, et c'est ce qui en fait un
-langage plutôt qu'une notation.
+`awk` accepte des fonctions avec paramètres, ce qui en fait un vrai langage.
 
 ```
 $ awk -F';' 'function impot(s) { return s > 50000 ? s*0.3 : s*0.2 }
@@ -694,9 +679,9 @@ Carol 7600
 Dan 18300
 ```
 
-Une particularité à connaître : il n'y a pas de variables locales. La
-convention consiste à déclarer les variables de travail comme paramètres
-supplémentaires, que l'appelant ne fournit pas :
+Particularité à connaître : il n'y a pas de variables locales. Par convention,
+on déclare les variables de travail comme des paramètres supplémentaires, que
+l'appelant ne fournit pas :
 
 ```awk
 function joindre(tab, n, sep,    i, r) {    # i et r sont locaux par convention
@@ -706,9 +691,9 @@ function joindre(tab, n, sep,    i, r) {    # i et r sont locaux par convention
 }
 ```
 
-Les espaces avant `i, r` sont purement cosmétiques et signalent au lecteur que
-ces deux paramètres sont des variables locales. C'est une convention, pas une
-règle du langage — un rappel que `awk` est un langage de 1977.
+Les espaces avant `i, r` n'ont aucun effet ; ils signalent au lecteur que ces
+deux paramètres servent de variables locales. C'est une convention, pas une
+règle du langage.
 
 ### Les structures de contrôle
 
@@ -724,8 +709,8 @@ exit code     # arrêter, en exécutant END
 break, continue
 ```
 
-`next` est la commande qui structure les programmes `awk` lisibles : au lieu
-d'imbriquer des conditions, on sort tôt.
+`next` rend les programmes `awk` plus lisibles : au lieu d'imbriquer des
+conditions, on passe à l'enregistrement suivant dès que possible.
 
 ```awk
 /^#/   { next }           # ignorer les commentaires
@@ -735,9 +720,8 @@ NF == 0 { next }          # ignorer les lignes vides
 
 ### Entrées et sorties extérieures
 
-`awk` peut lire et écrire ailleurs que dans son flux, ce qui le rend capable
-de piloter d'autres commandes — un point qui servira dans la seconde moitié de
-ce chapitre.
+`awk` peut aussi lire et écrire ailleurs que dans son flux, et donc piloter
+d'autres commandes :
 
 ```bash
 # lire la sortie d'une commande
@@ -761,13 +745,13 @@ $ awk 'BEGIN{ "date +%Y" | getline a; print "annee="a }'
 annee=2026
 ```
 
-Il faut fermer les flux avec `close()` quand on en ouvre beaucoup : `awk` a
-une limite au nombre de descripteurs simultanés, et un script qui ventile vers
-mille fichiers l'atteindra.
+Quand on ouvre beaucoup de flux, il faut les fermer avec `close()` : le nombre
+de descripteurs ouverts en même temps est limité, et un script qui écrit dans
+mille fichiers atteindra cette limite.
 
 ### L'idiome à deux fichiers
 
-C'est le plus rentable de tous. `NR == FNR` est vrai uniquement pendant la
+C'est sans doute l'idiome le plus utile. `NR == FNR` n'est vrai que pendant la
 lecture du **premier** fichier, puisque `FNR` repart à 1 au fichier suivant.
 On charge donc le premier fichier dans un tableau, puis on traite le second.
 
@@ -778,8 +762,8 @@ Alice 45000
 Carol 52000
 ```
 
-C'est une jointure, sans tri préalable, en une ligne, avec le contrôle complet
-de la sortie. Les variantes sont immédiates :
+On obtient une jointure sans tri préalable, en une ligne, avec un contrôle
+complet de la sortie. Les variantes viennent facilement :
 
 ```bash
 # lignes de b.txt absentes de a.txt
@@ -792,7 +776,7 @@ awk 'NR==FNR {bloque[$1]; next} $1 in bloque' liste.txt access.log
 awk -F';' 'NR==FNR {lib[$1]=$2; next} {print $0 ";" lib[$1]}' codes.csv data.csv
 ```
 
-### Deux études de cas
+### Deux exemples complets
 
 **Analyser un journal web.** Compter les requêtes par code de réponse, avec le
 volume transféré, en une seule lecture du fichier :
@@ -804,8 +788,8 @@ awk '{codes[$9]++; octets[$9] += $10}
     access.log | sort -k1,1
 ```
 
-Le pipeline équivalent en `grep`/`sort`/`uniq` demanderait une passe par code
-de réponse. `awk` fait tout en une passe, parce qu'il a de la mémoire.
+Avec `grep`, `sort` et `uniq`, il faudrait une passe par code de réponse.
+`awk` fait tout en une passe, parce qu'il garde des valeurs en mémoire.
 
 **Convertir un relevé en table.** Un fichier à largeur fixe, avec en-tête et
 pied de page à ignorer, vers du CSV propre :
@@ -820,10 +804,10 @@ awk 'NR <= 2 || /^-+$/ || /^Total/ { next }
        printf "%s,\"%s\",%s\n", date, libelle, montant }' releve.txt
 ```
 
-Sélection par règles, extraction par position, nettoyage par `gsub`, sortie
-formatée. C'est le genre de tâche pour laquelle on installe une bibliothèque
-dans un langage généraliste, et qui tient en huit lignes d'`awk` déjà
-installé.
+Sélection par des règles, extraction par position, nettoyage avec `gsub`,
+sortie formatée : dans un langage généraliste, on installerait une
+bibliothèque pour ce genre de tâche, alors qu'il suffit ici de sept lignes
+d'`awk`, déjà présent sur le système.
 
 ### Les variantes d'`awk`
 
@@ -834,28 +818,27 @@ installé.
 | `busybox awk` | minimal, pour l'embarqué |
 | `onetrue awk`, `bwk` | l'awk original de Kernighan, maintenu, support UTF-8 depuis 2023 |
 
-Sur la machine de rédaction, `awk` est `gawk 5.3.2`. Les fonctionnalités qui
-n'existent qu'en gawk et qu'on utilise sans y penser : `gensub`,
-`PROCINFO["sorted_in"]`, `nextfile`, `--lint`, les expressions régulières
-d'intervalle en mode par défaut, les tableaux à plusieurs dimensions réels,
-et les grands nombres avec `-M`. Un script destiné à plusieurs systèmes se
-vérifie avec `gawk --posix` ou avec `mawk`.
+Sur Fedora, `awk` est `gawk`, en version 5.3 au moment où ces lignes sont
+écrites. Certaines fonctions qu'on utilise sans y penser n'existent que dans
+gawk : `gensub`, `PROCINFO["sorted_in"]`, `nextfile`, `--lint`, les vrais
+tableaux à plusieurs dimensions et les grands nombres avec `-M`. Un script
+destiné à plusieurs systèmes se vérifie avec `gawk --posix` ou avec `mawk`.
 
-### Quand s'arrêter
+### Quand passer à un autre langage
 
-`awk` est un langage complet, et c'est précisément pour cela qu'il faut savoir
-en sortir. Trois signaux :
+Comme `awk` est un langage complet, on peut être tenté d'y écrire n'importe
+quoi. Trois signes indiquent qu'il vaut mieux changer d'outil :
 
-- le programme dépasse une cinquantaine de lignes et mériterait d'être
-  découpé en fichiers ;
-- il faut des structures de données autres qu'un tableau associatif plat ;
-- il faut lire un format réel — JSON, XML, CSV avec guillemets, YAML — qui
-  demande un analyseur et non un découpage.
+- le programme dépasse une cinquantaine de lignes et gagnerait à être découpé
+  en plusieurs fichiers ;
+- il faut des structures de données plus riches qu'un tableau associatif plat
+  ;
+- il faut lire un format comme JSON, XML ou YAML, qui demande un analyseur et
+  non un simple découpage. Le CSV avec guillemets fait exception depuis que
+  `gawk --csv` sait le lire.
 
-Dans ces trois cas, Python ou Perl sont plus lisibles et plus maintenables.
-Mais le seuil est beaucoup plus haut qu'on ne le croit : un grand nombre de
-scripts Python de cent lignes qu'on rencontre en production sont des
-programmes `awk` de dix lignes écrits par quelqu'un qui ne connaissait
-pas `awk`.
+Dans ces trois cas, Python ou Perl sont plus lisibles et plus faciles à
+maintenir. Mais le seuil est plus haut qu'on ne le croit : bien des scripts
+Python d'une centaine de lignes pourraient s'écrire en dix lignes d'`awk`.
 
 ---
