@@ -43,12 +43,6 @@ my $ENTETE = <<'FIN';
 .PARA_SPACE .5v
 .HEADERS OFF
 .HEADING_STYLE 1 SIZE +5 UNDERSCORE .6 6p SPACE_AFTER
-.\" Légendes des schémas sous la figure, centrées, en italique.
-.AUTOLABEL PIC
-.CAPTION_AFTER_LABEL PIC
-.CAPTIONS PIC SIZE -1 FONT I QUAD CENTER
-.\" Les schémas ont été dessinés en corps 10.
-.PIC_TEXT_STYLE SIZE -1
 .\" Titres de niveau 3 hors de la table des matières : HD_TO_TOC est
 .\" remplacé le temps du titre par md*pop, qui ne fait que rendre
 .\" l'environnement que -mom a ouvert pour l'entrée.
@@ -119,23 +113,47 @@ sub protege {
 }
 
 # Une image Markdown ![légende](assets/x.png) : on compose la source pic
-# voisine (assets/x.pic) à la place de son aperçu PNG, avec la légende.
+# voisine (assets/x.pic) à la place de son aperçu PNG. pic tourne ici, et
+# non dans groff, pour que la figure et sa légende soient mises en page
+# ensemble : .ne réserve leur hauteur (et .rs rétablit l'espacement, que le
+# haut de page suspend), la figure est centrée sur la ligne,
+# la légende centrée dessous. (Le .PS de -mom laisse flotter la figure
+# seule et aligne sa légende à gauche.)
 our $DOSSIER = '.';
 sub figure {
     my ($legende, $chemin) = @_;
-    (my $pic = "$DOSSIER/$chemin") =~ s/\.\w+$/.pic/;
-    open my $f, '<:encoding(UTF-8)', $pic or do {
-        warn "$0 : $pic introuvable, figure omise\n";
+    (my $source = "$DOSSIER/$chemin") =~ s/\.\w+$/.pic/;
+    open my $f, '<:encoding(UTF-8)', $source or do {
+        warn "$0 : $source introuvable, figure omise\n";
         return ();
     };
-    my @l = <$f>;
+    my $pic = do { local $/; <$f> };
     close $f;
-    chomp @l;
-    # Les schémas ont été dessinés pour Courier (KR, KB...) : DejaVu Sans
-    # Mono, plus large, déborderait des boîtes.
-    s/\\f\[C(R|B|I|BI)\]/\\f[K$1]/g, s/\\f\(C(R|B|I)/\\f[K$1]/g for @l;
-    (my $cap = enligne($legende, 'I')) =~ tr/"/'/;
-    s/^\.PS\b.*/.PS CAPTION "$cap"/ for @l;
+    # Les schémas ont été dessinés pour Courier (KR, KB...) en corps 10 :
+    # DejaVu Sans Mono, plus large, déborderait des boîtes.
+    $pic =~ s/\\f\[C(R|B|I|BI)\]/\\f[K$1]/g;
+    require File::Temp;
+    my $tmp = File::Temp->new(SUFFIX => '.pic');
+    binmode $tmp, ':encoding(UTF-8)';
+    print $tmp $pic;
+    close $tmp;
+    my @sortie = `preconv -e utf8 $tmp | pic`;
+    die "$0 : pic a échoué sur $source\n" if $?;
+    chomp @sortie;
+    my @l;
+    for (@sortie) {
+        next if /^\.lf\b/ || /^\.do if !dP/;
+        if (/^\.PS\s+(\S+)\s+(\S+)/) {
+            push @l, '.br', '.sp .5v', ".ne $1+3v", '\\&', '.rs', '.sp -1v', ".in +(\\n[.l]u-$2)/2u",
+                     '.ps 10';
+        } elsif (/^\.PE\b/) {
+            push @l, '.ps', '.in', '.sp .4v', '.ps 10', '.ft I', '.ad c',
+                     protege(enligne($legende, 'I')), '.br', '.ad b', '.ft',
+                     '.ps', '.sp .5v';
+        } else {
+            push @l, $_;
+        }
+    }
     return @l;
 }
 
