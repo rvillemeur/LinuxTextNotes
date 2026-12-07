@@ -40,7 +40,8 @@ pages:
 # outils/md2mom.pl. Les fichiers convertis sont mis bout à bout : seul le
 # premier garde l'en-tête de md2mom.pl, les autres perdent tout ce qui
 # précède leur .START. pdfmom compose en deux passes pour placer la table
-# des matières en tête de volume (.AUTO_RELOCATE_TOC).
+# des matières en tête de volume (.AUTO_RELOCATE_TOC), après la couverture
+# (couverture.groff), composée à part et posée en image pleine page.
 # Le code est composé en DejaVu Sans Mono (traits de boîte compris), avec
 # DejaVu Sans en secours pour les caractères absents : voir outils/polices.sh.
 livre: livre.pdf
@@ -50,11 +51,12 @@ POLICES = polices/devpdf/download
 $(POLICES): outils/polices.sh
 	outils/polices.sh polices
 
-livre.pdf: $(LIVRE_MD) outils/md2mom.pl $(POLICES) Makefile
+livre.pdf: $(LIVRE_MD) outils/md2mom.pl couverture.groff $(POLICES) Makefile
 	@mkdir -p .livre
+	groff -F polices -Tpdf -P-pa4 couverture.groff > .livre/couverture.pdf
 	@premier=1; for md in $(LIVRE_MD); do \
 	  if [ $$premier = 1 ]; then \
-	    outils/md2mom.pl $$md | sed 's/^\.START$$/.AUTO_RELOCATE_TOC TOP\n&/'; printf '.special DJS\n.rchar \\[br]\n'; premier=0; \
+	    outils/md2mom.pl $$md | sed 's/^\.START$$/.DOC_COVER_IMAGE .livre\/couverture.pdf 595p 842p\n.DOC_COVER DOC_COVER_IMAGE\n.AUTO_RELOCATE_TOC\n&/'; printf '.special DJS\n.rchar \\[br]\n'; premier=0; \
 	  else outils/md2mom.pl $$md | sed '1,/^\.START$$/d'; fi; \
 	done > .livre/livre.mom
 	@printf '.TOC_HEADER_STRING "Table des matières"\n.TOC\n' >> .livre/livre.mom
