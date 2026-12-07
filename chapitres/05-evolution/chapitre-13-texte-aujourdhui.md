@@ -410,9 +410,6 @@ Un pipeline obtenu sans comprendre ce qu'il fait devient un problème le jour
 où il donne un résultat faux sans message d'erreur : personne ne sait où
 chercher.
 
-Ce livre a été rédigé avec l'aide d'un modèle de langage, à partir de notes et
-de discussions, et sa mise en page a été programmée de la même façon.
-
 ---
 
 ## 13.8 Une expertise qui se déplace
@@ -507,10 +504,8 @@ l'exemple `journalctl`, et les commandes ImageMagick, `ffmpeg` et `exiftool`.
 - les références aux travaux de Paul David et Brian Arthur, à citer
   correctement ou à retirer.
 
-**Décision de rédaction à confirmer avec l'auteur :** la section *Ce que l'IA
-n'apporte pas* révèle l'usage d'un modèle de langage dans la rédaction du
-livre. C'est cohérent avec le propos du chapitre, mais c'est une décision
-éditoriale qui lui appartient.
+**Décision prise (7/12/2026) :** l'usage d'un modèle de langage est indiqué
+dans l'avant-propos (*Un livre composé avec groff*), plus dans ce chapitre.
 
 **Illustrations.** Les trois figures du chapitre sont dessinées en `pic` dans
 `chapitres/05-evolution/assets/` : `analyse-repetee.pic`, `journal-systemd.pic`

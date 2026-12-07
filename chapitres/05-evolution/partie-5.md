@@ -4,7 +4,7 @@
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
 Les quatre parties précédentes ont décrit des outils dont les plus anciens
-ont cinquante ans. Celle-ci regarde ce qu'ils deviennent.
+ont cinquante ans. Ces outils continuent d'évoluer.
 
 Ils cohabitent avec des outils qui suivent une autre logique : un moteur
 colonnaire pour les gros volumes, un outil déclaratif pour les déploiements,

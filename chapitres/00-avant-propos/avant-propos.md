@@ -130,6 +130,10 @@ langage de dessin de 1984. Aucun maillon de la chaîne n'a d'interface
 graphique. Le chapitre *Composer avec groff* détaille la fabrication, y
 compris les difficultés rencontrées.
 
+Ce livre a été rédigé à partir de mes notes et recherches, accompagné d'un
+modèle de langage pour assurer la cohérence de rédaction ainsi que la mise en
+page.
+
 ## Conventions
 
 Les commandes, les noms de programmes, les chemins et les sorties de commandes

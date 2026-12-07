@@ -3,28 +3,20 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-La partie précédente a décrit un chef de gare. Bash sait aiguiller des flux,
-décider d'un ordre, raccorder une sortie à une entrée — et il ne sait faire
-que cela. Il ne compte pas les lignes d'un fichier, ne trie rien, n'extrait
-aucune colonne. Toute la matière du travail est ailleurs : dans quelques
-centaines de petits programmes installés avec le système, dont aucun ne
-connaît les autres.
+Bash branche des sorties sur des entrées et décide de l'ordre des commandes,
+mais il ne compte pas les lignes d'un fichier, ne trie rien et n'extrait
+aucune colonne. Ce travail revient à quelques centaines de petits programmes
+installés avec le système, dont aucun ne connaît les autres.
 
-Cette partie est consacrée à ces programmes. Elle défend le même point de vue par
-deux chemins, en quatre chapitres.
+Les trois premiers chapitres portent sur le texte. Une installation Linux
+contient de quoi le filtrer, le découper, le réécrire, le trier, le joindre et
+le compter. Trois outils font l'essentiel du travail : `grep` filtre, `sed`
+modifie un flux, `awk` traite des champs. Le chapitre *Fichiers, formats et
+objets* revient sur l'objection la plus solide : un flux d'octets porte moins
+d'information qu'un objet typé, et ce manque a un coût.
 
-Les trois premiers traitent du **texte**. Linux arrive avec tout ce qu'il faut
-pour le filtrer, le découper, le réécrire, le trier, le joindre et le compter,
-sans rien installer. Nous y regarderons de près les trois outils qui portent
-l'essentiel : `grep` pour filtrer, `sed` pour éditer un flux, `awk` pour
-traiter du texte structuré champ par champ. Et nous regarderons en face
-l'objection sérieuse : un flux d'octets porte moins d'information qu'un objet
-typé. C'est vrai, cela coûte quelque chose, et nous dirons quoi.
-
-Le dernier montre que cette même interface minimale suffit à **piloter le
-système entier**. Les paquets installés, les disques, le réseau, le son, les
-périphériques, l'environnement de bureau, l'isolation des programmes dans des
-conteneurs : tout cela se commande depuis la ligne de commande, et tout cela
-produit du texte qu'on peut reprendre avec les outils des trois premiers
-chapitres. Le pilotage complet de la machine est la conséquence directe du
-choix fait en 1970.
+Le chapitre *Piloter le système* montre que la même interface suffit pour
+administrer la machine. Les paquets, les disques, le réseau, le son, les
+périphériques, le bureau et les conteneurs se commandent depuis la ligne de
+commande, et leurs outils produisent du texte que les filtres des chapitres
+précédents savent reprendre.
