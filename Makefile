@@ -39,7 +39,8 @@ pages:
 # Compose le livre entier à partir des brouillons Markdown, via
 # outils/md2mom.pl. Les fichiers convertis sont mis bout à bout : seul le
 # premier garde l'en-tête de md2mom.pl, les autres perdent tout ce qui
-# précède leur .START. La table des matières vient en fin de volume.
+# précède leur .START. pdfmom compose en deux passes pour placer la table
+# des matières en tête de volume (.AUTO_RELOCATE_TOC).
 # Le code est composé en DejaVu Sans Mono (traits de boîte compris), avec
 # DejaVu Sans en secours pour les caractères absents : voir outils/polices.sh.
 livre: livre.pdf
@@ -52,11 +53,13 @@ $(POLICES): outils/polices.sh
 livre.pdf: $(LIVRE_MD) outils/md2mom.pl $(POLICES) Makefile
 	@mkdir -p .livre
 	@premier=1; for md in $(LIVRE_MD); do \
-	  if [ $$premier = 1 ]; then outils/md2mom.pl $$md; printf '.special DJS\n.rchar \\[br]\n'; premier=0; \
+	  if [ $$premier = 1 ]; then \
+	    outils/md2mom.pl $$md | sed 's/^\.START$$/.AUTO_RELOCATE_TOC TOP\n&/'; printf '.special DJS\n.rchar \\[br]\n'; premier=0; \
 	  else outils/md2mom.pl $$md | sed '1,/^\.START$$/d'; fi; \
 	done > .livre/livre.mom
 	@printf '.TOC_HEADER_STRING "Table des matières"\n.TOC\n' >> .livre/livre.mom
-	preconv -e utf8 .livre/livre.mom | groff -F polices -t -mom -Tpdf > $@ 2>livre.log
+	preconv -e utf8 .livre/livre.mom > .livre/livre.utf8.mom
+	pdfmom -F polices -t .livre/livre.utf8.mom > $@ 2>livre.log
 	@if [ -s livre.log ]; then \
 	  echo "=== Avertissements groff ===" ; cat livre.log ; fi
 
