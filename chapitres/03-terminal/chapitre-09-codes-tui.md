@@ -832,9 +832,9 @@ une lettre, ni tourner inchangé sur une liaison série.
 
 Trois constats se dégagent de ce chapitre.
 
-**Le partage fait par nécessité tient toujours.** Le noyau s'occupe de la
-ligne, l'application s'occupe de l'écran. Ce partage, décidé parce que les
-téléimprimeurs du marché étaient incompatibles, a produit une architecture où
+**La séparation des responsabilités tient toujours.** Le noyau s'occupe de
+la ligne, l'application s'occupe de l'écran. Cette séparation, décidée parce
+que les téléimprimeurs du marché étaient incompatibles, a produit une architecture où
 la discipline de ligne, les sessions et les signaux sont communs à toutes les
 applications, et où l'affichage reste libre. Un éditeur plein écran n'a jamais
 eu à réimplémenter le contrôle des tâches, et le noyau n'a jamais eu à savoir
