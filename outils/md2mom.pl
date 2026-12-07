@@ -39,6 +39,12 @@ my $ENTETE = <<'FIN';
 .PRINTSTYLE TYPESET
 .QUOTE_INDENT 1
 .BLOCKQUOTE_INDENT 1
+.\" Titres de niveau 3 hors de la table des matières : HD_TO_TOC est
+.\" remplacé le temps du titre par md*pop, qui ne fait que rendre
+.\" l'environnement que -mom a ouvert pour l'entrée.
+.de md*pop
+.  ev
+..
 .START
 .nr md*hym \n[.hym]
 .nr md*hys \n[.hys]
@@ -57,16 +63,43 @@ sub code {
     return $t;
 }
 
-# Rend les marques Markdown de niveau caractère en escapes groff.
+# Rend les marques Markdown de niveau caractère en escapes groff. $base est
+# la police du contexte (R pour le texte, B pour un titre). Chaque fin de
+# marque rétablit explicitement la police englobante : \f[P] ne se souvient
+# que d'une police, et un code dans un italique laisserait la chasse fixe
+# active pour la suite du paragraphe.
 sub enligne {
-    my ($t) = @_;
+    my ($t, $base) = @_;
+    $base //= 'R';
     $t =~ s/\\/\\e/g;
     $t =~ s/<\/?kbd>//gi;
-    $t =~ s/`([^`]*)`/'\\f[CR]\\s[-1]' . code($1) . '\\s[+1]\\f[P]'/ge;
-    $t =~ s/\*\*([^*]+)\*\*/\\f[B]$1\\f[P]/g;
-    $t =~ s/(?<!\*)\*([^*]+)\*(?!\*)/\\f[I]$1\\f[P]/g;
+    # Le code d'abord, mis de côté : un * dans `*.log` n'est pas une emphase.
+    my @codes;
+    $t =~ s/`([^`]*)`/push @codes, code($1); "\x{E000}" . $#codes . "\x{E001}"/ge;
+    $t =~ s/\*\*([^*]+)\*\*/\x{E002}$1\x{E003}/g;
+    $t =~ s/(?<!\*)\*([^*]+)\*(?!\*)/\x{E004}$1\x{E005}/g;
     $t =~ s/\x{1D49}/\\*[SUP]e\\*[SUPX]/g;    # 5ᵉ : e en exposant
-    return $t;
+    my @pile = ($base);
+    my $style = sub {                          # police d'une pile de marques
+        my %m = map { $_ => 1 } @_;
+        return $m{B} && $m{I} ? 'BI' : $m{B} ? 'B' : $m{I} ? 'I' : 'R';
+    };
+    my @marques = $base eq 'B' ? ('B') : ();
+    my $res = '';
+    for my $morceau (split /(\x{E000}\d+\x{E001}|[\x{E002}-\x{E005}])/, $t) {
+        if ($morceau =~ /^\x{E000}(\d+)\x{E001}$/) {
+            $res .= "\\f[CR]\\s[-1]$codes[$1]\\s[+1]\\f[" . $style->(@marques) . ']';
+        } elsif ($morceau eq "\x{E002}" || $morceau eq "\x{E004}") {
+            push @marques, $morceau eq "\x{E002}" ? 'B' : 'I';
+            $res .= '\f[' . $style->(@marques) . ']';
+        } elsif ($morceau eq "\x{E003}" || $morceau eq "\x{E005}") {
+            pop @marques;
+            $res .= '\f[' . $style->(@marques) . ']';
+        } else {
+            $res .= $morceau;
+        }
+    }
+    return $res;
 }
 
 # Empêche groff de lire une ligne de texte comme une requête.
@@ -106,18 +139,18 @@ sub tableau {
     # ailleurs ouvre une rangée de suite : un bloc T{ T} dans une colonne
     # fixe fait déborder les calculs de tbl.
     my $cellule = sub {
-        my ($t, $derniere) = @_;
-        $t = protege(enligne($t));
+        my ($t, $derniere, $base) = @_;
+        $t = protege(enligne($t, $base));
         return $derniere && length($t) > 30 ? "T{\n$t\nT}" : $t;
     };
     my $rangees = sub {
-        my ($r) = @_;
+        my ($r, $base) = @_;
         my @col = map { [split /\s*<br\s*\/?>\s*/i, $r->[$_] // ''] } 0 .. $n - 1;
         my $h = 1;
         for (@col) { $h = @$_ if @$_ > $h }
         return map {
             my $i = $_;
-            join "\t", map { $cellule->($col[$_][$i] // '', $_ == $n - 1) } 0 .. $n - 1;
+            join "\t", map { $cellule->($col[$_][$i] // '', $_ == $n - 1, $base) } 0 .. $n - 1;
         } 0 .. $h - 1;
     };
     my @f_tete = map { $_ eq 'l' ? 'lb' : "${_}b" } @aligne[0 .. $n - 1];
@@ -132,7 +165,7 @@ sub tableau {
              join(' ', @f_tete), join(' ', @f_corps) . '.');
     my ($tete, @reste) = @corps;
     # .TS H et .TH : l'en-tête se répète si le tableau passe la page.
-    push @t, '_', $rangees->($tete), '_', '.TH';
+    push @t, '_', $rangees->($tete, 'B'), '_', '.TH';
     push @t, $rangees->($_) for @reste;
     push @t, '_', '.TE', '.hym \\n[md*hym]u', '.hys \\n[md*hys]u',
              ".PT_SIZE $CORPS", ".AUTOLEAD $PLOMB", '.SP 0.5v';
@@ -226,9 +259,15 @@ sub convertit {
         if ($s =~ /^(#{1,3}) (.*)/s) {
             my $niveau = length $1;
             $vide_para->();
-            (my $titre = enligne($2)) =~ tr/"/'/;
+            (my $titre = enligne($2, 'B')) =~ tr/"/'/;
             my $nomme = $niveau == 1 ? ' NAMED ch' : '';
-            push @sortie, qq{.HEADING $niveau$nomme "$titre"};
+            if ($niveau == 3) {
+                push @sortie, '.rn HD_TO_TOC md*vrai', '.als HD_TO_TOC md*pop',
+                              qq{.HEADING 3 "$titre"},
+                              '.rm HD_TO_TOC', '.rn md*vrai HD_TO_TOC';
+            } else {
+                push @sortie, qq{.HEADING $niveau$nomme "$titre"};
+            }
         } elsif ($s =~ /^---/) {
             $vide_para->();
         } elsif ($s =~ /^\|/) {

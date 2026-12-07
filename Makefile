@@ -59,7 +59,7 @@ livre.pdf: $(LIVRE_MD) outils/md2mom.pl couverture.groff $(POLICES) Makefile
 	  if [ $$premier = 1 ]; then \
 	    outils/md2mom.pl $$md | sed 's/^\.START$$/.DOC_COVER_IMAGE .livre\/couverture.pdf 595p 842p\n.DOC_COVER DOC_COVER_IMAGE\n&/'; \
 	    printf '.special DJS\n.rchar \\[br]\n.TOC_AFTER_HERE\n'; premier=0; \
-	  else echo .NEWPAGE; outils/md2mom.pl $$md | sed '1,/^\.START$$/d'; fi; \
+	  else echo .NEWPAGE; outils/md2mom.pl $$md | sed -e '1,/^\.START$$/d' -e '/^\.nr md\*hy/d'; fi; \
 	done > .livre/livre.mom
 	@printf '.TOC_HEADER_STRING "Table des matières"\n.TOC\n' >> .livre/livre.mom
 	preconv -e utf8 .livre/livre.mom > .livre/livre.utf8.mom
