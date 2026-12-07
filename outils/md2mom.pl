@@ -37,6 +37,8 @@ my $ENTETE = <<'FIN';
 .PT_SIZE 11
 .AUTOLEAD 4
 .PRINTSTYLE TYPESET
+.QUOTE_INDENT 1
+.BLOCKQUOTE_INDENT 1
 .START
 .nr md*hym \n[.hym]
 .nr md*hys \n[.hys]
@@ -46,11 +48,21 @@ my ($CORPS, $PLOMB)      = (11, 4);   # taille et interligne du texte courant
 my ($CODE, $PLOMB_CODE)  = (9, 2);    # taille et interligne des blocs de code
 my $TABLEAU              = 10;        # taille des rangées de tableau
 
+# Dans le code, l'apostrophe et l'accent grave restent droits : groff les
+# rendrait par les glyphes typographiques ’ et ‘ de la police.
+sub code {
+    my ($t) = @_;
+    $t =~ s/'/\\[aq]/g;
+    $t =~ s/`/\\[ga]/g;
+    return $t;
+}
+
 # Rend les marques Markdown de niveau caractère en escapes groff.
 sub enligne {
     my ($t) = @_;
     $t =~ s/\\/\\e/g;
-    $t =~ s/`([^`]*)`/\\f[CR]$1\\f[P]/g;
+    $t =~ s/<\/?kbd>//gi;
+    $t =~ s/`([^`]*)`/'\\f[CR]\\s[-1]' . code($1) . '\\s[+1]\\f[P]'/ge;
     $t =~ s/\*\*([^*]+)\*\*/\\f[B]$1\\f[P]/g;
     $t =~ s/(?<!\*)\*([^*]+)\*(?!\*)/\\f[I]$1\\f[P]/g;
     $t =~ s/\x{1D49}/\\*[SUP]e\\*[SUPX]/g;    # 5ᵉ : e en exposant
@@ -137,7 +149,7 @@ sub convertit {
 
     my $vide_para = sub {
         if (@para) {
-            push @sortie, '.PP', join(' ', @para);
+            push @sortie, '.PP', protege(enligne(join(' ', @para)));
             @para = ();
         }
     };
@@ -161,7 +173,7 @@ sub convertit {
             if ($dans_code) {
                 $vide_para->();
                 $ferme_citation->();
-                push @sortie, '.QUOTE', '.CODE',
+                push @sortie, '.SP 0.3v', '.QUOTE', '.CODE',
                               ".PT_SIZE $CODE", ".AUTOLEAD $PLOMB_CODE";
             } else {
                 push @sortie, ".PT_SIZE $CORPS", ".AUTOLEAD $PLOMB",
@@ -188,7 +200,7 @@ sub convertit {
                 push @sortie, '.SP 0.5v';
             } else {
                 (my $code = $ligne) =~ s/\\/\\e/g;
-                push @sortie, "\\&$code";
+                push @sortie, '\\&' . code($code);
             }
             next;
         }
@@ -231,7 +243,7 @@ sub convertit {
             $vide_para->();
             push @sortie, '.PP', enligne($s);
         } else {
-            push @para, protege(enligne($s));
+            push @para, $s;    # marques résolues sur le paragraphe entier
         }
     }
 

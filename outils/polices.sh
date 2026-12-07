@@ -31,6 +31,8 @@ while read -r nom motif; do
   base=$dev/$nom
   fontforge -lang=ff -c 'Open($1); Generate($2)' "$ttf" "$base.pfa" 2>/dev/null
   afmtodit -i0 "$base.afm" "$carte" "$base" 2>/dev/null
+  # Pas de ligatures dans le code : « profile » ne doit pas devenir « proﬁle ».
+  case $nom in C*) sed -i '/^ligatures/d' "$base" ;; esac
   interne=$(sed -n 's/^internalname //p' "$base")
   printf '\t%s\t%s\n' "$interne" "$(cd "$dev" && pwd)/$nom.pfa" >> "$dev/download"
   rm -f "$base.afm"
