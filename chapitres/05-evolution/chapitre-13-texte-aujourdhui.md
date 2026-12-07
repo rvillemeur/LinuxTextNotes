@@ -165,7 +165,10 @@ mécaniques, il a survécu à la contrainte qui l'avait fait naître.
 Ce poids laisse des cicatrices visibles. Le comportement de `cut` face aux
 séparateurs répétés est une erreur de conception jamais corrigée, parce que
 la corriger casserait des scripts. L'absence de `pipefail` par défaut en est
-une autre.
+une autre. La grille du terminal aussi : conçue pour l'alphabet latin, elle
+n'affiche toujours pas correctement le devanagari ou l'arabe, et la changer
+romprait la compatibilité avec des décennies de programmes (voir la section
+*Les contraintes et ce qu'elles donnent*).
 
 Il a aussi une conséquence pratique pour qui apprend ces outils : ils ne
 disparaîtront pas. Un script écrit avec `sort`, `awk` et `sed` en 1995
