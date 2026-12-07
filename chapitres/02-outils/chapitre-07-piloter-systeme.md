@@ -3,15 +3,13 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-La première moitié de ce chapitre a montré que le texte, malgré son dénuement,
-suffit à extraire et à transformer de l'information. La seconde moitié fait
-une affirmation plus forte, et c'est celle qu'annonce la partie consacrée à
-groff : **tout ce qu'une machine Linux sait faire est accessible depuis la
-ligne de commande**, des périphériques au réseau, du son au bureau graphique,
-jusqu'à la création d'environnements isolés.
+Les chapitres précédents ont montré que le texte, malgré son dénuement, suffit
+à extraire et à transformer de l'information. Ce chapitre va plus loin :
+**tout ce qu'une machine Linux sait faire est accessible depuis la ligne de
+commande**, des périphériques au réseau, du son au bureau graphique, jusqu'à
+la création d'environnements isolés.
 
-Ce n'est pas une affirmation de principe. C'est une conséquence
-architecturale, et elle a deux causes.
+Cela tient à l'architecture du système, pour deux raisons.
 
 La première est que le noyau n'expose pas d'interface graphique : il expose
 des fichiers. `/proc`, `/sys`, `/dev` et les appels système sont la seule
@@ -20,34 +18,22 @@ en ligne de commande n'est donc jamais en train de contourner l'interface
 normale ; il est au contraire plus proche d'elle que l'application graphique
 qui l'appelle.
 
-La seconde est que les services de l'espace utilisateur — le son, le réseau,
-le bureau — exposent leur interface sur D-Bus ou par un socket, et qu'un
-client en ligne de commande est un client comme un autre. Quand on clique sur
-une icône de volume, un programme envoie un message ; `wpctl` envoie le même
-message.
+La seconde est que les services de l'espace utilisateur (le son, le réseau, le
+bureau) exposent leur interface sur D-Bus ou par un socket, et qu'un client en
+ligne de commande est un client comme un autre. Quand on clique sur une icône
+de volume, un programme envoie un message ; `wpctl` envoie le même message.
 
-D'où la règle pratique qui structure cette moitié : **si une application
-graphique sait le faire, il existe un moyen de le faire en ligne de
-commande**, parce que l'application graphique elle-même passe par ce moyen.
-La règle vaut sans réserve pour le noyau et les services système ; pour les
-applications de bureau, elle a des trous, décrits dans la section *Ce que le
-bureau n'expose pas*.
-
-> **Note de vérification.** Le conteneur dans lequel ce livre est rédigé n'a
-> pas `systemd` comme PID 1 et n'a pas de bus D-Bus : `systemctl`, `localectl`,
-> `loginctl` et `busctl list` y échouent tous avec *« System has not been
-> booted with systemd as init system »*. Les commandes de `rpm`, `lsblk`,
-> `/proc` et `/sys` de cette moitié ont été exécutées ; celles qui concernent
-> `systemd`, D-Bus, le réseau, le son et les conteneurs sont données d'après
-> leur documentation. Le lecteur est invité à les essayer sur une machine
-> complète, ce qui est de toute façon la seule façon d'apprendre.
+En pratique, **si une application graphique sait le faire, il existe un moyen
+de le faire en ligne de commande**, puisque l'application graphique elle-même
+passe par ce moyen. C'est vrai sans réserve pour le noyau et les services
+système ; pour les applications de bureau, il y a des exceptions, décrites
+dans la section *Ce que le bureau n'expose pas*.
 
 ---
 
-## 7.1 L'inventaire, par domaine
+## 7.1 Les outils par domaine
 
-Avant d'entrer dans les détails, voici la carte. Chaque ligne est un domaine,
-et chaque domaine a son outil en ligne de commande de référence.
+Chaque domaine du système a son outil de référence en ligne de commande :
 
 | Domaine | Outils |
 |---|---|
@@ -66,17 +52,17 @@ et chaque domaine a son outil en ligne de commande de référence.
 | Heure et locale | `timedatectl`, `localectl`, `date`, `hwclock` |
 | Secrets | `pass`, `gpg`, `secret-tool`, `ssh-agent` |
 
-Quatorze domaines, près de quatre-vingts commandes, et aucune n'a besoin d'un
-serveur graphique. Le reste de ce chapitre en détaille cinq : les paquets, le
-réseau, le son et les périphériques, D-Bus, les conteneurs — parce que ce sont
-ceux qui montrent le mieux comment le pilotage fonctionne.
+Aucune de ces quelque quatre-vingts commandes n'a besoin d'un serveur
+graphique. Les paquets, le réseau, le son et les périphériques, D-Bus et les
+conteneurs sont détaillés ici, parce qu'ils montrent le mieux comment ce
+pilotage fonctionne.
 
 ### Les deux systèmes de fichiers qui ne sont pas des fichiers
 
-Avant les domaines, un mot sur ce qui les rend tous accessibles. `/proc` et
-`/sys` ne contiennent aucun fichier sur aucun disque : ce sont des vues du
-noyau présentées sous la forme d'une arborescence de fichiers textes. Lire un
-de ces fichiers appelle une fonction du noyau qui formate une réponse.
+`/proc` et `/sys` rendent tous ces domaines accessibles. Ils ne contiennent
+aucun fichier sur aucun disque : ce sont des vues du noyau, présentées sous la
+forme d'une arborescence de fichiers texte. Lire l'un de ces fichiers appelle
+une fonction du noyau qui formate une réponse.
 
 ```
 $ cat /proc/loadavg
@@ -98,13 +84,12 @@ cat /sys/class/net/eth0/address             # l'adresse MAC
 echo 1 | sudo tee /proc/sys/net/ipv4/ip_forward   # écrire un paramètre
 ```
 
-C'est le choix de conception le plus conséquent de tout ce livre. Le noyau
-aurait pu exposer une interface d'appels système typés, interrogeable par une
-bibliothèque C et par elle seule. Il a exposé des fichiers textes, donc `cat`,
-`grep` et `awk` savent lire l'état du noyau, et un script shell de trois
-lignes surveille une température.
+Ce choix a des conséquences dans tout le système. Le noyau aurait pu n'offrir
+que des appels système typés, accessibles par une bibliothèque C. Il expose
+aussi des fichiers texte : `cat`, `grep` et `awk` savent donc lire l'état du
+noyau, et un script shell de trois lignes suffit à surveiller une température.
 
-`sysctl` n'est rien d'autre qu'un emballage pour `/proc/sys` :
+`sysctl` se contente de lire et d'écrire dans `/proc/sys` :
 
 ```bash
 sysctl -a                              # tous les paramètres
@@ -117,9 +102,9 @@ echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-local.conf   # permanent
 
 ## 7.2 Paquets et provenance des fichiers
 
-Le gestionnaire de paquets est l'exemple le plus net du pilotage complet :
-tout ce que le centre de logiciels graphique propose, `dnf` et `rpm` le font,
-et ils font en plus ce dont le centre de logiciels est incapable — répondre à
+Le gestionnaire de paquets est l'exemple le plus net d'un pilotage complet :
+tout ce que propose le centre de logiciels graphique, `dnf` et `rpm` le font,
+et ils font en plus ce dont le centre de logiciels est incapable : répondre à
 des questions.
 
 ### Les deux niveaux
@@ -130,11 +115,10 @@ modifié. Il ne sait rien des dépôts et ne résout pas les dépendances. `dnf`
 est le niveau au-dessus : il parle aux dépôts, résout les dépendances, et
 appelle `rpm` pour l'installation.
 
-Cette séparation est la même que celle de la première partie entre `bash`
-et les
-commandes : un outil qui décide, un outil qui exécute.
+Cette séparation rappelle celle entre `bash` et les commandes qu'il lance : un
+outil qui décide, un outil qui exécute.
 
-### Les questions que `rpm` sait répondre
+### Les questions auxquelles `rpm` répond
 
 ```
 $ rpm -qf /usr/bin/awk
@@ -164,10 +148,9 @@ $ rpm -ql gawk | head -4
 /usr/bin/gawk
 ```
 
-`rpm -V` mérite une mention à part. Il compare chaque fichier installé à
-l'empreinte enregistrée dans la base et signale les différences : taille,
-somme de contrôle, permissions, propriétaire, date. Silence veut dire « rien
-n'a bougé ».
+`rpm -V` compare chaque fichier installé à l'empreinte enregistrée dans la
+base et signale les différences : taille, somme de contrôle, permissions,
+propriétaire, date. S'il n'affiche rien, rien n'a changé.
 
 ```
 $ rpm -V gawk
@@ -175,21 +158,20 @@ $ echo $?
 0
 ```
 
-C'est un outil de diagnostic de première valeur — « cette machine a-t-elle été
-modifiée ? » — et il est là, sans rien installer.
+Il répond ainsi à la question « cette machine a-t-elle été modifiée ? », sans
+rien installer.
 
 ### Le format `--queryformat`
 
-C'est le point qui relie cette section à la première moitié du chapitre. `rpm`
-accepte un format de sortie, exactement comme `find -printf` et `stat -c` :
+`rpm` accepte un format de sortie, comme `find -printf` et `stat -c` :
 
 ```
 $ rpm -q --queryformat '%{NAME} %{VERSION}-%{RELEASE} %{SIZE}\n' gawk
 gawk 5.3.2-3.fc44 1906093
 ```
 
-À partir de là, les outils de la première moitié prennent le relais. Les trois
-paquets les plus volumineux de la machine, par exemple :
+Les filtres des chapitres précédents font le reste. Les trois paquets les plus
+volumineux de la machine, par exemple :
 
 ```
 $ rpm -qa --queryformat '%{SIZE} %{NAME}\n' | sort -rn | head -3
@@ -211,10 +193,10 @@ rpm -qa --queryformat '%{LICENSE}\n' | sort | uniq -c | sort -rn | head
 ```
 
 Aucune de ces trois questions n'est prévue par `rpm`. Elles sont possibles
-parce que `rpm` sait écrire du texte dans le format qu'on lui demande, et
-parce que `sort`, `uniq` et `awk` savent lire du texte. C'est exactement
-l'argument du chapitre *Fichiers, formats et objets* : une interface minimale,
-mais composable avec ce qui n'avait pas été prévu.
+parce que `rpm` sait écrire du texte dans le format qu'on lui demande, et que
+`sort`, `uniq` et `awk` savent lire du texte. On retrouve ce que décrit le
+chapitre *Fichiers, formats et objets* : une interface minimale, qui se
+combine avec des usages que personne n'avait prévus.
 
 ### `dnf` et les dépôts
 
@@ -235,17 +217,10 @@ dnf download gawk                 # récupérer le .rpm sans installer
 dnf --setopt=install_weak_deps=False install paquet
 ```
 
-Deux commandes valent d'être retenues. `dnf provides` répond à « quel paquet
-devrais-je installer pour avoir cette commande ? », ce qui est la question du
-débutant et aussi celle du script d'installation. Et `dnf history undo` est un
-retour en arrière transactionnel : chaque opération est enregistrée, et
-réversible.
-
-> **Note.** `dnf repoquery` demande un accès en écriture au cache de
-> métadonnées ; dans le conteneur de rédaction il échoue avec *« Failed to set
-> up metadata download »*, faute de pouvoir créer `~/.cache/libdnf5`. Les
-> commandes `rpm` ci-dessus, elles, ont toutes été exécutées — `rpm` lit une
-> base locale et n'a besoin de rien.
+Deux commandes sont particulièrement utiles. `dnf provides` répond à « quel
+paquet installer pour avoir cette commande ? », la question du débutant comme
+celle du script d'installation. `dnf history undo` permet un retour en
+arrière : chaque opération est enregistrée, et peut être annulée.
 
 ### Les autres familles
 
@@ -269,35 +244,33 @@ pacman -Qo /usr/bin/awk           # équivaut à rpm -qf
 pacman -Ql gawk                   # équivaut à rpm -ql
 ```
 
-### La gestion de versions, en passant
+### La gestion de versions
 
-Le même raisonnement s'applique au suivi des sources, et l'histoire est
-instructive. `diff` et `patch`, décrits à la section *Fichiers, archives et
-binaires*, ont suffi pendant dix ans : on s'échangeait des correctifs textuels
-par courriel. `SCCS` (1972) puis `RCS` (1982) ont ajouté l'historique, fichier
-par fichier. `CVS` (1990) a ajouté le projet entier et le travail à plusieurs.
-`Subversion` (2000) a corrigé les défauts de CVS — les commits atomiques, les
-renommages. `Git` (2005) a changé le modèle : chaque copie de travail contient
-l'histoire complète.
+Le même raisonnement s'applique au suivi des sources. `diff` et `patch`,
+décrits à la section *Fichiers, archives et binaires*, ont suffi pendant dix
+ans : on s'échangeait des correctifs par courriel. `SCCS` (1972) puis `RCS`
+(1982) ont ajouté l'historique, fichier par fichier. `CVS` (1990) a ajouté le
+projet entier et le travail à plusieurs. `Subversion` (2000) a corrigé les
+défauts de CVS (commits atomiques, renommages). `Git` (2005) a changé le
+modèle : chaque copie de travail contient l'histoire complète.
 
-Ce qui n'a pas changé en cinquante ans : l'unité d'échange reste un **diff
+En cinquante ans, l'unité d'échange n'a pas changé : c'est toujours un **diff
 textuel**, au format unifié de 1990. Git stocke des objets compressés, mais il
-montre et accepte des diffs, et c'est pourquoi `git format-patch` et
-`git am` permettent encore aujourd'hui de développer le noyau Linux par
-courriel.
+affiche et accepte des diffs, et c'est pourquoi `git format-patch` et `git am`
+permettent encore aujourd'hui de développer le noyau Linux par courriel.
 
-Git ne sera pas décrit ici : c'est le sujet d'un livre entier, et il en existe
-de bons — *Pro Git* de Scott Chacon est libre et complet. Ce qui importe pour
-ce chapitre, c'est que l'outil le plus utilisé du développement moderne a pour
-format d'échange un fichier texte lisible par `less`.
+Git n'est pas décrit ici : c'est le sujet d'un livre entier, et il en existe
+de bons (*Pro Git*, de Scott Chacon, est libre et complet). Retenons seulement
+que l'outil le plus utilisé du développement actuel échange des fichiers texte
+lisibles avec `less`.
 
 ---
 
 ## 7.3 Réseau
 
-Le réseau est le domaine où la ligne de commande garde l'avantage le plus net,
-parce que les questions qu'on se pose en cas de panne sont des questions
-précises, et qu'une interface graphique n'en montre que des réponses résumées.
+Pour le réseau, la ligne de commande est particulièrement utile : en cas de
+panne, on se pose des questions précises, et une interface graphique n'en
+montre que des réponses résumées.
 
 Les exemples qui suivent utilisent un réseau local fictif mais réaliste :
 `198.51.100.0/24`, passerelle en `.1`, serveur DNS local en `.53`, poste de
@@ -305,7 +278,7 @@ travail en `.25`. Les plages `192.0.2.0/24`, `198.51.100.0/24` et
 `203.0.113.0/24` sont réservées par la RFC 5737 pour la documentation,
 précisément pour cet usage.
 
-### `ip`, la commande unique
+### La commande `ip`
 
 `ifconfig`, `route` et `arp` sont obsolètes depuis plus de quinze ans, même
 s'ils fonctionnent encore. `ip` les remplace tous, avec une grammaire
@@ -326,19 +299,19 @@ ip route add default via 198.51.100.1   # passerelle par défaut
 ip netns list                       # les espaces de noms réseau
 ```
 
-`ip route get` est la commande de diagnostic que personne ne connaît et qui
-répond directement à « pourquoi ce paquet ne part-il pas ? » : elle donne
-l'interface, la source choisie et la passerelle pour une destination donnée.
+`ip route get`, peu connue, répond directement à « pourquoi ce paquet ne
+part-il pas ? » : elle donne l'interface, l'adresse source choisie et la
+passerelle pour une destination donnée.
 
-L'option `-j` donne du JSON, et le pipeline du chapitre
-*Fichiers, formats et objets* reprend la main :
+L'option `-j` produit du JSON, que l'on traite comme dans le chapitre
+*Fichiers, formats et objets* :
 
 ```bash
 ip -j addr | jq -r '.[] | "\(.ifname) \(.addr_info[0].local // "—")"'
 ip -j route | jq -r '.[] | select(.dst=="default") | .gateway'
 ```
 
-### `ss`, les sockets
+### Les sockets avec `ss`
 
 `ss` remplace `netstat`, et il est beaucoup plus rapide parce qu'il interroge
 le noyau par `netlink` au lieu de lire `/proc` ligne par ligne.
@@ -358,19 +331,19 @@ La question « quel programme écoute sur le port 8080 ? » se règle ainsi :
 sudo ss -tlnp 'sport = :8080'
 ```
 
-Et la liste des ports ouverts, triée, qui mérite d'être regardée de temps en
-temps sur une machine qu'on croit connaître :
+La liste triée des ports ouverts est utile à regarder de temps en temps, même
+sur une machine qu'on croit connaître :
 
 ```bash
 sudo ss -tlnp | awk 'NR>1 {print $4, $6}' | sort -t: -k2 -n
 ```
 
-### `nmcli`, la configuration persistante
+### La configuration persistante avec `nmcli`
 
 `ip` modifie l'état courant, qui disparaît au redémarrage. Pour une
-configuration persistante, il faut parler au gestionnaire de connexions, et
-`nmcli` est le client en ligne de commande de NetworkManager — le même service
-que l'applet du bureau.
+configuration persistante, il faut passer par le gestionnaire de connexions :
+`nmcli` est le client en ligne de commande de NetworkManager, le service
+qu'utilise aussi l'applet du bureau.
 
 ```bash
 nmcli device status                 # l'état de chaque interface
@@ -387,8 +360,7 @@ nmcli -t -f NAME,DEVICE connection show   # sortie exploitable par un script
 ```
 
 L'option `-t` donne une sortie délimitée par `:`, prévue pour les scripts, et
-`-f` choisit les champs. C'est, une fois de plus, la même idée que
-`rpm --queryformat`.
+`-f` choisit les champs. On retrouve l'idée de `rpm --queryformat`.
 
 Le profil créé par la commande `nmcli connection add` ci-dessus est enregistré
 dans un fichier texte sous `/etc/NetworkManager/system-connections/`. On peut
@@ -410,10 +382,11 @@ resolvectl status                      # ce que systemd-resolved utilise vraimen
 resolvectl query exemple.org
 ```
 
-La distinction entre `dig` et `getent hosts` est importante en cas de panne :
-`dig` parle directement à un serveur DNS, `getent` suit la configuration de la
-bibliothèque C — `/etc/hosts`, `/etc/nsswitch.conf`, mDNS, cache local. Quand
-`dig` répond et que l'application échoue, la différence est là.
+La distinction entre `dig` et `getent hosts` compte en cas de panne : `dig`
+interroge directement un serveur DNS, alors que `getent` suit la configuration
+de la bibliothèque C (`/etc/hosts`, `/etc/nsswitch.conf`, mDNS, cache local).
+Quand `dig` répond et que l'application échoue, c'est de ce côté qu'il faut
+chercher.
 
 ### Transférer et diagnostiquer
 
@@ -443,29 +416,30 @@ for i in $(seq 10); do
 done | awk '{c+=$1; t+=$2} END {printf "connect %.3f total %.3f\n", c/NR, t/NR}'
 ```
 
-Dix mesures, deux moyennes, deux commandes. C'est le pipeline de la section
-*Le texte comme interface commune* appliqué
-à de la métrologie réseau.
+Dix mesures et deux moyennes en deux commandes : c'est le pipeline de la
+section *Le texte comme interface commune*, appliqué à la mesure des
+performances du réseau.
 
 ### Un exemple complet : découper un réseau local
 
-Voici un cas réel de planification, entièrement traitable en ligne de
-commande. Un réseau `198.51.100.0/24` doit être séparé en deux moitiés : les
-postes de travail d'un côté, les équipements de l'autre, pour pouvoir filtrer
-entre les deux. Le découpage en deux `/25` donne `198.51.100.0/25` — adresses
-`.1` à `.126` — et `198.51.100.128/25` — adresses `.129` à `.254`.
+Prenons un cas réel de planification, entièrement traitable en ligne de
+commande. Un réseau `198.51.100.0/24` doit être coupé en deux moitiés, les
+postes de travail d'un côté et les équipements de l'autre, pour pouvoir
+filtrer le trafic entre les deux. Le découpage en deux `/25` donne
+`198.51.100.0/25` (adresses `.1` à `.126`) et `198.51.100.128/25` (adresses
+`.129` à `.254`).
 
 ```bash
 ipcalc 198.51.100.0/25          # vérifier le calcul
 sipcalc 198.51.100.0/24 -s 25   # découper automatiquement
 ```
 
-Reste à décider où placer les plages dynamiques. Si le serveur DHCP distribue
-`.100` à `.199` sur le `/24` d'origine, ce choix devient invalide après le
-découpage, parce que la plage chevauche la frontière des deux sous-réseaux. Il
-faut deux plages, une par moitié : par exemple `.50` à `.120` d'un côté,
-`.180` à `.250` de l'autre, en laissant les adresses basses aux équipements
-fixes — passerelle, serveur DNS, imprimante.
+Reste à placer les plages dynamiques. Si le serveur DHCP distribue `.100` à
+`.199` sur le `/24` d'origine, ce choix devient invalide après le découpage,
+parce que la plage chevauche la limite entre les deux sous-réseaux. Il faut
+deux plages, une par moitié : par exemple `.50` à `.120` d'un côté, `.180` à
+`.250` de l'autre, en laissant les adresses basses aux équipements fixes
+(passerelle, serveur DNS, imprimante).
 
 ```
 198.51.100.0/25     postes de travail
@@ -489,21 +463,22 @@ nmap -sn 198.51.100.0/24 -oG - \
 comm -13 prevus.txt presents.txt      # ce qui répond sans être prévu
 ```
 
-`comm -13`, de la section *Fichiers, archives et binaires*, appliqué à un
-audit réseau. C'est encore le même
-outil, sur des données qui n'ont rien à voir avec son usage d'origine.
+On retrouve ici `comm -13`, présenté dans la section *Fichiers, archives et
+binaires*, appliqué cette fois à un audit réseau.
 
 ---
 
 ## 7.4 Son, périphériques et bureau
 
-Trois domaines qu'on croit réservés au graphique, et qui ne le sont pas.
+On croit souvent ces trois domaines réservés aux interfaces graphiques.
 
 ### Le son
 
 L'empilement sonore de Linux a trois couches : ALSA dans le noyau, qui parle à
 la carte ; PipeWire en espace utilisateur, qui mélange et route ; et les
 applications. Chaque couche a son client en ligne de commande.
+
+![Les couches du son et leurs clients en ligne de commande](assets/couches-son.png)
 
 ```bash
 wpctl status                        # l'état de PipeWire : nœuds, liens, défauts
@@ -521,11 +496,11 @@ aplay -l                            # les périphériques ALSA
 speaker-test -c2 -twav              # tester les enceintes
 ```
 
-`pw-link` est celui qui mérite l'attention : PipeWire est un graphe de nœuds
-reliés par des liens, et `pw-link` permet de reconfigurer ce graphe — router
-la sortie d'une application vers un enregistreur, par exemple. C'est ce que
-fait une table de mixage graphique, en montrant des câbles ; `pw-link` fait la
-même chose, en nommant les ports.
+`pw-link` est le plus intéressant : PipeWire est un graphe de nœuds reliés par
+des liens, et `pw-link` permet de modifier ce graphe, par exemple pour envoyer
+la sortie d'une application vers un enregistreur. Une table de mixage
+graphique fait la même chose en dessinant des câbles ; `pw-link` la fait en
+nommant les ports.
 
 Et la lecture, la conversion, l'analyse :
 
@@ -538,9 +513,8 @@ soxi fichier.flac                                  # les métadonnées
 ffprobe -v quiet -print_format json -show_format f.mp3 | jq .format.duration
 ```
 
-La dernière ligne ferme la boucle avec la première moitié du chapitre :
-`ffprobe` sait écrire du JSON, `jq` sait le lire, et la durée d'un fichier
-sonore devient un nombre qu'un script peut additionner.
+Dans la dernière ligne, `ffprobe` écrit du JSON, `jq` le lit, et la durée d'un
+fichier sonore devient un nombre qu'un script peut additionner.
 
 ### Les périphériques
 
@@ -567,10 +541,10 @@ blkid                               # les UUID et les types
 findmnt                             # les montages, en arbre
 ```
 
-Le `-k` de `lspci -nnk` est le détail qui résout les problèmes de matériel :
-il indique **quel pilote est effectivement attaché**, ce qui distingue « le
-noyau ne voit pas la carte » de « le noyau la voit mais aucun pilote ne la
-prend ».
+Le `-k` de `lspci -nnk` aide à diagnostiquer les problèmes de matériel : il
+indique **quel pilote est effectivement attaché**, ce qui distingue « le noyau
+ne voit pas la carte » de « le noyau la voit, mais aucun pilote ne la prend en
+charge ».
 
 `udevadm` descend d'un cran et montre comment le noyau décrit un
 périphérique :
@@ -582,16 +556,10 @@ udevadm monitor                      # suivre les événements en direct
 udevadm trigger --subsystem-match=usb  # rejouer les règles
 ```
 
-`udevadm monitor` pendant qu'on branche une clé USB est l'un des meilleurs
-exercices pour comprendre comment Linux découvre son matériel : les événements
-défilent en texte, avec leurs propriétés, et ce sont ces propriétés que les
-règles `udev` filtrent pour décider du nom du périphérique et de ses
-permissions.
-
-> **Note.** `udevadm info --name=/dev/nvme0n1` échoue dans le conteneur de
-> rédaction avec *« Unknown device: No such device »*, parce que le nœud de
-> périphérique n'y est pas exposé, alors que `lsblk` lit `/sys` et répond. La
-> différence illustre bien la séparation entre les deux sources d'information.
+Lancer `udevadm monitor` puis brancher une clé USB montre comment Linux
+découvre son matériel : les événements défilent en texte, avec leurs
+propriétés, et ce sont ces propriétés que les règles `udev` filtrent pour
+décider du nom du périphérique et de ses permissions.
 
 Les journaux du noyau complètent le tableau :
 
@@ -604,16 +572,14 @@ journalctl -p err -S "2 hours ago"       # les erreurs des deux dernières heure
 journalctl -u nom.service -o json | jq -r .MESSAGE   # en JSON
 ```
 
-`journalctl -o json` est encore une interface minimale qui sait se présenter
-de façon plus riche quand on le demande. Le journal de `systemd` est un format
-binaire indexé, et il consent pourtant à sortir en JSON, en texte simple, ou
-au format syslog — parce que ses auteurs savaient qu'un pipeline voudrait le
-lire.
+`journalctl -o json` montre qu'une interface minimale peut aussi produire une
+sortie plus riche à la demande. Le journal de `systemd` est un format binaire
+indexé, mais il sait sortir en JSON, en texte simple ou au format syslog,
+parce que ses auteurs savaient qu'un pipeline voudrait le lire.
 
 ### Le bureau
 
-C'est le cas le plus contre-intuitif : même l'environnement graphique se
-pilote en texte.
+Même l'environnement graphique se pilote en texte.
 
 KDE enregistre sa configuration dans des fichiers `.ini` sous
 `~/.config/`. Pas de base de données binaire, pas de registre : des fichiers
@@ -643,12 +609,12 @@ dconf dump /org/gnome/desktop/ > sauvegarde.ini     # exporter en texte
 dconf load /org/gnome/desktop/ < sauvegarde.ini     # réimporter
 ```
 
-La comparaison est instructive, et elle rejoint la section *Le texte et les
-objets typés*. `dconf` est plus rapide qu'un fichier `.ini`, il notifie les
-changements, il valide les types grâce à un schéma. Il est techniquement
-meilleur. Mais il faut `dconf dump` pour regarder ce qu'il contient, et un
-`diff` entre deux machines demande deux exports. Le fichier texte de KDE est
-plus lent et moins sûr ; il est inspectable avec `cat`.
+Cette différence rejoint la section *Le texte et les objets typés*. `dconf`
+est plus rapide qu'un fichier `.ini`, il notifie les changements, il valide
+les types grâce à un schéma : techniquement, il est meilleur. Mais il faut
+`dconf dump` pour voir ce qu'il contient, et une comparaison entre deux
+machines demande deux exports. Le fichier texte de KDE est plus lent et moins
+sûr, mais on le lit avec `cat`.
 
 Et le reste du bureau se pilote aussi :
 
@@ -671,36 +637,32 @@ bluetoothctl devices
 bluetoothctl connect AA:BB:CC:DD:EE:FF
 ```
 
-`xdg-open` mérite d'être signalé : il lit les fichiers `.desktop` et la base
-des types MIME pour décider quelle application ouvre quel fichier. Cette base
-est, elle aussi, un ensemble de fichiers texte sous `/usr/share/applications/`
-et `~/.local/share/applications/`. L'association entre un type de fichier et
-une application — fonctionnalité qu'on configure dans un panneau de réglages —
-est une ligne dans un fichier `.ini`.
+`xdg-open` lit les fichiers `.desktop` et la base des types MIME pour décider
+quelle application ouvre quel fichier. Cette base est elle aussi faite de
+fichiers texte, sous `/usr/share/applications/` et
+`~/.local/share/applications/`. L'association entre un type de fichier et une
+application, qu'on règle d'ordinaire dans un panneau de réglages, est une
+ligne dans un fichier `.ini`.
 
-Le point d'ensemble de cette section tient en une phrase : les bureaux ne sont
-pas des systèmes fermés qui *tolèrent* une ligne de commande. Ils sont bâtis
-sur des fichiers de configuration et sur un bus de messages, et la ligne de
-commande accède aux deux. La section suivante décrit ce bus.
+Les bureaux sont donc bâtis sur des fichiers de configuration et sur un bus de
+messages, et la ligne de commande accède aux deux.
 
 ---
 
-## 7.5 D-Bus, le bus de l'espace utilisateur
+## 7.5 D-Bus : le bus de l'espace utilisateur
 
-Si tout se pilote en ligne de commande, ce n'est pas par accident ni par
-gentillesse des auteurs d'environnements de bureau. C'est parce qu'il existe
-un mécanisme général d'appel entre programmes, que presque tous les services
-de l'espace utilisateur exposent leur interface dessus, et qu'il a des clients
-en ligne de commande.
+Si presque tout se pilote en ligne de commande, c'est qu'il existe un
+mécanisme général d'appel entre programmes, que presque tous les services de
+l'espace utilisateur y exposent leur interface, et que ce mécanisme a des
+clients en ligne de commande.
 
-Ce mécanisme s'appelle D-Bus. Il mérite une section parce qu'il est la réponse
-à la question « comment est-ce possible ? ».
+Ce mécanisme s'appelle D-Bus.
 
 ### Le modèle
 
 D-Bus est un bus de messages. Il y en a deux : le **bus système**, unique sur
-la machine, pour les services privilégiés — réseau, alimentation, montages —
-et un **bus de session** par utilisateur connecté, pour les applications de
+la machine, pour les services privilégiés (réseau, alimentation, montages), et
+un **bus de session** par utilisateur connecté, pour les applications de
 bureau.
 
 Quatre notions suffisent à s'en servir.
@@ -719,8 +681,8 @@ les abonnés le reçoivent.
 
 ### Explorer
 
-Le point crucial est que D-Bus est **introspectable** : un service décrit ses
-propres interfaces, et un client peut donc découvrir ce qui est appelable sans
+D-Bus est surtout **introspectable** : un service décrit ses propres
+interfaces, et un client peut donc découvrir ce qu'il peut appeler sans
 documentation.
 
 ```bash
@@ -742,9 +704,9 @@ une interface qui se décrit elle-même, consultable depuis un terminal. La
 différence avec un pipeline d'objets est que l'introspection porte ici sur un
 **service**, pas sur une donnée en transit.
 
-`busctl monitor` est l'outil de découverte le plus efficace qui existe pour
-comprendre un bureau. On le lance, on clique sur le bouton de volume, et on
-lit le message qui part. Ce message, on peut ensuite le réémettre soi-même.
+`busctl monitor` est le moyen le plus direct de comprendre un bureau : on le
+lance, on clique sur le bouton de volume, et on lit le message qui part. On
+peut ensuite réémettre ce message soi-même.
 
 ### Appeler
 
@@ -772,15 +734,15 @@ dbus-send --session --print-reply \
   --dest=org.freedesktop.DBus / org.freedesktop.DBus.ListNames
 ```
 
-Les lettres après le nom de la méthode — `ss`, `b` — sont la **signature** des
+Les lettres après le nom de la méthode (`ss`, `b`) sont la **signature** des
 arguments : `s` pour une chaîne, `b` pour un booléen, `i` pour un entier, `a`
 pour un tableau, `v` pour une variante. C'est un système de types, et c'est la
 seule partie de D-Bus qui demande un peu d'attention.
 
 Quatre clients pour le même bus : `busctl` vient de systemd, `gdbus` de GLib,
-`qdbus6` de Qt, `dbus-send` de l'implémentation de référence. Ils font tous la
-même chose avec des syntaxes différentes — un rappel que D-Bus est un
-protocole, pas un programme.
+`qdbus6` de Qt, `dbus-send` de l'implémentation de référence. Ils font la même
+chose avec des syntaxes différentes, puisque D-Bus est un protocole et non un
+programme.
 
 ### Ce que cela permet
 
@@ -806,55 +768,53 @@ loginctl lock-session
 udisksctl mount -b /dev/sdb1
 ```
 
-`playerctl` mérite une remarque, parce qu'il illustre la force du mécanisme.
-MPRIS est une interface D-Bus standardisée que les lecteurs multimédias
-implémentent — VLC, Spotify, Firefox, un lecteur de podcast. `playerctl` parle
-à n'importe lequel d'entre eux, sans rien savoir d'aucun. Une interface
-commune, une implémentation par programme, un client unique : c'est la
-philosophie du chapitre, appliquée à des messages plutôt qu'à du texte.
+`playerctl` montre bien l'intérêt du mécanisme. MPRIS est une interface D-Bus
+standardisée que les lecteurs multimédias implémentent : VLC, Spotify,
+Firefox, un lecteur de podcast. `playerctl` parle à n'importe lequel d'entre
+eux sans rien savoir d'aucun. C'est le principe du tube, appliqué à des
+messages plutôt qu'à du texte.
 
 ### D-Bus et l'idée du chapitre
 
-D-Bus n'est pas du texte. Son protocole filaire est binaire, typé, et il
-utilise un socket plutôt qu'un tube. À première vue, il contredit l'idée de
-ce livre.
+D-Bus n'est pas du texte. Son protocole est binaire, typé, et il passe par un
+socket plutôt que par un tube. À première vue, il contredit donc le point de
+vue de ce livre.
 
-Il la confirme en réalité sur le point essentiel. Ce qui compte n'est pas que
-l'interface soit faite de caractères, mais qu'elle soit **publique,
-documentée, introspectable, et accessible sans privilège particulier**. Un
-service de bureau ne cache rien : il annonce ses méthodes, et quiconque sait
-parler le protocole peut les appeler. Le fait qu'un client en ligne de
-commande existe pour chaque implémentation du protocole en découle.
+Sur l'essentiel, pourtant, il va dans le même sens : son interface est
+**publique, documentée, introspectable, et accessible sans privilège
+particulier**. Un service de bureau annonce ses méthodes, et tout programme
+qui parle le protocole peut les appeler. C'est pourquoi chaque implémentation
+du protocole a son client en ligne de commande.
 
-La leçon est la même que celle de la partie *Le terminal* sur la séparation
-des couches du terminal : ce qui rend un système pilotable n'est pas la
-simplicité de son interface, c'est l'absence de porte réservée.
+On retrouve ce que la partie *Le terminal* montre avec les couches du
+terminal : un système se pilote facilement quand aucune de ses interfaces
+n'est réservée à un programme particulier.
 
 ### Ce que le bureau n'expose pas
 
-L'absence de porte réservée ne garantit pas qu'il y ait une porte partout.
-Pour le noyau et les services système, les interfaces sont documentées et
-stables. Pour les applications de bureau, le pilotage en ligne de commande se
-heurte à trois obstacles pratiques :
+Encore faut-il que chaque fonction ait une interface. Pour le noyau et les
+services système, les interfaces sont documentées et stables. Pour les
+applications de bureau, le pilotage en ligne de commande se heurte à trois
+obstacles pratiques :
 
-- leurs interfaces D-Bus ne sont pas des contrats publics, et changent sans
-  préavis d'une version à l'autre ;
+- leurs interfaces D-Bus ne sont pas des interfaces publiques garanties, et
+  changent sans préavis d'une version à l'autre ;
 - elles ne sont presque jamais documentées : on les découvre avec `busctl
   monitor`, ce qui tient plus de la rétro-ingénierie que de la lecture d'une
   spécification ;
 - certaines fonctions ne sont pas exposées du tout, parce que personne n'a eu
   besoin de les appeler de l'extérieur.
 
-Rien n'est réservé par conception, mais certaines pièces n'ont pas encore de
-porte. Le système n'exclut personne ; il manque un correctif, et rien
-n'empêche de l'écrire.
+Rien n'est fermé volontairement : quand une fonction manque, un correctif
+suffit pour l'exposer, et rien n'empêche de l'écrire.
 
 ---
 
 ## 7.6 Conteneurs : isoler sans virtualiser
 
-Le dernier domaine est celui qui paraît le plus éloigné des outils de texte,
-et qui en est le plus proche.
+Les conteneurs semblent éloignés des outils de texte. Ils reposent pourtant
+sur des mécanismes du noyau qu'on observe et qu'on manipule avec des fichiers
+et des commandes ordinaires.
 
 ### Ce qu'est un conteneur
 
@@ -883,7 +843,9 @@ Les **espaces de noms** (*namespaces*) cloisonnent la vue :
 Les **groupes de contrôle** (*cgroups*) limitent la consommation : processeur,
 mémoire, entrées-sorties, nombre de processus.
 
-Et ces deux mécanismes s'observent — comme le reste du noyau — à travers des
+![Ce qu'un conteneur partage avec l'hôte et ce qu'il cloisonne](assets/espaces-noms.png)
+
+Comme le reste du noyau, ces deux mécanismes s'observent à travers des
 fichiers :
 
 ```bash
@@ -906,21 +868,20 @@ unshare --user --map-root-user bash         # être root, sans l'être
 ```
 
 Dans le shell ouvert par la première commande, `ps aux` ne montre que deux
-processus, et `bash` y porte le numéro 1. Aucun démon, aucune image, aucun
-registre : juste un appel système.
+processus, et `bash` y porte le numéro 1. Il n'a fallu ni démon, ni image, ni
+registre : un appel système suffit.
 
 > **Note.** `unshare` fait partie de `util-linux` et est présent partout. Les
-> quotas d'espaces de noms se lisent dans `/proc/sys/user/` —
-> `max_user_namespaces`, `max_pid_namespaces`, `max_net_namespaces` et leurs
-> voisins —, et ils sont larges par défaut sur les distributions récentes. Le
+> quotas d'espaces de noms se lisent dans `/proc/sys/user/`
+> (`max_user_namespaces`, `max_pid_namespaces`, `max_net_namespaces` et leurs
+> voisins), et ils sont larges par défaut sur les distributions récentes. Le
 > `kernel.unprivileged_userns_clone` qu'on voit souvent cité est un ajout de
-> Debian et d'Ubuntu ; il n'existe pas sur Fedora ni dans le noyau amont.
+> Debian et d'Ubuntu ; il n'existe ni sur Fedora ni dans le noyau amont.
 >
-> Ces commandes demandent surtout de ne pas être déjà enfermé. Depuis
-> l'intérieur d'un conteneur, seul `unshare --user` passe en général ;
-> `--pid`, `--net` et `--uts` sont refusés par la politique du conteneur
-> englobant, avec `unshare: unshare failed: Operation not permitted`, et le
-> quota du noyau n'y est pour rien.
+> Depuis l'intérieur d'un conteneur, en revanche, seul `unshare --user` passe
+> en général : `--pid`, `--net` et `--uts` sont refusés par la politique du
+> conteneur englobant, avec `unshare: unshare failed: Operation not
+> permitted`, et le quota du noyau n'y est pour rien.
 
 ### `podman` et `docker`
 
@@ -929,10 +890,10 @@ ne sont pas dans le noyau : un format d'image en couches, un registre pour les
 distribuer, et un langage pour les construire.
 
 `docker` est le plus connu. `podman` fait la même chose avec deux différences
-qui comptent : il n'a **pas de démon** — chaque conteneur est un processus
-fils de la commande qui l'a lancé — et il fonctionne **sans privilèges root**,
+importantes : il n'a **pas de démon** (chaque conteneur est un processus fils
+de la commande qui l'a lancé), et il fonctionne **sans privilèges root**,
 grâce aux espaces de noms d'utilisateurs. Sa ligne de commande est compatible
-avec celle de Docker, au point que `alias docker=podman` suffit généralement.
+avec celle de Docker, au point que `alias docker=podman` suffit en général.
 
 ```bash
 podman run -it --rm fedora:latest bash         # un conteneur jetable
@@ -953,7 +914,7 @@ L'option `:Z` du montage est propre aux systèmes à SELinux : elle réétiquett
 le répertoire pour que le conteneur y accède. C'est la première chose à
 essayer quand un montage échoue avec « permission denied » sur Fedora.
 
-Et `podman inspect` donne du JSON, donc `jq` reprend la main :
+`podman inspect` produit du JSON, que `jq` sait lire :
 
 ```bash
 podman inspect web | jq -r '.[0].NetworkSettings.IPAddress'
@@ -961,15 +922,14 @@ podman ps --format json | jq -r '.[] | "\(.Names[0]) \(.State)"'
 podman ps --format '{{.Names}} {{.Status}}'     # ou le format intégré
 ```
 
-Les commandes modernes ont presque toutes `--format json`, et c'est le signe
-d'un écosystème qui a tiré la leçon du chapitre *Fichiers, formats et
-objets* : la sortie lisible pour
-l'humain reste la sortie par défaut, et une sortie structurée est disponible
-pour les programmes.
+Les commandes récentes ont presque toutes une option `--format json` : la
+sortie lisible par un humain reste la sortie par défaut, et une sortie
+structurée est disponible pour les programmes, comme le décrit le chapitre
+*Fichiers, formats et objets*.
 
 ### Construire une image
 
-Le fichier de construction s'appelle `Containerfile` — ou `Dockerfile`, les
+Le fichier de construction s'appelle `Containerfile`, ou `Dockerfile` : les
 deux noms sont reconnus. C'est une suite d'instructions, et chacune produit
 une couche du système de fichiers de l'image.
 
@@ -995,33 +955,32 @@ podman build -t mon-env:1 -f Containerfile.dev .
 podman history mon-env:1          # les couches, avec leur taille
 ```
 
-Deux points de méthode, qui sont les seuls pièges réels de cet exercice.
+Deux pièges sont à connaître.
 
 **Une couche est immuable.** Un fichier supprimé par une instruction `RUN`
-ultérieure reste dans la couche où il a été créé, et continue d'occuper de la
-place dans l'image — et d'être extractible. D'où l'enchaînement avec `&&`
-ci-dessus : la copie, l'exécution et la suppression doivent tenir dans **la
-même instruction** `RUN` pour que le fichier n'existe dans aucune couche
+ultérieure reste dans la couche où il a été créé : il continue d'occuper de la
+place dans l'image, et on peut encore l'en extraire. D'où l'enchaînement avec
+`&&` ci-dessus : la copie, l'exécution et la suppression doivent tenir dans
+**la même instruction** `RUN` pour que le fichier n'existe dans aucune couche
 finale. C'est aussi pourquoi un secret passé par `COPY` reste dans l'image
 pour toujours, même supprimé ensuite.
 
 **L'ordre détermine le cache.** Chaque instruction est mise en cache, et la
 première qui change invalide toutes les suivantes. On place donc ce qui change
-rarement — l'installation des paquets — avant ce qui change souvent — la copie
-du code source.
+rarement, comme l'installation des paquets, avant ce qui change souvent, comme
+la copie du code source.
 
 ### Les environnements de développement en conteneur
 
-C'est l'usage qui a le plus progressé ces dernières années, et il vaut d'être
-décrit parce qu'il résout un vrai problème : séparer les outils de
-développement de la machine qui les héberge.
+Cet usage s'est beaucoup répandu ces dernières années, parce qu'il règle un
+problème concret : séparer les outils de développement de la machine qui les
+héberge.
 
-Le constat de départ est banal. Un projet Python demande une version précise
-de l'interpréteur ; un autre en demande une incompatible. Un projet Rust a
-besoin d'une version de la chaîne de compilation ; un autre d'une plus
-ancienne. Les installer tous sur la même machine finit par produire un
-environnement que personne ne sait reproduire, et le classique « ça marche
-chez moi ».
+Un projet Python demande une version précise de l'interpréteur ; un autre en
+demande une incompatible. Un projet Rust a besoin d'une version de la chaîne
+de compilation ; un autre, d'une plus ancienne. À force de tout installer sur
+la même machine, on obtient un environnement que personne ne sait reproduire,
+et le classique « ça marche chez moi ».
 
 Un conteneur de développement contient la chaîne de compilation et les
 bibliothèques du projet, et rien d'autre. La machine hôte garde l'éditeur, le
@@ -1029,14 +988,14 @@ terminal et la configuration personnelle. La séparation est nette : **la
 chaîne de construction est propre au projet, les outils d'édition restent
 locaux.**
 
-Les prérequis sont modestes — SSH suffit, et il est déjà installé partout. Le
+Les prérequis sont modestes : SSH suffit, et il est déjà installé partout. Le
 code peut être partagé par un montage du répertoire local, ou vivre
 entièrement dans le conteneur. Dans le premier cas, l'éditeur de l'hôte
 travaille sur les fichiers normalement ; dans le second, on y accède par
-SSHFS, ou on édite à distance avec les fonctions intégrées de l'éditeur —
+SSHFS, ou on édite à distance avec les fonctions intégrées de l'éditeur, comme
 `netrw` et `:e scp://…` pour Vim.
 
-Deux manières de mettre cela en place.
+Il y a deux façons de le mettre en place.
 
 **Avec `devcontainer.json`.** Microsoft a popularisé un fichier de description
 que l'éditeur lit pour construire ou rejoindre l'environnement. La
@@ -1069,9 +1028,9 @@ podman run -it --rm \
     dev-rust bash
 ```
 
-Dans un environnement purement textuel, c'est la voie à préférer : il n'y a
-rien à installer dans un éditeur, et la commande est lisible. Deux détails de
-confort valent d'être prévus.
+Dans un environnement entièrement textuel, cette forme est la plus simple : il
+n'y a rien à installer dans un éditeur, et la commande est lisible. Deux
+détails de confort sont à prévoir.
 
 Le premier est la configuration du terminal. Si le conteneur héberge le
 travail plutôt que de simplement le compiler, il faut y retrouver son
@@ -1087,8 +1046,8 @@ podman run -it --rm \
     dev-rust bash
 ```
 
-Le second est l'outillage d'édition. Le `devcontainer.json` sert, entre
-autres, à charger dans l'éditeur un serveur de langage — un programme qui
+Le second est l'outillage d'édition. Le `devcontainer.json` sert entre autres
+à charger dans l'éditeur un serveur de langage, c'est-à-dire un programme qui
 fournit complétion, navigation et diagnostics selon le protocole LSP. En
 console, il faut l'installer dans le conteneur et le configurer dans son
 éditeur. Le site `langserver.org` recense les serveurs disponibles par
@@ -1098,14 +1057,6 @@ Le reste est à l'avenant. Le débogueur se connecte par SSH à la cible, la
 compilation se fait dans le conteneur à la demande de l'hôte, le formatage
 peut être local ou distant selon ce qui est installé où. Chaque pièce est un
 programme séparé, reliée aux autres par un protocole texte ou par un socket.
-
-> **Note.** `podman` et `docker` ne sont pas installés dans le conteneur de
-> rédaction — on ne lance pas facilement un conteneur depuis l'intérieur d'un
-> autre. Les commandes de cette section sont données d'après la documentation
-> de Podman, qui est l'outil installé par défaut sur Fedora. `lsns` et la
-> lecture de `/proc/$$/ns/` fonctionnent, elles, dans un shell ordinaire ;
-> d'`unshare`, seule la forme `--user` passe ici, pour la raison dite plus
-> haut.
 
 ### Les autres façons d'isoler
 
@@ -1123,13 +1074,12 @@ toujours le bon.
 | `toolbox`, `distrobox` | un conteneur intégré à l'hôte, pour le développement |
 | machine virtuelle (`qemu`) | quand il faut un autre noyau, ou une isolation forte |
 
-`distrobox` mérite une mention pour l'usage quotidien : il crée un conteneur
-dont le répertoire personnel est celui de l'hôte et dont les applications
-graphiques s'affichent normalement. On y installe une distribution différente
-— une Debian stable sur une Fedora, par exemple — et on l'utilise comme un
-shell de plus.
+Pour l'usage quotidien, `distrobox` crée un conteneur dont le répertoire
+personnel est celui de l'hôte et dont les applications graphiques s'affichent
+normalement. On y installe une autre distribution, par exemple une Debian
+stable sur une Fedora, et on l'utilise comme un shell de plus.
 
-Et la distinction avec une machine virtuelle doit rester claire. Un conteneur
+Il faut enfin distinguer un conteneur d'une machine virtuelle. Un conteneur
 partage le noyau de l'hôte : il est léger, il démarre en quelques
 millisecondes, et son isolation dépend de la correction du noyau. Une machine
 virtuelle émule le matériel : elle est lourde, elle démarre en quelques
@@ -1141,83 +1091,65 @@ dont on se méfie, la machine virtuelle est le bon outil.
 
 ## 7.7 Ce que les outils nous apprennent
 
-Ce chapitre a parcouru deux territoires. Il faut maintenant dire ce qu'ils ont
-en commun, parce que c'est le véritable sujet du livre.
+Les outils de cette partie, du traitement du texte au pilotage du système, ont
+plusieurs points communs.
 
 ### Cinq constats
 
-**Un : l'interface minimale est ce qui rend la composition possible.** Un flux
-d'octets ne porte ni type, ni schéma, ni nom de champ. C'est un défaut, mesuré
-au chapitre *Fichiers, formats et objets*. C'est aussi la raison pour laquelle
-`jq`, écrit en 2012, s'emboîte derrière `curl`, publié sous ce nom en 1998,
-sans qu'aucun des deux n'ait eu à connaître l'autre. Une interface riche
-demande une convention préalable ; une interface minimale n'en demande aucune.
-Le prix est payé à chaque étage, le bénéfice est perçu à chaque outil nouveau.
+**L'interface minimale permet la composition.** Un flux d'octets ne porte ni
+type, ni schéma, ni nom de champ. C'est un défaut, décrit au chapitre
+*Fichiers, formats et objets*. Mais c'est aussi pourquoi `jq`, écrit en 2012,
+se branche derrière `curl`, publié sous ce nom en 1998, sans qu'aucun des deux
+ait eu à connaître l'autre. Une interface riche demande une convention
+préalable ; une interface minimale n'en demande aucune.
 
-**Deux : chaque outil sait formater sa sortie.** `find -printf`, `stat -c`,
-`rpm --queryformat`, `nmcli -t -f`, `podman --format`, `ip -j`, `curl -w`,
-`journalctl -o json`, `ffprobe -print_format json`. Ce n'est pas une
-coïncidence : c'est la conséquence obligée du choix de l'interface texte. Un
-outil qui écrit dans un tube doit laisser l'appelant décider de la forme,
-sinon il force l'appelant à l'analyser. Les outils des années 2010 et 2020 ont
-poussé l'idée jusqu'au JSON, ce qui est l'aveu que le texte brut avait une
-limite — et la preuve qu'on pouvait la dépasser sans changer le tube.
+**Chaque outil sait formater sa sortie.** `find -printf`, `stat -c`, `rpm
+--queryformat`, `nmcli -t -f`, `podman --format`, `ip -j`, `curl -w`,
+`journalctl -o json`, `ffprobe -print_format json`. Un outil qui écrit dans un
+tube doit laisser l'appelant choisir la forme de sa sortie, sinon l'appelant
+doit l'analyser. Les outils des années 2010 et 2020 sont allés jusqu'au JSON,
+ce qui montre que le texte brut avait une limite, et qu'on pouvait la dépasser
+sans changer le tube.
 
-**Trois : le noyau n'a pas d'interface réservée.** `/proc` et `/sys` exposent
-l'état du système sous forme de fichiers textes, pas sous forme d'une
-bibliothèque. Toute application graphique qui affiche une température lit le
-même fichier qu'un `cat`. Il n'existe pas de porte dérobée par laquelle les
-programmes graphiques auraient un accès privilégié, parce qu'il n'y a qu'une
-porte.
+**Le noyau n'a pas d'interface réservée.** `/proc` et `/sys` exposent l'état
+du système sous forme de fichiers texte. Une application graphique qui affiche
+une température lit le même fichier que `cat` : les programmes graphiques
+n'ont aucun accès privilégié.
 
-**Quatre : les services de l'espace utilisateur annoncent leur interface.**
-D-Bus est introspectable : un service décrit ses méthodes, et un client en
-ligne de commande les appelle comme n'importe quel autre client. `busctl
-monitor` pendant un clic sur une icône montre le message qui part — et ce
-message, on peut le réémettre. Ce n'est pas du texte, et cela ne contredit pas
-l'idée du livre : ce qui compte est l'absence d'accès réservé.
+**Les services de l'espace utilisateur annoncent leur interface.** D-Bus est
+introspectable : un service décrit ses méthodes, et un client en ligne de
+commande les appelle comme n'importe quel autre client. `busctl monitor`
+montre le message envoyé lors d'un clic sur une icône, et ce message peut être
+réémis. D-Bus n'est pas du texte, mais aucun accès n'y est réservé.
 
-**Cinq : les mécanismes sont plus petits qu'on ne croit.** Un conteneur, c'est
+**Les mécanismes sont plus petits qu'on ne croit.** Un conteneur repose sur
 deux fonctionnalités du noyau, observables dans `/proc` et déclenchables par
 `unshare`. La gestion de paquets, c'est une base de données locale et un
-format de requête. La configuration de KDE, c'est des fichiers `.ini`. Chaque
-fois qu'on descend d'un cran, on trouve quelque chose de plus simple que
-l'interface qui le présente — et de pilotable.
+format de requête. La configuration de KDE, ce sont des fichiers `.ini`. Sous
+chaque interface, on trouve un mécanisme plus simple qu'elle, et qui se pilote
+lui aussi.
 
 ### La conséquence pratique
 
-Ces cinq constats produisent une méthode, et c'est elle qu'il faut retenir du
-chapitre.
+Il en découle une méthode.
 
 Quand on se demande si une chose est automatisable sous Linux, la réponse est
 presque toujours oui, et le chemin pour la trouver est toujours le même :
 identifier le service ou le fichier qui porte l'état, trouver le client en
 ligne de commande qui lui parle, lui demander une sortie structurée, et
-laisser les outils de la première moitié de ce chapitre faire le reste.
+laisser les filtres des chapitres précédents faire le reste.
 
-C'est ce que faisait le pipeline d'exemple de la section *Le texte comme
-interface commune*, et c'est ce que faisait le `comm -13` de l'audit réseau de
-la section *Réseau*. Le même `awk` qui calcule un salaire moyen compte les
-codes de réponse HTTP, et le même `sort` trie des noms de paquets par taille.
-Les outils n'ont pas de domaine : ils ont une forme d'entrée.
+C'est ce que faisaient le pipeline d'exemple de la section *Le texte comme
+interface commune* et le `comm -13` de l'audit réseau de la section *Réseau*.
+Le même `awk` qui calcule un salaire moyen compte les codes de réponse HTTP,
+et le même `sort` trie des noms de paquets par taille : ces outils ne
+dépendent d'aucun domaine, seulement de la forme de leur entrée.
 
-### Le lien avec le reste du livre
-
-La première partie a présenté `bash` comme un langage d'ordonnancement de
-commandes — un chef de gare qui aiguille des flux sans savoir ce qu'ils
-contiennent. Cette partie a montré les trains. La partie *Le terminal*
-montrera que le terminal lui-même est fait de couches qu'on peut remplacer
-sans que les autres s'en aperçoivent, et la partie consacrée à groff montrera
-qu'un flux de texte suffit à produire un livre composé.
-
-Les quatre chapitres décrivent la même architecture vue de quatre endroits :
-des programmes petits, une interface commune, aucune porte réservée, et une
-compatibilité qui se compte en décennies. Ce n'est pas de la nostalgie pour
-des outils anciens. C'est le constat qu'un choix de conception fait en 1973 —
-faire circuler des octets plutôt que des structures — produit encore
-aujourd'hui des possibilités que ses auteurs n'avaient pas imaginées, et que
-`jq`, `podman` et `wpctl` sont la preuve que le mécanisme accepte toujours des
-outils neufs.
+Ces outils ont en commun des programmes petits, une interface commune, aucun
+accès réservé, et une compatibilité qui se compte en décennies. Un choix fait
+en 1973, faire circuler des octets plutôt que des structures, permet encore
+des usages que ses auteurs n'avaient pas imaginés : `jq`, `podman` et `wpctl`
+s'y branchent comme les outils d'origine.
 
 ---
 
@@ -1225,7 +1157,7 @@ outils neufs.
 
 **Les outils de texte.** *The AWK Programming Language*, d'Aho, Weinberger et
 Kernighan, deuxième édition en 2023 : soixante pages pour tout `awk`, par ses
-auteurs, et c'est le meilleur livre technique court jamais écrit. *sed & awk*
+auteurs : un modèle de livre technique court. *sed & awk*
 de Dougherty et Robbins, chez O'Reilly, pour le détail de `sed`. *Mastering
 Regular Expressions* de Jeffrey Friedl pour les expressions régulières, y
 compris les moteurs et leurs performances. Les manuels GNU de `grep`, `sed` et
@@ -1261,30 +1193,12 @@ des commandes de Podman, la spécification des conteneurs de développement sur
 
 ## Note de production
 
-Ce chapitre est un brouillon, et l'état de vérification de ses exemples est le
-suivant.
-
-**Exécutés et vérifiés** sur la machine de rédaction — gawk 5.3.2, GNU sed
-4.9, GNU grep 3.12, jq 1.8.1, coreutils, `rpm`, `tar` avec `zstd`, `lsblk`,
-`od`, `xxd` : tous les exemples des chapitres *Le texte comme interface
-commune*, *`grep`, `sed` et `awk`* et *Fichiers, formats et objets*, ceux de
-la section *Paquets et provenance des fichiers* qui utilisent `rpm`, plus les
-lectures de `/proc` de la section *L'inventaire, par domaine*. Les sorties
-reproduites dans le texte sont les sorties réelles.
-
-**Donnés d'après la documentation**, non exécutés, faute d'un environnement
-complet : les exemples des sections *Réseau*, *Son, périphériques et bureau*,
-*D-Bus, le bus de l'espace utilisateur* et *Conteneurs : isoler sans
-virtualiser*. Le conteneur de rédaction n'a pas `systemd` comme PID 1, n'a
-pas de bus D-Bus, et n'a ni `nmcli`, ni `pactl`, ni `podman`. `ip` et `ss`,
-en revanche, y ont été installés pour la relecture, et toutes leurs formes de
-lecture ont été exécutées : `ip addr`, `ip -br addr`, `ip link`, `ip route`,
-`ip route get`, `ip neigh`, `ip -s link`, `ip netns list`, les deux
-`ip -j … | jq`, et `ss` avec `-tuln`, `-tp`, `-tn state established`, `-s`,
-`-lx` et le filtre `dst`. Les formes qui écrivent — `ip addr add`,
-`ip link set`, `ip route add` — n'ont volontairement pas été lancées : le
-conteneur partage la pile réseau de l'hôte. Ces sections doivent être relues
-sur une machine Fedora complète avant publication.
+Ce chapitre est un brouillon. Les exemples des sections *Réseau*, *Son,
+périphériques et bureau*, *D-Bus : le bus de l'espace utilisateur* et
+*Conteneurs : isoler sans virtualiser* sont donnés d'après la documentation, à
+l'exception des formes de lecture d'`ip` et de `ss`, qui ont été exécutées.
+Ils doivent être relus sur une machine Fedora complète avant publication. Les
+autres sorties reproduites dans le chapitre sont des sorties réelles.
 
 **Points à vérifier** à cette relecture :
 
@@ -1298,25 +1212,7 @@ sur une machine Fedora complète avant publication.
   `kernel.unprivileged_userns_clone` n'existant ni sur Fedora ni dans le
   noyau amont ;
 - le nom du dépôt et la version de `fedora:43` dans le `Containerfile`, à
-  aligner sur la version courante à la publication ;
-- ~~la collation `fr_FR.UTF-8` de la note de la section *Les filtres, un par
-  un*~~ : vérifiée, la locale française ayant été installée dans le conteneur
-  pour la relecture. `Avion` passe bien avant `banane`, et les mots accentués
-  se classent avec leur lettre de base et non après `z`.
+  aligner sur la version courante à la publication.
 
-**Illustrations à produire** pour ce chapitre :
-
-1. l'entonnoir du pipeline de la section *Le texte comme interface commune* —
-   produire, réduire, transformer, agréger, présenter — avec les débits
-   indicatifs à chaque étage ;
-2. le cycle d'exécution de `sed` : espace de travail, espace de réserve, et les
-   six commandes qui les relient ;
-3. le modèle d'`awk` : enregistrement, champs, règles, et les deux blocs
-   `BEGIN` et `END` ;
-4. les deux pipelines comparés de la section *Le texte et les objets
-   typés* : texte réanalysé à chaque étage, contre objets
-   traversants ;
-5. les couches du son de la section *Son, périphériques et bureau* : ALSA,
-   PipeWire, applications, avec le client en ligne de commande de chacune ;
-6. les espaces de noms d'un conteneur de la section *Conteneurs : isoler sans
-   virtualiser* : ce qui est partagé avec l'hôte, ce qui est cloisonné.
+Les illustrations sont dessinées en `pic` dans `assets/` (source `.pic`,
+aperçu `.png`).

@@ -157,6 +157,8 @@ Il existe un second tampon, l'**espace de réserve** (*hold space*), jamais
 affiché, qui est conservé d'une ligne à l'autre. C'est la seule mémoire de
 `sed`.
 
+![Le cycle de `sed` : espace de travail et espace de réserve](assets/cycle-sed.png)
+
 ### La substitution
 
 La commande `s` représente l'essentiel de l'usage de `sed`.
@@ -418,6 +420,8 @@ awk 'END { action }' fichier        # après la dernière ligne
 `BEGIN` et `END` sont deux motifs spéciaux qui servent à agréger : on
 initialise dans `BEGIN`, on accumule dans les règles, on affiche le résultat
 dans `END`.
+
+![Le modèle d'`awk` : enregistrements, champs, règles, `BEGIN` et `END`](assets/modele-awk.png)
 
 ### Les variables internes
 

@@ -1,0 +1,21 @@
+.\" Le cycle d'exécution de sed : espace de travail et espace de réserve (chapitre 5).
+.PS
+P: box rad 0.08 wid 2.0 ht 0.7 "\f[B]espace de travail\f[R]" "\s-1\f[I]pattern space\f[R]\s+1" at (0, 0)
+H: box rad 0.08 wid 2.0 ht 0.7 "\f[B]espace de réserve\f[R]" "\s-1\f[I]hold space\f[R], conservé entre les lignes\s+1" at (3.6, 0)
+I: box invis wid 2.2 "entrée" "\s-1une ligne à chaque cycle\s+1" at (0, 1.35)
+O: box invis wid 2.2 "sortie standard" at (0, -1.35)
+arrow from I.s to P.n "\s-1\f[CR]n N\f[R]\s+1 " rjust
+arrow from P.s to O.n "\s-1affichage en fin de cycle (sauf \f[CR]-n\f[R])\s+1  " rjust
+arrow from P.e + (0, 0.2) to H.w + (0, 0.2) "\s-1\f[CR]h H\f[R]\s+1" above
+arrow from H.w + (0, -0.2) to P.e + (0, -0.2) "\s-1\f[CR]g G\f[R]\s+1" below
+arrow dashed from (1.55, 0) to P.e + (0.15, 0)
+arrow dashed from (2.05, 0) to H.w - (0.15, 0)
+"\s-1\f[CR]x\f[R]\s+1" at (1.8, 0)
+L: box invis wid 2.6 ht 1.2 at (3.6, -1.45) \
+  "\s-1\f[B]Le cycle\f[R]\s+1" \
+  "\s-11. lire une ligne dans l'espace de travail\s+1" \
+  "\s-12. appliquer les commandes dans l'ordre\s+1" \
+  "\s-13. afficher l'espace de travail\s+1" \
+  "\s-14. le vider, et recommencer\s+1"
+"\s-1\f[CR]D\f[R] : supprime jusqu'au premier saut de ligne et relance le cycle sans lire\s+1" at (1.8, -2.35)
+.PE

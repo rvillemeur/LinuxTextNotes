@@ -103,9 +103,7 @@ lesquels on ouvrirait un tableur ou on écrirait un petit script Python.
 
 Un pipeline bien construit a généralement une forme en entonnoir :
 
-```
-produire  →  réduire  →  transformer  →  agréger  →  présenter
-```
+![Un pipeline en entonnoir : produire, réduire, transformer, agréger, présenter](assets/entonnoir-pipeline.png)
 
 Le pipeline classique d'analyse de journal en est un exemple :
 

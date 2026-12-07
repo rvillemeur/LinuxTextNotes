@@ -1,0 +1,24 @@
+.\" Pipeline de texte et pipeline d'objets (chapitre 6).
+.PS
+boxwid = 0.95; boxht = 0.6
+define et { box rad 0.08 "\f[CR]$1\f[R]" "\s-2$2\s+2" }
+"\f[B]Pipeline de texte\f[R]" ljust at (-0.47, 0.65)
+T1: et(awk, découpe) at (0, 0)
+T2: et(sort, redécoupe) at (1.35, 0)
+T3: et(uniq -c, relit) at (2.7, 0)
+T4: et(sort -rn, relit, convertit) at (4.05, 0)
+T5: et(head, relit) at (5.4, 0)
+arrow from T1.e to T2.w "\s-3texte\s+3" above
+arrow from T2.e to T3.w "\s-3texte\s+3" above
+arrow from T3.e to T4.w "\s-3texte\s+3" above
+arrow from T4.e to T5.w "\s-3texte\s+3" above
+"\s-1cinq analyses du même texte ; types et noms de champs perdus à chaque étage\s+1" at (2.7, -0.6)
+"\f[B]Pipeline d'objets\f[R] (PowerShell)" ljust at (-0.47, -1.35)
+boxwid = 1.5
+O1: et(Get-Process, crée les objets) at (0.28, -2.0)
+O2: et(Where-Object, lit \f[CR]$_.CPU\f[R]) at (2.7, -2.0)
+O3: et(Sort-Object, lit \f[CR]WorkingSet\f[R]) at (5.12, -2.0)
+arrow from O1.e to O2.w "\s-3objets typés\s+3" above
+arrow from O2.e to O3.w "\s-3objets typés\s+3" above
+"\s-1aucune analyse : les propriétés gardent leur nom et leur type\s+1" at (2.7, -2.6)
+.PE

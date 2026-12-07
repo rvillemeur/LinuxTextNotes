@@ -460,6 +460,8 @@ tentative la plus aboutie dans cette direction.
 Aucune des deux approches n'a raison contre l'autre : chacune privilégie une
 propriété au détriment d'une autre.
 
+![Pipeline de texte et pipeline d'objets](assets/texte-objets.png)
+
 | | Pipeline de texte | Pipeline d'objets |
 |---|---|---|
 | Entrée d'un nouvel outil | gratuite | demande d'implémenter l'interface |

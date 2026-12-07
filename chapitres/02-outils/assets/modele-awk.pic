@@ -1,0 +1,24 @@
+.\" Le modèle d'awk : enregistrements, champs, règles, BEGIN et END (chapitre 5).
+.PS
+B: box rad 0.08 wid 2.6 ht 0.45 "\f[CR]BEGIN { … }\f[R]   \s-1avant toute lecture\s+1" at (0, 0)
+R: box wid 3.6 ht 0.45 "\f[CR]$0\f[R] : \s-1l'enregistrement entier, une ligne par défaut (\f[CR]RS\f[R])\s+1" at (0, -1.0)
+F1: box wid 0.75 ht 0.4 "\f[CR]$1\f[R]" at (-1.2, -1.75)
+F2: box wid 0.75 ht 0.4 "\f[CR]$2\f[R]" at (-0.4, -1.75)
+F3: box invis wid 0.75 ht 0.4 "…" at (0.4, -1.75)
+F4: box wid 0.75 ht 0.4 "\f[CR]$NF\f[R]" at (1.2, -1.75)
+"\s-1champs, découpés selon \f[CR]FS\f[R]\s+1" at (0, -2.12)
+G: box rad 0.08 wid 3.6 ht 1.05 at (0, -3.0) \
+  "\f[CR]motif1 { action1 }\f[R]" "\f[CR]motif2 { action2 }\f[R]" "\f[CR]…\f[R]" \
+  "\s-1\f[I]chaque motif vrai déclenche son action\f[R]\s+1"
+E: box rad 0.08 wid 2.6 ht 0.45 "\f[CR]END { … }\f[R]   \s-1après la dernière ligne\s+1" at (0, -4.4)
+arrow from B.s to R.n
+line from R.s to (R.x, -1.53)
+arrow from (0, -2.28) to G.n
+arrow from G.s to E.n
+line from G.e to (2.1, G.y) then to (2.1, R.y)
+arrow from (2.1, R.y) to R.e
+"\s-1enregistrement\s+1" ljust at (2.2, -2.05)
+"\s-1suivant\s+1" ljust at (2.2, -2.25)
+box dashed wid 5.5 ht 3.25 at (0.7, -2.05)
+"\s-1\f[I]pour chaque enregistrement\f[R]\s+1" ljust at (-1.95, -0.6)
+.PE
