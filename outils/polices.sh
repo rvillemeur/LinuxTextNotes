@@ -43,4 +43,8 @@ CI	DejaVu Sans Mono:style=Oblique
 CBI	DejaVu Sans Mono:style=Bold Oblique
 DJS	DejaVu Sans:style=Book
 LISTE
+# Courier d'origine sous d'autres noms (KR, KB, KI, KBI) : les schémas pic
+# ont été dessinés à sa chasse.
+sys=${carte%/map/text.map}
+for f in R B I BI; do cp "$sys/C$f" "$dev/K$f"; done
 echo "Polices prêtes dans $dev"

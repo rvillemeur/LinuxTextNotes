@@ -39,6 +39,16 @@ my $ENTETE = <<'FIN';
 .PRINTSTYLE TYPESET
 .QUOTE_INDENT 1
 .BLOCKQUOTE_INDENT 1
+.PARA_INDENT 0
+.PARA_SPACE .5v
+.HEADERS OFF
+.HEADING_STYLE 1 SIZE +5 UNDERSCORE .6 6p SPACE_AFTER
+.\" Légendes des schémas sous la figure, centrées, en italique.
+.AUTOLABEL PIC
+.CAPTION_AFTER_LABEL PIC
+.CAPTIONS PIC SIZE -1 FONT I QUAD CENTER
+.\" Les schémas ont été dessinés en corps 10.
+.PIC_TEXT_STYLE SIZE -1
 .\" Titres de niveau 3 hors de la table des matières : HD_TO_TOC est
 .\" remplacé le temps du titre par md*pop, qui ne fait que rendre
 .\" l'environnement que -mom a ouvert pour l'entrée.
@@ -84,7 +94,7 @@ sub enligne {
         my %m = map { $_ => 1 } @_;
         return $m{B} && $m{I} ? 'BI' : $m{B} ? 'B' : $m{I} ? 'I' : 'R';
     };
-    my @marques = $base eq 'B' ? ('B') : ();
+    my @marques = $base eq 'R' ? () : ($base);
     my $res = '';
     for my $morceau (split /(\x{E000}\d+\x{E001}|[\x{E002}-\x{E005}])/, $t) {
         if ($morceau =~ /^\x{E000}(\d+)\x{E001}$/) {
@@ -106,6 +116,27 @@ sub enligne {
 sub protege {
     my ($ligne) = @_;
     return $ligne =~ /^[.']/ ? "\\&$ligne" : $ligne;
+}
+
+# Une image Markdown ![légende](assets/x.png) : on compose la source pic
+# voisine (assets/x.pic) à la place de son aperçu PNG, avec la légende.
+our $DOSSIER = '.';
+sub figure {
+    my ($legende, $chemin) = @_;
+    (my $pic = "$DOSSIER/$chemin") =~ s/\.\w+$/.pic/;
+    open my $f, '<:encoding(UTF-8)', $pic or do {
+        warn "$0 : $pic introuvable, figure omise\n";
+        return ();
+    };
+    my @l = <$f>;
+    close $f;
+    chomp @l;
+    # Les schémas ont été dessinés pour Courier (KR, KB...) : DejaVu Sans
+    # Mono, plus large, déborderait des boîtes.
+    s/\\f\[C(R|B|I|BI)\]/\\f[K$1]/g, s/\\f\(C(R|B|I)/\\f[K$1]/g for @l;
+    (my $cap = enligne($legende, 'I')) =~ tr/"/'/;
+    s/^\.PS\b.*/.PS CAPTION "$cap"/ for @l;
+    return @l;
 }
 
 # Découpe une rangée Markdown en cellules. Un « \| » reste un caractère.
@@ -182,7 +213,12 @@ sub convertit {
 
     my $vide_para = sub {
         if (@para) {
-            push @sortie, '.PP', protege(enligne(join(' ', @para)));
+            my $texte = join(' ', @para);
+            if ($texte =~ /^!\[(.*)\]\(([^)]+)\)$/s) {
+                push @sortie, figure($1, $2);
+            } else {
+                push @sortie, '.PP', protege(enligne($texte));
+            }
             @para = ();
         }
     };
@@ -298,6 +334,7 @@ if (@ARGV < 1 || @ARGV > 2) {
     exit 1;
 }
 my ($entree, $sortie) = @ARGV;
+($DOSSIER = $entree) =~ s{/[^/]*$}{} or $DOSSIER = '.';
 
 open my $in, '<:encoding(UTF-8)', $entree or die "$0 : $entree : $!\n";
 my $md = do { local $/; <$in> };

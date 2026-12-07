@@ -29,7 +29,7 @@ pages:
 	@total=0; for md in $(BROUILLONS); do \
 	  mom=.pages/`echo $$md | tr / _ | sed 's/\.md$$/.mom/'`; \
 	  outils/md2mom.pl $$md $$mom; \
-	  n=`groff -t -mom -Kutf8 -Tps $$mom 2>/dev/null | grep -c '^%%Page:'`; \
+	  n=`groff -p -t -mom -Kutf8 -Tps $$mom 2>/dev/null | grep -c '^%%Page:'`; \
 	  printf '%-46s %4s\n' $$md $$n; \
 	  total=`expr $$total + $$n`; \
 	done; \
@@ -63,7 +63,7 @@ livre.pdf: $(LIVRE_MD) outils/md2mom.pl couverture.groff $(POLICES) Makefile
 	done > .livre/livre.mom
 	@printf '.TOC_HEADER_STRING "Table des matières"\n.TOC\n' >> .livre/livre.mom
 	preconv -e utf8 .livre/livre.mom > .livre/livre.utf8.mom
-	pdfmom -F polices -t .livre/livre.utf8.mom > $@ 2>livre.log
+	pdfmom -F polices -p -t .livre/livre.utf8.mom > $@ 2>livre.log
 	@if [ -s livre.log ]; then \
 	  echo "=== Avertissements groff ===" ; cat livre.log ; fi
 
