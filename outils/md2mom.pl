@@ -115,6 +115,92 @@ sub protege {
     return $ligne =~ /^[.']/ ? "\\&$ligne" : $ligne;
 }
 
+# Index. outils/index.txt donne les entrées et leurs motifs. Dans un bloc de
+# texte, la première occurrence de chaque entrée reçoit une marque : la ligne
+# d'entrée est coupée sur l'espace qui précède le mot, et une requête
+# « .tm1 IX… » y écrit l'entrée et le numéro de la page en cours sur la sortie
+# d'erreur. Une requête au milieu d'un paragraphe ne coupe pas la ligne
+# composée, et la page est celle où le mot est composé (sauf s'il tombe sur
+# la dernière ligne d'une page). outils/index.pl trie ensuite ces marques.
+our @INDEX;    # [entrée, motif compilé]
+sub charge_index {
+    my ($fichier) = @_;
+    open my $f, '<:encoding(UTF-8)', $fichier or return;
+    while (my $l = <$f>) {
+        chomp $l;
+        next if $l =~ /^\s*(?:#|$)/;
+        my ($entree, @autres) = map { s/^\s+|\s+$//gr } split /\|/, $l;
+        my @motifs;
+        for my $m ($entree, @autres) {
+            if ($m =~ /^`(.+)`$/) {     # commande : dans un morceau de code
+                push @motifs, '`' . quotemeta($1) . '(?=[\s`])';
+            } else {
+                my $r = $m eq $entree ? quotemeta($m) : $m;
+                push @motifs, "(?i)(?<![\\w-])(?:$r)(?:s|x)?(?![\\w-])";
+            }
+        }
+        my $motif = join '|', map { "(?:$_)" } @motifs;
+        push @INDEX, [$entree, qr/$motif/];
+    }
+}
+
+# Rend un bloc de texte Markdown en lignes groff, avec les marques d'index.
+sub texte {
+    my ($t, $base) = @_;
+    my (%pos, @entrees);
+    # Les passages en gras définissent ou mettent en avant une notion : la
+    # marque est alors « principale » (P), et l'index la garde même pour un
+    # terme cité partout.
+    my @gras = $t =~ /\*\*([^*]+)\*\*/g;
+    for my $e (@INDEX) {
+        next unless $t =~ $e->[1];
+        my $p = $-[0];
+        my $blanc = rindex(substr($t, 0, $p), ' ');
+        $p = $blanc < 0 ? 0 : $blanc;
+        my $rang = (grep { $_ =~ $e->[1] } @gras) ? "\tP" : '';
+        push @{$pos{$p}}, [$e->[0] . $rang];
+    }
+    # De la fin vers le début, pour que les positions restent justes.
+    my @marques;
+    for my $p (sort { $b <=> $a } keys %pos) {
+        my $n = @marques;
+        push @marques, [map { $_->[0] } @{$pos{$p}}];
+        my $long = substr($t, $p, 1) eq ' ' ? 1 : 0;
+        substr($t, $p, $long) = "\x{E010}$n\x{E011}";
+    }
+    my @lignes;
+    my @parts = split /\x{E010}(\d+)\x{E011}/, enligne($t, $base);
+    while (@parts) {
+        my $s = shift @parts;
+        push @lignes, protege($s) if $s ne '';
+        last unless @parts;
+        my $n = shift @parts;
+        push @lignes, marques(@{$marques[$n]});
+    }
+    return @lignes;
+}
+
+# Les requêtes qui écrivent les marques d'index : « IX entrée page [P] ».
+sub marques {
+    return () unless @_;
+    # Le numéro imprimé, comme pour la table des matières : -mom le décale
+    # de \n% (couverture, pages liminaires).
+    my @l = ('.nr md*ix \n%+\n[#PAGE_NUM_ADJ]');
+    for (@_) {
+        my ($e, $rang) = split /\t/;
+        $e =~ s/\\/\\e/g;
+        push @l, ".tm1 \"IX\t$e\t\\n[md*ix]" . ($rang ? "\t$rang" : '');
+    }
+    return @l;
+}
+
+# Un titre qui nomme une entrée en est un passage principal. La marque suit
+# le .HEADING : le titre est alors posé, sur sa page.
+sub marques_titre {
+    my ($t) = @_;
+    return marques(map { "$_->[0]\tP" } grep { $t =~ $_->[1] } @INDEX);
+}
+
 # Une image Markdown ![légende](assets/x.png) : on compose la source pic
 # voisine (assets/x.pic) à la place de son aperçu PNG. pic tourne ici, et
 # non dans groff, pour que la figure et sa légende soient mises en page
@@ -247,7 +333,7 @@ sub convertit {
             if ($texte =~ /^!\[(.*)\]\(([^)]+)\)$/s) {
                 push @sortie, figure($1, $2);
             } else {
-                push @sortie, '.PP', protege(enligne($texte));
+                push @sortie, '.PP', texte($texte);
             }
             @para = ();
         }
@@ -260,14 +346,14 @@ sub convertit {
         if ($citation) {
             # Les marques sont résolues sur la note entière, comme pour un
             # paragraphe : un italique peut enjamber deux lignes.
-            push @sortie, protege(enligne(join ' ', @cite)), '.BLOCKQUOTE OFF';
+            push @sortie, texte(join(' ', @cite)), '.BLOCKQUOTE OFF';
             @cite = ();
             $citation = 0;
         }
     };
     my $vide_item = sub {
         if (@item) {
-            push @sortie, '.ITEM', protege(enligne(join ' ', @item));
+            push @sortie, '.ITEM', texte(join ' ', @item);
             @item = ();
         }
     };
@@ -376,6 +462,7 @@ sub convertit {
             } else {
                 push @sortie, qq{.HEADING $niveau$nomme "$titre"};
             }
+            push @sortie, marques_titre($2);
         } elsif ($s =~ /^---/) {
             $vide_para->();
         } elsif ($s =~ /^\|/) {
@@ -413,8 +500,14 @@ sub convertit {
 }
 
 binmode STDERR, q{:encoding(UTF-8)};
+# --index : pose les marques d'index (voir charge_index).
+if (@ARGV && $ARGV[0] eq '--index') {
+    shift @ARGV;
+    (my $outils = $0) =~ s{[^/]*$}{};
+    charge_index($outils . 'index.txt');
+}
 if (@ARGV < 1 || @ARGV > 2) {
-    print STDERR "usage : $0 entrée.md [sortie.mom]\n";
+    print STDERR "usage : $0 [--index] entrée.md [sortie.mom]\n";
     exit 1;
 }
 my ($entree, $sortie) = @ARGV;

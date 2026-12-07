@@ -1,0 +1,122 @@
+# Termes de l'index du livre, lus par outils/md2mom.pl.
+# Une entrée par ligne. Entre accents graves : une commande, cherchée dans
+# les morceaux de code du texte (`sort -rn` compte pour sort). Sinon : une
+# notion, cherchée dans le texte, sans tenir compte de la casse, au singulier
+# ou au pluriel. Après « | », d'autres formes (expressions Perl) qui
+# renvoient à la même entrée.
+`awk` | `gawk` | `mawk`
+`bash`
+`busctl`
+`cat`
+`curl`
+`cut`
+`dash`
+`diff`
+`docker`
+`echo`
+`ed`
+`eqn`
+`eshell`
+`ex`
+`find`
+`git`
+`grap`
+`grep`
+`gropdf`
+`groff` | groff
+`head`
+`jq`
+`journalctl`
+`kill`
+`kmscon` | kmscon
+`less`
+`magit` | magit
+`make`
+`man`
+`m4`
+`mlr`
+`nmcli`
+`pic`
+`podman`
+`preconv`
+`printf`
+`ps`
+`refer`
+`rsync`
+`screen`
+`sed`
+`shellcheck`
+`soelim`
+`sort`
+`ssh`
+`stty`
+`sudo`
+`systemctl`
+`systemd` | systemd
+`tail`
+`tbl`
+`tee`
+`tmux` | tmux
+`tput`
+`tr`
+`trap`
+`tramp` | TRAMP
+`troff` | troff
+`uniq`
+`vi`
+`vim` | Vim
+`wc`
+`xargs`
+ADM-3A
+alias
+ANSI | séquences? ANSI
+Bourne shell | shell Bourne
+canonique (mode) | mode canonique
+cgroups | cgroup
+code de retour | codes de retour | codes? de sortie
+complétion
+conteneur
+contrôle des tâches | job control
+convention
+CSV
+D-Bus
+descripteur de fichier | descripteurs de fichiers
+discipline de ligne
+ECMA-48
+Emacs
+émulateur de terminal | émulateurs de terminal
+entrée standard | stdin
+environnement (variable d') | variables? d'environnement
+expansion
+expression régulière | expressions régulières | regex
+filtre
+fork | fork\(\)
+groupe de processus | groupes de processus
+here-document | here-doc
+historique
+JSON
+Kernighan
+LSP | Language Server Protocol
+MCP | Model Context Protocol
+-mom | paquet -mom
+ncurses | curses
+PATH
+philosophie Unix
+pipeline
+POSIX
+processus
+pseudo-terminal | pty | pseudo-terminaux
+Readline
+redirection
+sortie d'erreur | stderr
+sortie standard | stdout
+session
+signal | SIGINT | SIGTERM | SIGHUP | SIGKILL
+séquence d'échappement | séquences d'échappement
+télétype | téléscripteur | télétypes
+terminfo
+termios
+tty
+tube
+UTF-8 | Unicode
+VT100

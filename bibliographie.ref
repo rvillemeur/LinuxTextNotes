@@ -1,0 +1,239 @@
+%A Alfred V. Aho
+%A Brian W. Kernighan
+%A Peter J. Weinberger
+%T The AWK Programming Language
+%O Deuxième édition.
+%I Addison-Wesley
+%C Boston
+%D 2023
+
+%A Linus Åkesson
+%T The TTY demystified
+%D 2008
+%u https://www.linusakesson.net/programming/tty/
+
+%A Dylan Araps
+%T Writing a TUI in BASH
+%u https://github.com/dylanaraps/writing-a-tui-in-bash
+
+%A W. Brian Arthur
+%T Competing Technologies, Increasing Returns, and Lock-In by Historical Events
+%J The Economic Journal
+%V 99
+%N 394
+%D 1989
+%P 116-131
+
+%A Jon Bentley
+%A Brian W. Kernighan
+%T GRAP: A Language for Typesetting Graphs
+%R Rapport technique CSTR nº 114
+%I AT&T Bell Laboratories
+%C Murray Hill
+%D 1984
+
+%A Scott Chacon
+%A Ben Straub
+%T Pro Git
+%O Deuxième édition. Traduction française libre sur git-scm.com/book/fr.
+%I Apress
+%C New York
+%D 2014
+
+%A Jonathan Corbet
+%A Alessandro Rubini
+%A Greg Kroah-Hartman
+%T Linux Device Drivers
+%O Troisième édition.
+%I O'Reilly
+%C Sebastopol
+%D 2005
+
+%A Paul A. David
+%T Clio and the Economics of QWERTY
+%J The American Economic Review
+%V 75
+%N 2
+%D 1985
+%P 332-337
+
+%A Thomas E. Dickey
+%T XTerm Control Sequences
+%u https://invisible-island.net/xterm/ctlseqs/ctlseqs.html
+
+%A Dale Dougherty
+%A Tim O'Reilly
+%T Unix Text Processing
+%I Hayden Books
+%C Indianapolis
+%D 1987
+
+%A Dale Dougherty
+%A Arnold Robbins
+%T sed & awk
+%O Deuxième édition.
+%I O'Reilly
+%C Sebastopol
+%D 1997
+
+%Q Ecma International
+%T ECMA-48: Control Functions for Coded Character Sets
+%O Cinquième édition.
+%I Ecma International
+%C Genève
+%D 1991
+
+%Q Free Software Foundation
+%T GNU Coding Standards
+%u https://www.gnu.org/prep/standards/
+
+%A Brian Fox
+%A Chet Ramey
+%T Bash Reference Manual
+%I Free Software Foundation
+%u https://www.gnu.org/software/bash/manual/
+
+%A Jeffrey E. F. Friedl
+%T Mastering Regular Expressions
+%O Troisième édition.
+%I O'Reilly
+%C Sebastopol
+%D 2006
+
+%A Simson Garfinkel
+%A Daniel Weise
+%A Steven Strassmann
+%T The UNIX-Haters Handbook
+%I IDG Books
+%C San Mateo
+%D 1994
+
+%A freedesktop.org
+%T D-Bus Specification
+%u https://dbus.freedesktop.org/doc/dbus-specification.html
+
+%Q IEEE et The Open Group
+%T POSIX.1-2017 (IEEE Std 1003.1-2017)
+%O Volumes Base Definitions (Utility Conventions) et Shell and Utilities (Shell Command Language).
+%D 2018
+%u https://pubs.opengroup.org/onlinepubs/9699919799/
+
+%A Brian W. Kernighan
+%T A TROFF Tutorial
+%I Bell Laboratories
+%C Murray Hill
+%D 1978
+
+%A Brian W. Kernighan
+%T PIC: A Graphics Language for Typesetting
+%R Rapport technique CSTR nº 116
+%I AT&T Bell Laboratories
+%C Murray Hill
+%D 1984
+
+%A Brian W. Kernighan
+%A Lorinda L. Cherry
+%T A System for Typesetting Mathematics
+%J Communications of the ACM
+%V 18
+%N 3
+%D 1975
+%P 151-157
+
+%A Brian W. Kernighan
+%A Rob Pike
+%T The Unix Programming Environment
+%I Prentice Hall
+%C Englewood Cliffs
+%D 1984
+
+%A Xah Lee
+%T History of vi Keys
+%u http://xahlee.info/kbd/history_of_vi_keys.html
+
+%A Werner Lemberg
+%A G. Branden Robinson
+%T The GNU Troff Manual
+%O Version 1.23.0.
+%I Free Software Foundation
+%D 2023
+%u https://www.gnu.org/software/groff/manual/
+
+%A Michael E. Lesk
+%T Tbl: A Program to Format Tables
+%R Rapport technique CSTR nº 49
+%I Bell Laboratories
+%C Murray Hill
+%D 1976
+
+%A Michael E. Lesk
+%T Some Applications of Inverted Indexes on the UNIX System
+%R Rapport technique CSTR nº 69
+%I Bell Laboratories
+%C Murray Hill
+%D 1978
+
+%A Microsoft
+%T Language Server Protocol Specification
+%u https://microsoft.github.io/language-server-protocol/
+
+%T Model Context Protocol Specification
+%u https://modelcontextprotocol.io/
+
+%A Joseph F. Ossanna
+%T NROFF/TROFF User's Manual
+%R Rapport technique CSTR nº 54
+%I Bell Laboratories
+%C Murray Hill
+%D 1976
+
+%A Aanand Prasad
+%A Ben Firshman
+%A Carl Tashian
+%A Eva Parish
+%T Command Line Interface Guidelines
+%u https://clig.dev/
+
+%A Eric S. Raymond
+%T The Art of Unix Programming
+%I Addison-Wesley
+%C Boston
+%D 2003
+
+%A Arnold Robbins
+%A Nelson H. F. Beebe
+%T Classic Shell Scripting
+%I O'Reilly
+%C Sebastopol
+%D 2005
+
+%A Peter Schaffter
+%T mom: Documentation
+%u https://www.schaffter.ca/mom/momdoc/toc.html
+
+%A Ankur Sethi
+%T I can't type Hindustani into my terminal emulator, and that makes me very sad
+%D 2026
+%u https://ankursethi.com/blog/terminal-emulators-complex-scripts/
+
+%A William Shotts
+%T The Linux Command Line
+%O Deuxième édition. Libre sur linuxcommand.org.
+%I No Starch Press
+%C San Francisco
+%D 2019
+
+%A Richard M. Stallman
+%T EMACS: The Extensible, Customizable Self-Documenting Display Editor
+%R AI Memo 519a
+%I MIT Artificial Intelligence Laboratory
+%C Cambridge
+%D 1981
+
+%A Paul Flo Williams
+%T A parser for DEC's ANSI-compatible video terminals
+%u https://vt100.net/emu/dec_ansi_parser
+
+%Q Greg's Wiki
+%T BashGuide, BashFAQ, BashPitfalls
+%u https://mywiki.wooledge.org/
