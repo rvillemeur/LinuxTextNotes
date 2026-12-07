@@ -310,6 +310,11 @@ sub tableau {
     # .TS H et .TH : l'en-tête se répète si le tableau passe la page.
     push @t, '_', $rangees->($tete, 'B'), '_', '.TH';
     push @t, $rangees->($_) for @reste;
+    # Un tableau court ne se coupe pas : .ne réserve sa hauteur (rangées,
+    # filets, marge pour les cellules sur deux lignes) avant .TS. Au-delà
+    # d'une vingtaine de rangées, il passe la page avec son en-tête.
+    my $rangs = grep { !/^[._]/ } @t[6 .. $#t];
+    splice @t, 5, 0, '.ne ' . ($rangs + 3) . 'v' if $rangs <= 20;
     push @t, '_', '.TE', '.hym \\n[md*hym]u', '.hys \\n[md*hys]u',
              ".PT_SIZE $CORPS", ".AUTOLEAD $PLOMB", '.SP 0.5v';
     return @t;
@@ -339,7 +344,20 @@ sub convertit {
         }
     };
     my $vide_tableau = sub {
-        push @sortie, tableau(@tableau) if @tableau;
+        return unless @tableau;
+        my @t = tableau(@tableau);
+        # Une phrase qui annonce le tableau (« … : ») reste avec lui : la
+        # réservation .ne remonte avant son paragraphe.
+        my ($ne) = grep { $t[$_] =~ /^\.ne \d+v$/ } 0 .. $#t;
+        my ($pp) = grep { $sortie[$_] eq '.PP' } reverse 0 .. $#sortie;
+        if (defined $ne && defined $pp && $pp >= $#sortie - 12
+            && $sortie[-1] =~ /:\s*$/
+            && !grep { /^\.(?!tm1|nr md\*ix)/ } @sortie[$pp + 1 .. $#sortie]) {
+            my ($n) = $t[$ne] =~ /(\d+)/;
+            splice @sortie, $pp, 0, '.ne ' . ($n + 3) . 'v';
+            splice @t, $ne, 1;
+        }
+        push @sortie, @t;
         @tableau = ();
     };
     my $ferme_citation = sub {
