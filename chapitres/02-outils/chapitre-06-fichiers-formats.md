@@ -3,23 +3,22 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Le texte n'est pas tout : il y a des fichiers, des archives et des octets qui
-ne sont pas du texte. Et il y a l'objection sérieuse, que ce chapitre regarde
-en face — un flux d'octets porte moins d'information qu'un objet typé.
+Tout n'est pas du texte : il y a aussi des fichiers à trouver, des archives,
+des binaires. Et un flux d'octets porte moins d'information qu'un objet typé,
+ce qui a un coût que ce chapitre examine.
 
 ---
 
 ## 6.1 Fichiers, archives et binaires
 
-Le texte ne vit pas en l'air : il vit dans des fichiers, qu'il faut trouver,
-comparer, archiver, et parfois inspecter alors qu'ils ne sont pas du texte du
-tout. Cette section complète l'outillage.
+Le texte est rangé dans des fichiers, qu'il faut trouver, comparer, archiver,
+et parfois inspecter alors qu'ils ne contiennent pas de texte du tout.
 
 ### Trouver : `find`
 
 `find` parcourt une arborescence et évalue une expression sur chaque entrée.
-Il ne lit pas stdin : il produit un flux. C'est le point d'entrée de la
-plupart des pipelines qui touchent à des fichiers.
+Il ne lit pas l'entrée standard, il produit un flux : c'est le point de départ
+de la plupart des pipelines qui manipulent des fichiers.
 
 ```bash
 find /etc -type f -name '*.conf'           # par nom
@@ -37,10 +36,10 @@ find . -name '*.log' -printf '%s %p\n'     # format personnalisé
 find . -path './cache' -prune -o -print    # exclure une branche
 ```
 
-Trois points méritent plus qu'une ligne.
+Trois points demandent un peu plus d'explication.
 
-**Les actions terminales.** `find` sait exécuter lui-même, et les deux formes
-ne sont pas équivalentes :
+**Les actions.** `find` peut exécuter lui-même une commande, sous deux formes
+qui ne sont pas équivalentes :
 
 ```bash
 find . -name '*.tmp' -exec rm {} \;        # un processus rm par fichier
@@ -48,12 +47,13 @@ find . -name '*.tmp' -exec rm {} +         # regroupe, comme xargs
 find . -name '*.tmp' -print0 | xargs -0 rm # équivalent, avec parallélisme possible
 ```
 
-La forme `+` regroupe les arguments comme `xargs` et doit être préférée à `\;`
-dès qu'il y a plus d'une poignée de fichiers. Et `-execdir` exécute depuis le
-répertoire du fichier, ce qui évite une classe d'attaques par lien symbolique.
+La forme `+` regroupe les arguments comme `xargs`, et il faut la préférer à
+`\;` dès qu'il y a plus de quelques fichiers. `-execdir` exécute la commande
+depuis le répertoire du fichier, ce qui évite certaines attaques par lien
+symbolique.
 
-**Le format de `-printf`.** C'est la façon de faire produire à `find` du texte
-exploitable directement :
+**Le format de `-printf`.** Il fait produire à `find` un texte directement
+exploitable :
 
 ```
 $ find . -maxdepth 1 -name '*.txt' -printf '%s %p\n' | sort -rn | head -3
@@ -62,36 +62,35 @@ $ find . -maxdepth 1 -name '*.txt' -printf '%s %p\n' | sort -rn | head -3
 22 ./e2.txt
 ```
 
-`%s` la taille, `%p` le chemin, `%T@` la date en secondes, `%u` le
-propriétaire, `%m` les permissions en octal. Avec `-printf`, `find` devient un
-producteur de table et le reste du pipeline fait l'analyse.
+`%s` donne la taille, `%p` le chemin, `%T@` la date en secondes, `%u` le
+propriétaire, `%m` les permissions en octal. `find` produit alors une table,
+et le reste du pipeline l'analyse.
 
-**L'ordre des opérateurs.** L'expression de `find` est booléenne, avec `-a`
-implicite, `-o` pour le ou, `!` pour la négation et des parenthèses à
-échapper. Comme `-print` est une action qui rend vrai, l'ordre change le
-résultat :
+**L'ordre des opérateurs.** L'expression de `find` est booléenne : `-a` est
+implicite, `-o` signifie « ou », `!` la négation, et les parenthèses doivent
+être échappées. Comme `-print` est une action qui renvoie vrai, l'ordre change
+le résultat :
 
 ```bash
 find . -name '*.c' -o -name '*.h' -print       # n'affiche que les .h
 find . \( -name '*.c' -o -name '*.h' \) -print # affiche les deux
 ```
 
-C'est le bogue le plus courant de `find`, et il est silencieux.
+C'est l'erreur la plus courante avec `find`, et rien ne la signale.
 
 > **Note.** `-size` arrondit à l'unité supérieure. `find . -size -1k` ne
-> renvoie rien même sur un fichier de six octets, parce que six octets occupent
-> « un bloc de 1 Kio », qui n'est pas strictement inférieur à 1. Vérifié sur le
-> conteneur de rédaction. Pour raisonner en octets exacts, il faut
-> `-size -1024c`.
+> renvoie rien, même pour un fichier de six octets, parce que six octets
+> occupent « un bloc de 1 Kio », qui n'est pas strictement inférieur à 1. Pour
+> raisonner en octets exacts, il faut écrire `-size -1024c`.
 
 `locate` et `plocate` répondent à la même question en consultant une base de
-données reconstruite périodiquement : instantané mais potentiellement périmé.
-`which`, `type` et `command -v` cherchent dans `PATH`, ce qui est une question
-différente, traitée dans la première partie.
+données reconstruite régulièrement : la réponse est instantanée, mais peut
+être périmée. `which`, `type` et `command -v` cherchent dans `PATH`, ce qui
+est une autre question, traitée dans la première partie.
 
 ### Comparer : `diff`, `comm`, `cmp`
 
-Trois outils pour trois questions distinctes.
+Chacun de ces trois outils répond à une question différente.
 
 `diff` répond à « quelles modifications transforment A en B ? » :
 
@@ -116,11 +115,11 @@ diff <(sort a.txt) <(sort b.txt)           # comparer après tri
 patch -p1 < correctif.patch                # appliquer
 ```
 
-Le format unifié de `diff` est l'un des formats de texte les plus importants
-de l'informatique : c'est celui de `patch`, de `git`, des revues de code et
-des listes de diffusion du noyau depuis trente ans. Un format texte, lisible
-par un humain et traitable par un programme, qui a survécu à tous ses
-concurrents binaires.
+Le format unifié de `diff` est l'un des formats texte les plus utilisés en
+informatique : c'est celui de `patch`, de `git`, des revues de code, et des
+listes de diffusion du noyau depuis trente ans. Il se lit facilement et se
+traite aussi bien par programme, et il est toujours là alors que bien des
+formats binaires ont disparu.
 
 `comm` répond à « qu'ont-ils en commun ? », sur deux fichiers **triés**, en
 trois colonnes : propre à A, propre à B, commun.
@@ -136,9 +135,9 @@ comm -23 a.txt b.txt      # seulement celles propres à A
 comm -13 a.txt b.txt      # seulement celles propres à B
 ```
 
-Les chiffres suppriment des colonnes, ce qui donne les trois opérations
-d'ensemble : intersection, différence, différence inverse. C'est plus rapide
-et plus clair qu'un `grep -vf`.
+Les options numériques masquent des colonnes, ce qui donne les trois
+opérations d'ensemble : intersection, différence, différence inverse. C'est
+plus rapide et plus clair qu'un `grep -vf`.
 
 `cmp` répond à « sont-ils identiques, octet pour octet ? » et s'arrête à la
 première différence :
@@ -150,16 +149,16 @@ $ echo $?
 1
 ```
 
-Sur deux fichiers binaires de plusieurs gigaoctets, `cmp -s` est la bonne
-réponse — `diff` essaierait de calculer un plus long sous-ensemble commun et y
-passerait la journée.
+Sur deux fichiers binaires de plusieurs gigaoctets, c'est `cmp -s` qu'il faut
+utiliser : `diff` essaierait de calculer la plus longue sous-suite commune et
+y passerait la journée.
 
 ### Archiver et comprimer
 
-Unix sépare deux opérations que les formats Windows réunissent : **archiver**
-— mettre plusieurs fichiers dans un seul — et **comprimer** — réduire la
-taille d'un flux. `tar` archive, `gzip`, `xz` et `zstd` compriment, et le tube
-les relie.
+Unix sépare deux opérations que les formats courants sous Windows réunissent :
+**archiver**, c'est-à-dire réunir plusieurs fichiers en un seul, et
+**comprimer**, c'est-à-dire réduire la taille d'un flux. `tar` archive ;
+`gzip`, `xz` et `zstd` compriment ; le tube les relie.
 
 ```bash
 tar -cf archive.tar repertoire/            # archiver, sans compression
@@ -179,23 +178,22 @@ A
 B
 ```
 
-`tar` lit et écrit sur stdin et stdout, ce qui est la propriété qui lui donne
-tout son intérêt. Copier une arborescence vers une autre machine sans fichier
-intermédiaire, par exemple :
+`tar` sait lire l'entrée standard et écrire sur la sortie standard, et c'est
+ce qui le rend si utile. Par exemple, pour copier une arborescence vers une
+autre machine sans fichier intermédiaire :
 
 ```bash
 tar -cf - repertoire/ | ssh distant 'tar -xf - -C /destination'
 ```
 
-Ou sauvegarder en comprimant et en chiffrant à la volée :
+Ou pour sauvegarder en comprimant et en chiffrant au passage :
 
 ```bash
 tar -cf - /home/alice | zstd -19 | gpg -c > sauvegarde.tar.zst.gpg
 ```
 
-Chaque étage est un programme qui ne connaît pas les autres. Le même principe
-que dans la première partie, appliqué à des octets qui ne sont plus du
-texte.
+Aucun de ces programmes ne connaît les autres. C'est le principe vu dans la
+première partie, appliqué à des octets qui ne sont plus du texte.
 
 | Compresseur | Compromis |
 |---|---|
@@ -205,8 +203,8 @@ texte.
 | `zstd` | rapide à la compression et à la décompression, compact ; le choix actuel |
 | `lz4` | extrêmement rapide, compression faible ; pour un flux en direct |
 
-Les versions `z` des outils texte évitent de décomprimer à la main :
-`zgrep`, `zless`, `zcat`, `zdiff`, et leurs équivalents `xz` et `zstd`.
+Les variantes `z` des outils texte évitent de décomprimer à la main : `zgrep`,
+`zless`, `zcat`, `zdiff`, et leurs équivalents pour `xz` et `zstd`.
 
 ```bash
 zgrep "ERREUR" /var/log/journal-*.gz       # chercher dans les journaux archivés
@@ -215,11 +213,11 @@ zstdcat sauvegarde.zst | tar -tf -         # lister sans décomprimer sur disque
 
 ### Inspecter un binaire
 
-Trois outils lisent ce qui n'est pas du texte, et chacun est l'outil de
-diagnostic d'une situation précise.
+Trois outils permettent de lire ce qui n'est pas du texte, chacun pour un
+usage précis.
 
-`od`, l'historique POSIX, est le meilleur pour voir les caractères
-invisibles :
+`od`, l'outil historique de POSIX, est le plus pratique pour voir les
+caractères invisibles :
 
 ```
 $ printf 'a\tb\r\n' | od -c
@@ -249,11 +247,11 @@ xxd fichier > dump.hex       # extraire
 xxd -r dump.hex > fichier    # reconstruire après édition
 ```
 
-L'aller-retour `xxd` / `xxd -r` est la façon la plus simple de modifier un
-octet dans un fichier binaire avec un éditeur de texte.
+L'aller-retour `xxd` puis `xxd -r` est la façon la plus simple de modifier un
+octet d'un fichier binaire avec un éditeur de texte.
 
-`strings` extrait les suites de caractères imprimables d'un binaire. C'est le
-premier réflexe face à un fichier inconnu :
+`strings` extrait d'un binaire les suites de caractères imprimables. C'est le
+premier réflexe devant un fichier inconnu :
 
 ```bash
 strings executable | grep -i version
@@ -261,12 +259,7 @@ strings document.pdf | less
 strings -n 8 fichier.bin | sort -u
 ```
 
-> **Note.** `strings` appartient à `binutils`, installé dans le conteneur de
-> rédaction pour la relecture. Les trois exemples ci-dessus ont été exécutés
-> avec GNU strings 2.46.1 sur un binaire réel, et leur sortie est celle qui
-> est décrite.
-
-Et `file` donne le type d'un fichier d'après son contenu — pas d'après son
+`file` donne le type d'un fichier d'après son contenu, et non d'après son
 extension, qui n'est qu'une convention sous Unix :
 
 ```bash
@@ -277,8 +270,8 @@ file -z archive.gz           # regarder à l'intérieur de la compression
 
 ### Les métadonnées
 
-Les métadonnées de fichiers sont elles aussi exposées comme du texte, ce qui
-les rend exploitables par les mêmes outils :
+Les métadonnées des fichiers sont elles aussi disponibles sous forme de texte,
+et donc exploitables avec les mêmes outils :
 
 ```
 $ stat -c '%s %n %U %a' A
@@ -293,73 +286,70 @@ df -h                            # espace libre par système de fichiers
 lsof -p $$                       # fichiers ouverts par un processus
 ```
 
-Le `-c` de `stat` est un format, comme celui de `find -printf` : c'est encore
-une fois un outil qui accepte de produire exactement le texte dont le pipeline
-a besoin. Cette régularité n'est pas un hasard — c'est la conséquence du choix
-de l'interface texte, qui oblige chaque outil à offrir un moyen de formater sa
-sortie.
+L'option `-c` de `stat` prend un format, comme `find -printf`. Beaucoup
+d'outils offrent ainsi un moyen de mettre en forme leur sortie, parce que
+leurs auteurs savaient qu'elle serait lue par d'autres programmes.
 
 ---
 
-## 6.2 Texte contre objets : la comparaison honnête
+## 6.2 Le texte et les objets typés
 
-Il est temps de regarder l'objection en face, parce qu'elle est sérieuse et
-qu'un livre qui la contournerait ne vaudrait pas la lecture.
+Les objets typés, comme ceux de PowerShell, transportent plus d'information
+qu'un flux de texte. Voyons ce que coûte le texte, et ce que chaque approche
+apporte.
 
-### Le coût réel du texte
+### Ce que coûte le texte
 
-Reprenons le pipeline de la section *Le texte comme interface commune* :
+Reprenons un pipeline du chapitre *Le texte, les filtres et les motifs* :
 
 ```bash
 awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -10
 ```
 
 Combien de fois ces données sont-elles analysées ? `awk` découpe chaque ligne
-en champs, puis réassemble du texte. `sort` relit ce texte et le découpe à
-nouveau pour comparer. `uniq -c` le relit. `sort -rn` le relit et convertit en
-nombres. `head` le relit. Cinq analyses pour une donnée qui n'a jamais changé
-de nature.
+en champs, puis produit du texte. `sort` relit ce texte et le découpe à
+nouveau pour comparer. `uniq -c` le relit. `sort -rn` le relit et le convertit
+en nombres. `head` le relit. Cinq analyses, pour des données qui n'ont pas
+changé de nature.
 
-Et ce n'est pas que du temps perdu. Quatre problèmes bien réels en découlent.
+Le temps perdu n'est pas le seul problème. Quatre autres en découlent.
 
 **Les types sont perdus à chaque étage.** `sort` ne sait pas que la troisième
 colonne est un nombre : il faut le lui dire avec `-n`. Si on l'oublie, le tri
-est faux et rien ne proteste. Le fameux `10 < 9` de la section *Les filtres,
-un par un* n'est pas une bizarrerie de `sort` : c'est la conséquence directe
-de ce qu'un flux de texte ne porte pas de type.
+est faux et rien ne le signale. Le `10` placé avant `9` de la section *Trier :
+`sort`* n'est pas une bizarrerie de `sort` : un flux de texte ne porte
+simplement pas de type.
 
-**La structure est une convention, pas une garantie.** « Le champ 11 est
-l'adresse IP » est vrai jusqu'au jour où le format du journal change, où une
+**La structure est une convention, sans garantie.** « Le champ 11 est
+l'adresse IP » reste vrai jusqu'au jour où le format du journal change, où une
 ligne contient un espace de plus, où un nom d'utilisateur contient un espace.
-Rien ne vérifie cette hypothèse ; le pipeline donne simplement un résultat
-faux. Le CSV à guillemets de la section *Les expressions régulières* en est
-l'illustration canonique : le texte
-*ressemble* à une table, il n'en est pas une.
+Rien ne vérifie cette hypothèse, et le pipeline donne simplement un résultat
+faux. Le CSV à guillemets de la section *Ce qu'une expression régulière ne
+peut pas faire* en est l'exemple classique : le texte *ressemble* à une table,
+mais n'en est pas une.
 
-**Les caractères spéciaux cassent tout.** Un nom de fichier contenant un
-espace, un saut de ligne ou un guillemet casse tout pipeline naïf. C'est
-pourquoi `find -print0` et `xargs -0` existent, et pourquoi `IFS` est la
-variable la plus dangereuse de bash. Le séparateur fait partie des données, et
-rien ne protège le séparateur.
+**Les caractères spéciaux cassent les pipelines.** Un nom de fichier contenant
+un espace, un saut de ligne ou un guillemet suffit à casser un pipeline écrit
+sans précaution. C'est pour cela que `find -print0` et `xargs -0` existent, et
+que `IFS` est la variable la plus dangereuse de bash : le séparateur peut
+apparaître dans les données, et rien ne le protège.
 
-**L'encodage n'est pas dans le flux.** Un fichier ne dit pas s'il est en UTF-8
-ou en Latin-1 ; `file` devine et `iconv` convertit, mais aucun des deux ne
-*sait*. C'est l'information manquante par excellence.
+**L'encodage n'est pas dans le flux.** Un fichier n'indique pas s'il est en
+UTF-8 ou en Latin-1 ; `file` devine et `iconv` convertit, mais aucun des deux
+ne le *sait*.
 
-### Ce que PowerShell fait réellement mieux
+### Ce qu'apporte PowerShell
 
-Windows PowerShell, sorti en 2006, a pris le problème dans l'autre sens : son
-pipeline transporte des **objets .NET**, pas du texte. Il faut reconnaître ce
-que cela règle.
+Windows PowerShell, sorti en 2006, a pris le problème à l'inverse : son
+pipeline transporte des **objets .NET**, et non du texte.
 
 ```powershell
 Get-Process | Where-Object { $_.CPU -gt 100 } | Sort-Object WorkingSet -Descending
 ```
 
-Il n'y a ici aucune analyse de texte. `CPU` est un nombre parce que c'est un
-nombre, `WorkingSet` se trie numériquement sans qu'on le demande, et le nom du
-champ ne dépend pas de sa position dans un affichage. Quatre avantages
-concrets :
+Il n'y a ici aucune analyse de texte. `CPU` est un nombre, `WorkingSet` se
+trie numériquement sans qu'on le demande, et le nom du champ ne dépend pas de
+sa position à l'affichage. Cela apporte quatre avantages concrets :
 
 1. **pas de réanalyse** : les données traversent le pipeline sous leur forme
    native ;
@@ -371,51 +361,50 @@ concrets :
    objet, ce qui remplace la lecture d'une page de manuel pour savoir que
    l'adresse est en colonne 11.
 
-Ce dernier point est le plus fort et le moins souvent cité. Sous Unix, savoir
-quel champ contient quoi suppose de lire la documentation de la commande
-productrice — ou, plus souvent, de regarder la sortie et de compter sur ses
-doigts. Un objet typé se décrit lui-même.
+Ce dernier point est sans doute le plus important, et le moins souvent cité.
+Sous Unix, pour savoir quel champ contient quoi, il faut lire la documentation
+de la commande, ou plus souvent regarder sa sortie et compter les colonnes. Un
+objet typé se décrit lui-même.
 
-### Ce que le texte fait réellement mieux
+### Ce qu'apporte le texte
 
-L'avantage inverse est d'une autre nature, et il est plus difficile à voir
-parce qu'il ne se manifeste pas dans un exemple mais dans la durée.
+Les avantages du texte sont d'une autre nature : ils se voient moins sur un
+exemple que sur la durée.
 
-**Aucun accord préalable n'est nécessaire.** Pour qu'un outil entre dans un
-pipeline PowerShell de plein droit, il doit produire des objets .NET, donc
-connaître .NET, donc être écrit pour cet écosystème. Pour entrer dans un
-pipeline Unix, il faut savoir écrire sur stdout. C'est pourquoi `jq`, écrit en
-2012, se branche derrière `curl`, publié sous ce nom en 1998, sans que ni
-l'un ni l'autre n'ait été modifié.
+**Aucun accord préalable n'est nécessaire.** Pour s'intégrer pleinement à un
+pipeline PowerShell, un outil doit produire des objets .NET, donc être écrit
+pour cet environnement. Pour entrer dans un pipeline Unix, il suffit d'écrire
+sur la sortie standard. C'est pourquoi `jq`, écrit en 2012, se branche
+derrière `curl`, publié sous ce nom en 1998, sans que l'un ou l'autre ait été
+modifié.
 
-**La compatibilité se compte en décennies.** Un script `awk` de 1985 tourne
-aujourd'hui. Le format `diff` unifié de 1990 est celui de `git`. `grep`
-accepte les mêmes options qu'il acceptait il y a quarante ans. Cette stabilité
-n'est pas de la sentimentalité : elle est la conséquence du fait qu'il n'y a
-pas d'interface typée à faire évoluer, donc rien à casser. Un format d'objets,
-lui, a des versions, et des versions ont des incompatibilités.
+**La compatibilité se compte en décennies.** Un script `awk` de 1985
+fonctionne aujourd'hui. Le format `diff` unifié de 1990 est celui de `git`.
+`grep` accepte les mêmes options qu'il y a quarante ans. Comme il n'y a pas
+d'interface typée à faire évoluer, il n'y a rien à casser. Un format d'objets
+a des versions, et les versions ont des incompatibilités.
 
-**Le débogage est trivial.** On peut toujours insérer `| tee /tmp/etape3 |` au
-milieu d'un pipeline et regarder ce qui passe, avec un éditeur de texte. Un
-pipeline d'objets demande un inspecteur.
+**Le débogage est simple.** On peut toujours insérer `| tee /tmp/etape3 |` au
+milieu d'un pipeline et regarder ce qui passe avec un éditeur de texte. Un
+pipeline d'objets demande un outil d'inspection.
 
-**N'importe quel langage participe.** Un programme de dix lignes en Python, en
-Rust, en Go ou en bash qui lit stdin et écrit stdout est un citoyen de plein
-droit du pipeline. Il n'y a ni SDK, ni déclaration, ni enregistrement.
+**N'importe quel langage convient.** Un programme de dix lignes en Python, en
+Rust, en Go ou en bash qui lit l'entrée standard et écrit sur la sortie
+standard s'insère dans un pipeline comme n'importe quelle commande, sans SDK,
+sans déclaration, sans enregistrement.
 
-### La réponse moderne : des analyseurs dans le pipeline
+### Des analyseurs dans le pipeline
 
-La position défendue par ce livre n'est pas que le texte brut suffise à tout.
-Elle est que l'interface texte, parce qu'elle est minimale, **permet d'ajouter
-les formats structurés après coup** — ce qu'un pipeline typé ne permet pas,
-puisque son type est décidé à l'avance.
+Le texte brut ne suffit pas à tout. Mais comme l'interface est minimale, on
+peut lui ajouter des formats structurés après coup, alors que le type d'un
+pipeline d'objets est fixé à l'avance.
 
-C'est exactement ce qui s'est produit. Depuis une quinzaine d'années, des
-outils apportent au pipeline Unix le typage qui lui manquait, un format à la
-fois, sans rien changer au tube.
+C'est ce qui s'est passé depuis une quinzaine d'années : des outils ont
+apporté des types au pipeline Unix, un format après l'autre, sans rien changer
+au tube.
 
-**`jq` pour JSON.** C'est devenu l'outil indispensable, parce que JSON est
-devenu le format de sortie de toutes les commandes modernes.
+**`jq` pour JSON.** Il est devenu indispensable, parce que beaucoup de
+commandes récentes produisent du JSON.
 
 ```
 $ lsblk -J -o NAME,SIZE | jq -r '.blockdevices[] | "\(.name) \(.size)"'
@@ -430,13 +419,13 @@ curl -s https://api.exemple.org/v1/objets \
 echo '[{"a":1,"b":"x"},{"a":2,"b":"y"}]' | jq -r '.[] | [.a,.b] | @csv'
 ```
 
-Noter le passage de relais : `jq` analyse le JSON — vraie analyse, pas regex —
-en extrait des champs typés, puis **repasse au texte** avec `@tsv` ou `@csv`
-pour que `sort`, `awk` et `column` reprennent la main. Le pipeline est typé là
-où il doit l'être, et plat ailleurs.
+`jq` analyse vraiment le JSON, sans expression régulière, en extrait des
+champs typés, puis **revient au texte** avec `@tsv` ou `@csv` pour passer la
+main à `sort`, `awk` et `column`. Le pipeline n'est typé que là où c'est
+nécessaire.
 
-**`mlr` (Miller) pour CSV, TSV et JSON.** Miller est, littéralement, `awk`,
-`cut`, `sort` et `join` réécrits pour des enregistrements nommés :
+**`mlr` (Miller) pour CSV, TSV et JSON.** Miller reprend `awk`, `cut`, `sort`
+et `join` pour des enregistrements dont les champs ont un nom :
 
 ```bash
 mlr --icsv --opprint cat donnees.csv
@@ -446,16 +435,15 @@ mlr --icsv join -j id -f clients.csv commandes.csv
 ```
 
 Les champs sont désignés par leur **nom**, les guillemets du CSV sont gérés
-correctement, et la jointure ne demande pas de tri. C'est la réponse directe
-au point faible nº 2 de la section précédente.
+correctement, et la jointure ne demande pas de tri. Le problème de la
+structure implicite, décrit plus haut, disparaît.
 
 **`yq` pour YAML**, avec la syntaxe de `jq` ; **`xmlstarlet`** pour XML ;
 **`xsv`** et **`csvkit`** pour les gros CSV ; **`dasel`** pour plusieurs
 formats à la fois.
 
-**`nushell` pour aller au bout de l'idée.** Nushell est un shell dont le
-pipeline transporte des tables typées — l'approche PowerShell, appliquée à
-Unix :
+**`nushell` pour aller plus loin.** Nushell est un shell dont le pipeline
+transporte des tables typées : l'approche de PowerShell, appliquée à Unix.
 
 ```nu
 ls | where size > 1mb | sort-by modified | first 5
@@ -463,14 +451,14 @@ open donnees.csv | group-by ville | transpose ville lignes
 sys | get host.name
 ```
 
-Il sait lire du JSON, du CSV, du TOML, du YAML et du SQLite comme des tables,
-et il sait appeler les commandes externes en convertissant leur texte. C'est,
-de loin, la tentative la plus sérieuse, et elle mérite d'être essayée.
+Il lit du JSON, du CSV, du TOML, du YAML et du SQLite sous forme de tables, et
+sait appeler les commandes externes en convertissant leur texte. C'est la
+tentative la plus aboutie dans cette direction.
 
-### Le verdict
+### Les deux approches
 
-Le choix n'est pas entre deux philosophies dont l'une aurait raison. C'est un
-arbitrage entre deux propriétés qui ne peuvent pas coexister complètement.
+Aucune des deux approches n'a raison contre l'autre : chacune privilégie une
+propriété au détriment d'une autre.
 
 | | Pipeline de texte | Pipeline d'objets |
 |---|---|---|
@@ -482,26 +470,18 @@ arbitrage entre deux propriétés qui ne peuvent pas coexister complètement.
 | Compatibilité dans le temps | des décennies | liée à une plateforme |
 | Débogage | lecture directe | outil dédié |
 
-La position du texte se résume ainsi : **il est moins bon pour chaque tâche
-prise séparément, et meilleur pour l'ensemble des tâches qu'on n'avait pas
-prévues.** Un pipeline typé est plus sûr sur le travail qu'il a été conçu pour
-faire ; un pipeline de texte accepte le travail auquel personne n'avait pensé,
-avec un outil que personne n'avait écrit.
+Un pipeline typé est plus sûr pour le travail en vue duquel il a été conçu. Un
+pipeline de texte accepte un travail que personne n'avait prévu, avec un outil
+que personne n'avait écrit.
 
-Et la pratique recommandée découle de l'analyse : garder l'interface minimale
-comme **colle**, et utiliser un analyseur réel **à chaque fois que le format
-en a un**. Du JSON se lit avec `jq`, pas avec `grep`. Du CSV à guillemets se
-lit avec `mlr`, pas avec `cut`. Du XML se lit avec `xmlstarlet`, pas avec
-`sed`. Le texte reste la langue commune entre les étages ; il n'a pas à être
-le format de travail à l'intérieur de chaque étage.
+En pratique, on garde le texte pour relier les étages, et on utilise un vrai
+analyseur dès que le format en a un : du JSON se lit avec `jq` plutôt qu'avec
+`grep`, du CSV à guillemets avec `mlr` plutôt qu'avec `cut`, du XML avec
+`xmlstarlet` plutôt qu'avec `sed`. Le texte sert de langue commune entre les
+étages, sans être forcément le format de travail à l'intérieur de chacun.
 
-> **Note.** Les exemples `jq` ont été exécutés avec jq 1.8.1, ceux de `mlr`
-> avec mlr 6.13.0 et ceux de `xmlstarlet` avec xmlstarlet 1.7.0, tous deux
-> installés dans le conteneur de rédaction pour la relecture. Seul `nu` reste
-> absent, et ce qui le concerne vient de sa documentation.
->
-> Un détail mesuré au passage : `mlr --icsv join …` rend du DKVP, pas du CSV.
-> `--icsv` ne fixe que le format d'entrée ; il faut `--c2c`, ou `--ocsv`, pour
-> obtenir du CSV en sortie.
+> **Note.** `mlr --icsv join …` produit du DKVP, et non du CSV : `--icsv` ne
+> fixe que le format d'entrée. Pour obtenir du CSV en sortie, il faut `--c2c`
+> ou `--ocsv`.
 
 ---

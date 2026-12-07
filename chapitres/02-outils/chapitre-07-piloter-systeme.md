@@ -643,12 +643,12 @@ dconf dump /org/gnome/desktop/ > sauvegarde.ini     # exporter en texte
 dconf load /org/gnome/desktop/ < sauvegarde.ini     # réimporter
 ```
 
-La comparaison est instructive, et elle rejoint la section *Texte contre
-objets : la comparaison honnête*. `dconf` est plus rapide qu'un fichier
-`.ini`, il notifie les changements, il valide les types grâce à un schéma. Il
-est techniquement meilleur. Mais il faut `dconf dump` pour regarder ce qu'il
-contient, et un `diff` entre deux machines demande deux exports. Le fichier
-texte de KDE est plus lent et moins sûr ; il est inspectable avec `cat`.
+La comparaison est instructive, et elle rejoint la section *Le texte et les
+objets typés*. `dconf` est plus rapide qu'un fichier `.ini`, il notifie les
+changements, il valide les types grâce à un schéma. Il est techniquement
+meilleur. Mais il faut `dconf dump` pour regarder ce qu'il contient, et un
+`diff` entre deux machines demande deux exports. Le fichier texte de KDE est
+plus lent et moins sûr ; il est inspectable avec `cat`.
 
 Et le reste du bureau se pilote aussi :
 
@@ -737,7 +737,7 @@ busctl --user monitor org.kde.KWin    # observer un service précis
 ```
 
 `busctl introspect` est l'équivalent, pour D-Bus, du `Get-Member` de
-PowerShell cité à la section *Texte contre objets : la comparaison honnête* :
+PowerShell cité à la section *Le texte et les objets typés* :
 une interface qui se décrit elle-même, consultable depuis un terminal. La
 différence avec un pipeline d'objets est que l'introspection porte ici sur un
 **service**, pas sur une donnée en transit.
@@ -1313,8 +1313,8 @@ sur une machine Fedora complète avant publication.
    six commandes qui les relient ;
 3. le modèle d'`awk` : enregistrement, champs, règles, et les deux blocs
    `BEGIN` et `END` ;
-4. les deux pipelines comparés de la section *Texte contre objets : la
-   comparaison honnête* : texte réanalysé à chaque étage, contre objets
+4. les deux pipelines comparés de la section *Le texte et les objets
+   typés* : texte réanalysé à chaque étage, contre objets
    traversants ;
 5. les couches du son de la section *Son, périphériques et bureau* : ALSA,
    PipeWire, applications, avec le client en ligne de commande de chacune ;
