@@ -123,6 +123,11 @@ sub protege {
 # la légende centrée dessous. (Le .PS de -mom laisse flotter la figure
 # seule et aligne sa légende à gauche.)
 our $DOSSIER = '.';
+# Préfixe des destinations PDF des titres de niveau 1, propre à chaque
+# fichier : un nom partagé ferait pointer tous les liens de la table des
+# matières vers le dernier chapitre.
+our $ANCRE = 'ch';
+my $titres = 0;
 sub figure {
     my ($legende, $chemin) = @_;
     (my $source = "$DOSSIER/$chemin") =~ s/\.\w+$/.pic/;
@@ -357,7 +362,7 @@ sub convertit {
             my $niveau = length $1;
             $vide_para->();
             (my $titre = enligne($2, 'B')) =~ tr/"/'/;
-            my $nomme = $niveau == 1 ? ' NAMED ch' : '';
+            my $nomme = $niveau == 1 ? ' NAMED ' . $ANCRE . ($titres++ ? $titres : '') : '';
             if ($niveau == 3) {
                 push @sortie, '.rn HD_TO_TOC md*vrai', '.als HD_TO_TOC md*pop',
                               qq{.HEADING 3 "$titre"},
@@ -372,7 +377,11 @@ sub convertit {
             # première ligne qui n'en est plus une.
             $vide_para->();
             push @tableau, $s;
-        } elsif ($s =~ /^(?:([-*])|(\d+)([.)])) (.*)/s) {
+        } elsif ($s =~ /^(?:([-*])|(\d+)([.)])) (.*)/s
+                 # Comme en CommonMark, seule une liste qui commence à 1
+                 # interrompt un paragraphe : « (RFC\n5737) et… » reste
+                 # du texte.
+                 && !(@para && defined $2 && $2 != 1)) {
             $vide_para->();
             $vide_item->();
             my $type = defined $1 ? 'BULLET' : 'DIGIT';
@@ -404,6 +413,8 @@ if (@ARGV < 1 || @ARGV > 2) {
 }
 my ($entree, $sortie) = @ARGV;
 ($DOSSIER = $entree) =~ s{/[^/]*$}{} or $DOSSIER = '.';
+($ANCRE = $entree) =~ s{.*/|\.md$}{}g;
+$ANCRE =~ s/\W/-/g;
 
 open my $in, '<:encoding(UTF-8)', $entree or die "$0 : $entree : $!\n";
 my $md = do { local $/; <$in> };
