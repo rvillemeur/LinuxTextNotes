@@ -50,8 +50,8 @@ risque, ou s'arrête avec un message qui indique l'option à ajouter, comme
 
 ## 14.2 Séparer le résultat des messages
 
-La sortie standard transporte les données, et la sortie d'erreur tout le reste
-: diagnostics, avertissements, barre de progression. C'est pour cela que `curl
+La sortie standard transporte les données, et la sortie d'erreur tout le reste :
+diagnostics, avertissements, barre de progression. C'est pour cela que `curl
 https://exemple.org/api | jq .` fonctionne : la barre de progression de `curl`
 va sur le descripteur 2, et `jq` ne reçoit que le document.
 
@@ -183,8 +183,8 @@ permettent les deux usages : un affichage lisible par défaut, une sortie
 structurée sur demande.
 
 L'aide en fait partie. `--help` écrit sur la sortie standard et renvoie 0,
-pour qu'on puisse taper `outil --help | less` ou `outil --help | grep couleur`
-; `--version` affiche la version sur une ligne. Les *GNU Coding Standards*
+pour qu'on puisse taper `outil --help | less` ou `outil --help | grep couleur` ;
+`--version` affiche la version sur une ligne. Les *GNU Coding Standards*
 recommandent les deux, et il suffit de quelques lignes pour les mettre en
 place.
 
@@ -227,8 +227,8 @@ s'apprend plus vite qu'une liste d'options.
 ## Pour aller plus loin
 
 **Les recommandations de syntaxe de POSIX.** *Utility Syntax Guidelines*,
-dans le volume *Base Definitions* de POSIX.1, chapitre *Utility Conventions*
-: options courtes, `--` pour finir les options, `-` pour l'entrée standard.
+dans le volume *Base Definitions* de POSIX.1, chapitre *Utility Conventions* :
+options courtes, `--` pour finir les options, `-` pour l'entrée standard.
 
 **Les *GNU Coding Standards*.** La section *Program Behavior for All
 Programs*, en particulier *Standards for Command Line Interfaces*, `--help`

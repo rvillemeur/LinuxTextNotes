@@ -130,8 +130,8 @@ dix mille lignes pour n'en montrer que dix.
 
 > **Note.** Réduire tôt et agréger tard a un effet direct sur les
 > performances. Sur un journal de plusieurs gigaoctets, la différence entre
-> `grep | sort` et `sort | grep` se compte en minutes. Le tube n'optimise rien
-> : il n'y a pas de planificateur de requêtes, c'est à vous d'ordonner les
+> `grep | sort` et `sort | grep` se compte en minutes. Le tube n'optimise rien :
+> il n'y a pas de planificateur de requêtes, c'est à vous d'ordonner les
 > étages.
 
 ### Trois propriétés du tube
@@ -566,8 +566,8 @@ Faut-il préférer `xargs` ou une boucle `for` ? La boucle est plus lisible, et
 elle gère correctement les noms avec espaces si les variables sont entre
 guillemets. `xargs` a deux avantages : le parallélisme, et un nombre de
 processus réduit, puisqu'il regroupe les arguments au lieu de lancer une
-commande par fichier. Il évite aussi l'erreur « liste d'arguments trop longue
-» que provoque une commande comme `rm *.txt` au-delà de quelques dizaines de
+commande par fichier. Il évite aussi l'erreur « liste d'arguments trop longue »
+que provoque une commande comme `rm *.txt` au-delà de quelques dizaines de
 milliers de fichiers.
 
 ### Mettre en forme : `fmt`, `fold`, `column`, `expand`
@@ -647,8 +647,8 @@ grep '^\(erreur\|alerte\)' journal.log     # BRE
 grep -E '^(erreur|alerte)' journal.log     # ERE : la même chose, en lisible
 ```
 
-En pratique, **utilisez `-E` partout**. Pour `awk`, la question ne se pose pas
-: il ne connaît que la syntaxe ERE. Pour `sed`, `-E` est normalisé par POSIX
+En pratique, **utilisez `-E` partout**. Pour `awk`, la question ne se pose pas :
+il ne connaît que la syntaxe ERE. Pour `sed`, `-E` est normalisé par POSIX
 depuis 2024, et disponible depuis longtemps dans GNU sed comme dans BSD sed.
 
 `grep -P` apporte deux choses qui n'existent pas en ERE : les **assertions**
