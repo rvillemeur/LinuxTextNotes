@@ -3,14 +3,12 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Dans les quatre premières parties, nous avons décrit un environnement : un
-shell qui enchaîne des commandes sans savoir ce qu'elles font, des outils qui
-échangent des octets sans se connaître, un terminal fait de couches
-interchangeables, un système de composition de 1973 qui produit encore des
-livres. Il reste à voir comment cet environnement vit avec des outils qui
-suivent une autre logique, pourquoi il dure, comment il change encore, et ce
-qu'il devient depuis que des modèles de langage pilotent des machines par la
-ligne de commande.
+Les quatre premières parties décrivent un environnement : un shell qui
+enchaîne des commandes sans savoir ce qu'elles font, des outils qui échangent
+des octets sans se connaître, un terminal fait de couches interchangeables, un
+système de composition de 1973 qui produit encore des livres. Cet
+environnement fonctionne aujourd'hui à côté d'outils qui suivent une autre
+logique, et des modèles de langage le pilotent par la ligne de commande.
 
 ---
 
@@ -146,35 +144,32 @@ journalctl -u sshd --since today -o json \
 
 ![Le journal de `systemd` : un fichier binaire, un traducteur, les filtres habituels](assets/journal-systemd.png)
 
-Le format de stockage a changé ; la convention entre les programmes est restée
-la même. Un moteur colonnaire, un analyseur multimédia et un journal binaire
-ont ainsi trouvé leur place sans que rien d'autre change : le texte sert de
-format d'échange entre les programmes, et chacun garde à l'intérieur la
+Le format de stockage a changé, pas la convention entre les programmes : le
+texte sert de format d'échange, et chaque programme garde à l'intérieur la
 représentation qui lui convient.
 
 ---
 
 ## 13.2 Le poids de l'existant
 
-Les outils Unix ont cinquante ans, et leur longévité tient à deux causes.
-
-La première est leur conception : une interface qui ne promet presque rien
-casse rarement. La seconde est le coût de leur remplacement. Des millions de
-scripts dépendent du comportement exact de `sort` et de `grep`. Ce parc
-empêche de modifier ces outils, et oblige tout remplaçant à être d'abord
-compatible, donc à reprendre les défauts qu'il voulait corriger. Le clavier
+Les outils Unix ont cinquante ans. Ils durent d'abord parce qu'une
+interface qui ne promet presque rien casse rarement, ensuite parce qu'ils
+coûtent cher à remplacer. Des millions de scripts dépendent du comportement
+exact de `sort` et de `grep` : on ne peut plus modifier ces outils, et un
+remplaçant doit d'abord être compatible, donc reprendre les défauts qu'il
+voulait corriger. Le clavier
 QWERTY en est l'exemple classique : conçu pour des machines à écrire
 mécaniques, il a survécu à la contrainte qui l'avait fait naître.
 
-Avec le temps, des failles de conception sont apparues, et ce poids empêche de
-les corriger. Le comportement de `cut` face aux séparateurs répétés en est
+Les failles de conception apparues avec le temps restent pour la même
+raison. Le comportement de `cut` face aux séparateurs répétés en est
 une : le modifier casserait des scripts. L'absence de `pipefail` par défaut en
 est une autre. La grille du terminal aussi : conçue pour l'alphabet latin,
 elle n'affiche toujours pas correctement le devanagari ou l'arabe, et la
 changer romprait la compatibilité avec des décennies de programmes (voir la
 section *Les contraintes et ce qu'elles donnent*).
 
-Il a aussi une conséquence pratique pour qui apprend ces outils : ils ne
+Pour qui apprend ces outils, la conséquence pratique est qu'ils ne
 disparaîtront pas. Un script écrit avec `sort`, `awk` et `sed` en 1995
 fonctionne encore, et celui qu'on écrit aujourd'hui fonctionnera dans vingt
 ans.
@@ -185,26 +180,24 @@ ans.
 
 Pendant quarante ans, chaque programme a inventé son format de sortie, et
 chaque utilisateur a écrit son propre analyseur à coups d'expressions
-régulières. L'apparition de `--format json`, d'`ip -j` ou de `journalctl -o
-json` corrige tardivement un défaut connu depuis le début.
+régulières. Des options comme `--format json`, `ip -j` ou `journalctl -o
+json` sont venues tard corriger ce défaut, connu depuis le début.
 
-L'environnement peut donc encore évoluer. Le tube n'a pas changé ; `jq`, écrit
-en 2012, et Miller se sont ajoutés aux extrémités, et des outils anciens ont
-reçu une option de plus. Le modèle était insuffisant, mais assez ouvert pour
-qu'on le complète sans le remplacer.
+Le tube n'a pas changé : `jq`, écrit en 2012, et Miller se sont ajoutés aux
+extrémités, et des outils anciens ont reçu une option de plus. On a pu
+compléter le modèle sans le remplacer.
 
 ---
 
 ## 13.4 Les agents logiciels en ligne de commande
 
 Depuis 2024, des modèles de langage pilotent des machines, et ils le font
-surtout par la ligne de commande. Personne ne l'avait prévu, et la nostalgie
-n'y joue aucun rôle.
+surtout par la ligne de commande.
 
 ### Trois opérations de base
 
-Dans toutes les implémentations actuelles, un agent logiciel qui travaille sur
-une machine dispose des trois mêmes capacités :
+Un agent logiciel qui travaille sur une machine dispose, dans toutes les
+implémentations actuelles, des trois mêmes capacités :
 
 1. lire un fichier ;
 2. écrire un fichier ;
@@ -217,7 +210,7 @@ interface commune*. La troisième capacité correspond littéralement à un
 Le protocole qui normalise l'accès d'un modèle à des outils extérieurs, le
 Model Context Protocol, transporte du JSON sur l'entrée et la sortie standard,
 ou sur une socket. Son transport local par défaut est **un processus enfant
-qui communique par des tubes** : le mécanisme décrit dans la première partie.
+qui communique par des tubes**, le mécanisme décrit dans la première partie.
 
 ### Pourquoi le shell plutôt qu'une API objet
 
@@ -241,15 +234,52 @@ montre ce qui a changé, et un commit permet de revenir en arrière.
 ### Un écosystème renforcé par les modèles
 
 Les modèles sont entraînés sur ce qui existe déjà. Ils sont donc à l'aise
-avec `sed`, `awk` et `make`, et moins avec un outil sorti l'an dernier. Comme
-une part croissante du code est écrite avec leur aide, le code produit
-ressemble au code existant, et l'usage de l'IA renforce l'écosystème texte.
-Comme pour le poids de l'existant, cela plaide pour la pérennité de ces
-outils, pas pour leur qualité.
+avec `sed`, `awk` et `make`, et moins avec un outil sorti l'an dernier. Une part
+croissante du code est écrite avec leur aide et ressemble donc au code
+existant : l'IA renforce l'écosystème texte. Comme le poids de l'existant,
+cela garantit la durée de ces outils, pas leur qualité.
 
 Le revers est un renouvellement plus lent : `nushell` a de bonnes idées, mais
 un modèle écrira du `bash` par défaut. Un outil nouveau n'a qu'un moyen de
 compenser : être très bien documenté, en texte et publiquement.
+
+### Des outils anciens redevenus abordables
+
+Le même effet joue dans l'autre sens. Un outil ancien a derrière lui des
+décennies de documentation, que les modèles ont lue, et ils peuvent s'en
+servir à la place de quelqu'un qui n'a pas le temps de l'apprendre. groff est
+dans ce cas : son langage de macros est austère, ses messages d'erreur
+laconiques, et peu de gens prennent aujourd'hui le temps de l'étudier pour
+mettre en page un document.
+
+La composition de ce livre en est un exemple. Le texte est écrit en Markdown,
+avec vi, dans un terminal. Une suite de programmes le transforme ensuite en
+PDF : un script Perl d'environ 550 lignes, `md2mom.pl`, traduit le Markdown en
+macros `-mom`, `pic` dessine les figures, `tbl` compose les tableaux et groff
+met en page. L'auteur a fixé les choix typographiques en regardant les pages
+composées : paragraphes sans retrait séparés d'une demi-ligne, titres de
+chapitre soulignés, code en DejaVu Sans Mono de 8 points, tableaux courts qui
+ne se coupent pas d'une page à l'autre. Un modèle de langage a écrit les
+macros et le script qui les appliquent, et a trouvé les pièges en lisant le
+journal de groff : `tbl` qui rétablit les réglages de césure sans unité, `-mom`
+qui ignore un espacement demandé en haut de page. Chaque réglage a pris
+quelques minutes, là où quelqu'un qui découvre `-mom` aurait passé des heures
+dans sa documentation.
+
+On retrouve le partage décrit dans la section *Le travail visuel* : l'humain
+décide en regardant le résultat, le programme applique. Ici, le programme
+lui-même est écrit par le modèle.
+
+Le résultat ne demande que groff, présent sur la plupart des systèmes, et
+Perl. Il n'a fallu ni installer TeX Live et ses quelque sept gigaoctets (voir
+la section *groff et TeX*), ni apprendre le langage d'un outil récent comme
+Typst. Le serveur d'intégration continue qui compose le PDF à chaque
+modification n'installe que groff, fontforge et deux paquets de polices.
+
+Le modèle ne dispense pas de connaître l'outil. Pour comprendre pourquoi un
+titre reste seul en bas de page, et juger la correction proposée, il faut
+savoir ce que sont une trappe et une diversion (voir la section *Sous le
+capot : la machine à mettre en page*).
 
 ---
 
@@ -288,8 +318,8 @@ repérer une erreur à la lecture, et elles tiennent en une page.
 | Dialecte | `\d` ou `\w` passés à `grep` sans `-P` | `grep -P` ou classe POSIX |
 
 Aucune de ces quinze lignes n'est nouvelle : on les trouve toutes dans les
-chapitres sur le traitement du texte. Elles ne servent plus à écrire la
-commande, mais à décider si on la lance.
+chapitres sur le traitement du texte. Elles servent désormais surtout à
+décider si l'on lance la commande.
 
 ### Ce que le modèle ne peut pas savoir
 
@@ -344,16 +374,14 @@ git diff                        # le détail, ligne par ligne
 git diff --word-diff            # pour un texte rédigé
 ```
 
-Un agent qui agirait en **cliquant** dans une interface graphique ne
-laisserait qu'une suite de coordonnées et de captures d'écran. Un agent qui
-agirait par **appels d'API** laisserait des requêtes dont on ne vérifie
-l'effet que par d'autres requêtes, sur un service dont on ne maîtrise pas
-l'état. Un agent qui agit par **commandes et fichiers** laisse un résultat
-qu'on peut lire et comparer, sur un support dont on possède une copie.
+En **cliquant** dans une interface graphique, un agent ne laisserait
+qu'une suite de coordonnées et de captures d'écran. Par **appels d'API**, il
+laisserait des requêtes dont on ne vérifie l'effet que par d'autres requêtes,
+sur un service dont on ne maîtrise pas l'état. Par **commandes et fichiers**,
+il laisse un résultat qu'on peut lire et comparer, sur un support dont on
+possède une copie.
 
 ![Ce que laissent trois façons d'agir d'un agent](assets/tracabilite-agents.png)
-
-Il en découle une façon de travailler :
 
 - partir d'un dépôt propre, pour que `git diff` montre tout ce qui a changé ;
 - préférer les commandes idempotentes, qu'on peut relancer sans dégât ;
@@ -365,28 +393,28 @@ Il en découle une façon de travailler :
 - confirmer soi-même les actions destructrices : un agent peut proposer un
   `rm -rf`, c'est l'humain qui décide.
 
-Rien de cela n'a été inventé pour l'IA : c'était déjà la bonne manière de
-travailler avec des scripts.
+Ces règles valaient déjà pour les scripts.
 
 ---
 
 ## 13.7 Ce que l'IA n'apporte pas
 
-**Un modèle se trompe avec assurance.** Il invente des options, produit une
+Un modèle se trompe avec assurance. Il invente des options, produit une
 expression régulière presque juste, confond la syntaxe de GNU sed et celle de
-BSD. Ses erreurs ont exactement la forme des bonnes réponses.
+BSD, et ses erreurs ressemblent aux bonnes réponses.
 
-**La responsabilité ne se délègue pas.** Un `rm -rf` lancé sur une suggestion
-reste un `rm -rf` lancé par la personne qui a appuyé sur Entrée.
+Un `rm -rf` lancé sur la suggestion d'un modèle est lancé par la personne qui
+a appuyé sur Entrée, et c'est elle qui en répond.
 
-**Disposer d'un outil ne dispense pas de comprendre.** Un pipeline obtenu sans
-comprendre ce qu'il fait devient un problème le jour où il donne un résultat
-faux sans message d'erreur : personne ne saura où chercher.
+Un pipeline obtenu sans comprendre ce qu'il fait devient un problème le jour
+où il donne un résultat faux sans message d'erreur : personne ne sait où
+chercher.
 
-**Ce livre est concerné.** Il a été rédigé avec l'aide d'un modèle de
-langage, à partir de notes et de discussions. Les exemples marqués comme
-vérifiés ont été exécutés ; les autres sont signalés comme documentés et non
-testés dans la note de production de chaque chapitre.
+Ce livre a été rédigé avec l'aide d'un modèle de langage, à partir de notes et
+de discussions, et sa mise en page a été programmée de la même façon. Les
+exemples marqués comme vérifiés ont été exécutés ; les autres sont signalés
+comme documentés et non testés dans la note de production de chaque
+chapitre.
 
 ---
 
@@ -400,9 +428,8 @@ elle va tourner, et qu'il relise ce qui a changé après coup.
 Ces trois savoirs sont ceux des chapitres précédents : ce que le shell fait
 d'une ligne avant de l'exécuter, pourquoi `sort` trie `10` avant `9`, ce que
 vaut le code de retour d'un pipeline, comment un terminal interprète les
-octets qu'on lui envoie. Les agents ne les ont pas rendus inutiles. Ils ont
-changé le moment où l'on s'en sert : avant d'appuyer sur Entrée, plutôt qu'en
-tapant la commande.
+octets qu'on lui envoie. Avec les agents, on s'en sert surtout avant
+d'appuyer sur Entrée, plutôt qu'en tapant la commande.
 
 Les outils changent aussi. Ceux qu'un agent utilise bien sont ceux qu'on
 utilisait déjà bien dans un script : sortie structurée sur demande, codes de
@@ -451,7 +478,10 @@ fragilité des pipelines est passée dans le chapitre *Redirections et tubes*
 (section *La fragilité des pipelines*) ; la limite du pilotage du bureau dans
 le chapitre *Piloter le système* (section *Ce que le bureau n'expose pas*) ;
 la liste des propriétés attendues des outils dans le chapitre *Concevoir des
-outils pour l'environnement texte*. L'exemple `journalctl` est nouveau.
+outils pour l'environnement texte*. L'exemple `journalctl` est nouveau. Le
+7 décembre 2026, la section *Des outils anciens redevenus abordables* a été
+ajoutée, sur une idée de l'auteur, et le chapitre entier relu avec la
+consigne de style v5 (coupes, fin des maximes et des sujets inanimés).
 
 **Exécutés et vérifiés** : les commandes de vérification d'environnement de la
 section *Vérifier plutôt que mémoriser*, l'exemple `find`, `xargs`, `jq` de la
@@ -473,6 +503,9 @@ l'exemple `journalctl`, et les commandes ImageMagick, `ffmpeg` et `exiftool`.
   aidé à la rédaction a des connaissances arrêtées à mai 2026 ;
 - la syntaxe `read_csv('/dev/stdin')` de DuckDB, et le comportement de
   `COPY … TO '/dev/stdout'` dans la version courante ;
+- dans la section *Des outils anciens redevenus abordables*, la longueur de
+  `md2mom.pl` (548 lignes au 7 décembre 2026) et la liste des paquets
+  installés par `.github/workflows/livre.yml` ;
 - la disponibilité du *Unix-Haters Handbook* en PDF libre, et l'URL ;
 - les références aux travaux de Paul David et Brian Arthur, à citer
   correctement ou à retirer.
