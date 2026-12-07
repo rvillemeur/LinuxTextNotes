@@ -145,7 +145,7 @@ nous lui demandons au clavier, enfin ce qu'il exécute seul dans un script.
 
 Huit étapes, regroupées en cinq phases :
 
-| Phase | Étapes | Régime |
+| Phase | Étapes | Interactif/batch |
 |---|---|---|
 | 1. Mise en place | 1. Environnement et session | les deux, transparent |
 | 2. Interaction | 2. Ligne de commande interactive | interactif |
