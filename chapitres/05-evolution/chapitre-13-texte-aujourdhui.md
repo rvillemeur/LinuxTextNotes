@@ -3,14 +3,14 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Les quatre premières parties ont décrit un environnement : un shell qui
-enchaîne des commandes sans savoir ce qu'elles font, des outils qui échangent
-des octets sans se connaître, un terminal fait de couches interchangeables, un
-système de composition de 1973 qui produit encore des livres. Ce chapitre
-regarde comment cet environnement vit avec des outils qui suivent une autre
-logique, pourquoi il dure, comment il change encore, et ce qu'il devient
-depuis que des modèles de langage pilotent des machines par la ligne de
-commande.
+Dans les quatre premières parties, nous avons décrit un environnement : un
+shell qui enchaîne des commandes sans savoir ce qu'elles font, des outils qui
+échangent des octets sans se connaître, un terminal fait de couches
+interchangeables, un système de composition de 1973 qui produit encore des
+livres. Il reste à voir comment cet environnement vit avec des outils qui
+suivent une autre logique, pourquoi il dure, comment il change encore, et ce
+qu'il devient depuis que des modèles de langage pilotent des machines par la
+ligne de commande.
 
 ---
 
@@ -142,11 +142,11 @@ journalctl -u sshd --since today -o json \
            | [._PID, .MESSAGE] | @tsv'
 ```
 
-Le format de stockage a changé ; la convention entre les programmes est
-restée la même. C'est ce qui a permis à un moteur colonnaire, à un analyseur
-multimédia et à un journal binaire d'arriver sans que rien d'autre change :
-le texte sert de format d'échange entre les programmes, chacun gardant à
-l'intérieur la représentation qui lui convient.
+Le format de stockage a changé ; la convention entre les programmes est restée
+la même. Un moteur colonnaire, un analyseur multimédia et un journal binaire
+ont ainsi trouvé leur place sans que rien d'autre change : le texte sert de
+format d'échange entre les programmes, et chacun garde à l'intérieur la
+représentation qui lui convient.
 
 ---
 
@@ -173,7 +173,7 @@ romprait la compatibilité avec des décennies de programmes (voir la section
 Il a aussi une conséquence pratique pour qui apprend ces outils : ils ne
 disparaîtront pas. Un script écrit avec `sort`, `awk` et `sed` en 1995
 fonctionne encore, et celui qu'on écrit aujourd'hui fonctionnera dans vingt
-ans. Peu de compétences techniques gardent leur valeur aussi longtemps.
+ans.
 
 ---
 
@@ -184,10 +184,10 @@ chaque utilisateur a écrit son propre analyseur à coups d'expressions
 régulières. L'apparition de `--format json`, d'`ip -j` ou de `journalctl -o
 json` corrige tardivement un défaut connu depuis le début.
 
-Elle montre aussi que l'environnement peut encore évoluer. Le tube n'a pas
-changé ; `jq`, écrit en 2012, et Miller se sont ajoutés aux extrémités, et des
-outils anciens ont reçu une option de plus. Le modèle était insuffisant, mais
-assez ouvert pour être complété sans être remplacé.
+L'environnement peut donc encore évoluer. Le tube n'a pas changé ; `jq`, écrit
+en 2012, et Miller se sont ajoutés aux extrémités, et des outils anciens ont
+reçu une option de plus. Le modèle était insuffisant, mais assez ouvert pour
+qu'on le complète sans le remplacer.
 
 ---
 
@@ -206,9 +206,9 @@ une machine dispose des trois mêmes capacités :
 2. écrire un fichier ;
 3. lancer une commande, et lire ce qu'elle écrit.
 
-C'est le contrat du filtre décrit dans la section *Le texte comme interface
-commune*. La troisième capacité correspond littéralement à un `fork`, un
-`exec` et la lecture de deux descripteurs.
+C'est la convention du filtre décrite dans la section *Le texte comme
+interface commune*. La troisième capacité correspond littéralement à un
+`fork`, un `exec` et la lecture de deux descripteurs.
 
 Le protocole qui normalise l'accès d'un modèle à des outils extérieurs, le
 Model Context Protocol, transporte du JSON sur l'entrée et la sortie standard,
@@ -293,15 +293,14 @@ Certaines erreurs tiennent à l'état d'une machine particulière, pas à la
 connaissance générale. Sauf si on le lui fait vérifier, un modèle ne sait
 pas :
 
-- quelle implémentation est installée (GNU, BSD ou busybox) : `sed -i` n'a
-  pas la même syntaxe sur macOS ;
+- quelle implémentation est installée (GNU, BSD ou busybox) : `sed -i` n'a pas
+  la même syntaxe sur macOS ;
 - quelles locales existent : `LC_ALL=fr_FR.UTF-8` échoue sans message si la
   locale n'est pas générée, et le tri redevient celui de `C` ;
 - quelle version de l'outil répond : `gensub` n'existe pas dans `mawk`, et
   `grep -P` peut manquer ;
-- si le `grep` du `PATH` est bien GNU grep : sur la machine où ce livre a été
-  rédigé, c'est `ugrep` qui porte ce nom, ce qui a faussé une première série
-  de vérifications ;
+- si le `grep` du `PATH` est bien GNU grep : sur certaines machines, c'est
+  `ugrep` qui porte ce nom, avec des options et des messages différents ;
 - ce que contiennent réellement les données, et si le fichier est en UTF-8, en
   Latin-1 ou un mélange des deux.
 
@@ -361,7 +360,7 @@ Il en découle une façon de travailler :
   `rm -rf`, c'est l'humain qui décide.
 
 Rien de cela n'a été inventé pour l'IA : c'était déjà la bonne manière de
-travailler. C'est maintenant la condition pour déléguer sans perdre le fil.
+travailler avec des scripts.
 
 ---
 
@@ -401,9 +400,9 @@ tapant la commande.
 
 Les outils changent aussi. Ceux qu'un agent utilise bien sont ceux qu'on
 utilisait déjà bien dans un script : sortie structurée sur demande, codes de
-retour fiables, messages d'erreur explicites, mode simulation. Le chapitre
-*Concevoir des outils pour l'environnement texte* rassemble ces conventions
-pour qui en écrit.
+retour fiables, messages d'erreur explicites, mode simulation. Ces conventions
+sont rassemblées, pour qui écrit des outils, dans le chapitre *Concevoir des
+outils pour l'environnement texte*.
 
 ---
 
@@ -448,15 +447,13 @@ le chapitre *Piloter le système* (section *Ce que le bureau n'expose pas*) ;
 la liste des propriétés attendues des outils dans le chapitre *Concevoir des
 outils pour l'environnement texte*. L'exemple `journalctl` est nouveau.
 
-**Exécutés et vérifiés** sur la machine de rédaction : les commandes de
-vérification d'environnement de la section *Vérifier plutôt que mémoriser*,
-l'exemple `find`, `xargs`, `jq` de la section *Brancher ces outils sur le
-tube*, et les commandes `git` de la section *La traçabilité*.
+**Exécutés et vérifiés** : les commandes de vérification d'environnement de la
+section *Vérifier plutôt que mémoriser*, l'exemple `find`, `xargs`, `jq` de la
+section *Brancher ces outils sur le tube*, et les commandes `git` de la
+section *La traçabilité*.
 
 **Donnés d'après la documentation**, non exécutés : l'exemple DuckDB,
-l'exemple `journalctl` (le conteneur de rédaction n'a ni `systemd` ni
-`sshd`), et les commandes ImageMagick, `ffmpeg` et `exiftool` ; aucun de ces
-outils n'est installé dans le conteneur de rédaction.
+l'exemple `journalctl`, et les commandes ImageMagick, `ffmpeg` et `exiftool`.
 
 **Points à vérifier** avant publication :
 
