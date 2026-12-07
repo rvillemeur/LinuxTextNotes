@@ -1,0 +1,20 @@
+.\" Le journal de systemd : un fichier binaire, un traducteur, les filtres habituels (chapitre 13).
+.PS
+boxht = 0.5; boxwid = 0.85
+J: box wid 1.35 "\s-1\f[CR]system.journal\f[R]\s+1" "\s-2\f[I]binaire, \f[CR]LPKSHHRH\f[R]\s+2" at (0, 0)
+T: box wid 1.0 rad 0.08 "\f[CR]journalctl\f[R]" at (1.75, 0)
+arrow from J.e to T.w
+G: box "\s-1\f[CR]grep\f[R]\s+1" at (3.15, 0.45)
+A: box "\s-1\f[CR]awk\f[R]\s+1" at (4.25, 0.45)
+S: box wid 1.05 "\s-1\f[CR]sort | uniq\f[R]\s+1" at (5.45, 0.45)
+Q: box "\s-1\f[CR]jq\f[R]\s+1" at (3.15, -0.45)
+arrow from T.e + (0, 0.1) to G.w
+arrow from G.e to A.w
+arrow from A.e to S.w
+arrow from T.e + (0, -0.1) to Q.w
+"\s-2\f[I]texte\f[R]\s+2" at (2.55, 0.42) rjust
+"\s-2\f[CR]-o json\f[R]\s+2" at (2.55, -0.45) rjust
+"\s-2\f[I]format de stockage\f[R]\s+2" at (J.x, -0.48)
+"\s-2\f[I]traduction\f[R]\s+2" at (T.x, 0.42)
+"\s-2\f[I]les filtres habituels\f[R]\s+2" at (4.75, -0.05)
+.PE

@@ -1,0 +1,26 @@
+.\" Les deux moitiés d'Emacs : clients d'outils extérieurs et réimplémentations (chapitre 10).
+.PS
+boxwid = 1.2; boxht = 0.38
+E: box wid 3.4 ht 3.0 dashed with .n at (3.2, 0.75)
+"\f[B]Processus Emacs\f[R]" at E.n + (0, -0.17)
+"\s-2\f[I]un seul langage, le Lisp\f[R]\s+2" at E.n + (0, -0.34)
+M1: box rad 0.05 "\f[CR]magit\f[R]" at (2.2, 0)
+M2: box rad 0.05 "\f[CR]dired\f[R]" at (2.2, -0.62)
+M3: box rad 0.05 "\f[CR]tramp\f[R]" at (2.2, -1.24)
+M4: box rad 0.05 "\f[CR]eglot\f[R]" at (2.2, -1.86)
+R1: box rad 0.05 "\f[CR]eshell\f[R]" "\s-2\f[I]56 commandes\f[R]\s+2" ht 0.5 at (4.15, -0.1)
+R2: box rad 0.05 "\f[CR]eww\f[R], \f[CR]shr\f[R]" "\s-2\f[I]6 000 lignes\f[R]\s+2" ht 0.5 at (4.15, -0.88)
+R3: box rad 0.05 "\f[CR]gnus\f[R]" at (4.15, -1.62)
+X1: box "\f[CR]git\f[R]" at (0, 0)
+X2: box "\f[CR]ls --dired\f[R]" at (0, -0.62)
+X3: box "\f[CR]ssh\f[R], \f[CR]scp\f[R]…" at (0, -1.24)
+X4: box "\f[CR]rust-analyzer\f[R]" at (0, -1.86)
+arrow from M1.w to X1.e
+arrow from M2.w to X2.e
+arrow from M3.w to X3.e
+arrow from M4.w to X4.e
+"\s-2\f[I]tubes\f[R]\s+2" at (1.07, 0.15)
+"\s-2\f[I]programmes du système\f[R]\s+2" at (0, 0.4)
+"\f[I]clients d'outils extérieurs\f[R]" at (1.1, -2.5)
+"\f[I]réimplémentations\f[R]" at (4.15, -2.5)
+.PE

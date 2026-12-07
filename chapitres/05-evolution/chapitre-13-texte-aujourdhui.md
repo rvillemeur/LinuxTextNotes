@@ -39,6 +39,8 @@ sans cesse du texte en nombre, puis le nombre en texte. Un moteur vectorisé
 (DuckDB, ClickHouse, Polars) traite des blocs de quelques milliers de valeurs
 déjà typées, sur plusieurs cœurs.
 
+![Le coût de l'analyse répétée : trois lectures d'un CSV, une requête sur un fichier colonnaire](assets/analyse-repetee.png)
+
 L'écart se compte en un ou deux ordres de grandeur. L'agrégation par
 catégorie de la section consacrée à `awk` devient alors :
 
@@ -141,6 +143,8 @@ journalctl -u sshd --since today -o json \
   | jq -r 'select(.MESSAGE | test("^Failed password"))
            | [._PID, .MESSAGE] | @tsv'
 ```
+
+![Le journal de `systemd` : un fichier binaire, un traducteur, les filtres habituels](assets/journal-systemd.png)
 
 Le format de stockage a changé ; la convention entre les programmes est restée
 la même. Un moteur colonnaire, un analyseur multimédia et un journal binaire
@@ -347,6 +351,8 @@ l'effet que par d'autres requêtes, sur un service dont on ne maîtrise pas
 l'état. Un agent qui agit par **commandes et fichiers** laisse un résultat
 qu'on peut lire et comparer, sur un support dont on possède une copie.
 
+![Ce que laissent trois façons d'agir d'un agent](assets/tracabilite-agents.png)
+
 Il en découle une façon de travailler :
 
 - partir d'un dépôt propre, pour que `git diff` montre tout ce qui a changé ;
@@ -476,12 +482,6 @@ n'apporte pas* révèle l'usage d'un modèle de langage dans la rédaction du
 livre. C'est cohérent avec le propos du chapitre, mais c'est une décision
 éditoriale qui lui appartient.
 
-**Illustrations à produire :**
-
-1. le coût de l'analyse répétée : le même jeu de données traversant un
-   pipeline de texte et un moteur colonnaire, avec les volumes lus à chaque
-   étage ;
-2. le journal de `systemd` : fichier binaire, `journalctl`, puis les filtres
-   habituels ;
-3. les trois façons d'agir d'un agent comparées sur la traçabilité : clics,
-   appels d'API, commandes et fichiers ; ce que chacune laisse derrière elle.
+**Illustrations.** Les trois figures du chapitre sont dessinées en `pic` dans
+`chapitres/05-evolution/assets/` : `analyse-repetee.pic`, `journal-systemd.pic`
+et `tracabilite-agents.pic`, avec un aperçu `.png` pour le brouillon Markdown.

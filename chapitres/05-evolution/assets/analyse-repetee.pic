@@ -1,0 +1,25 @@
+.\" Le coût de l'analyse répétée : pipeline de texte et moteur colonnaire (chapitre 13).
+.PS
+boxht = 0.42
+# à gauche : un CSV lu par trois pipelines
+"\f[B]Pipeline de texte\f[R]" at (1.1, 0.55)
+C: box wid 1.0 ht 1.5 at (0.5, -0.6) "\f[CR]employes\f[R]" "\f[CR].csv\f[R]" "\s-2\f[I]40 colonnes\f[R]\s+2" "\s-2\f[I]en texte\f[R]\s+2"
+P1: box wid 1.0 "\s-1\f[CR]awk\f[R]\s+1" at (2.0, 0)
+P2: box wid 1.0 "\s-1\f[CR]awk\f[R]\s+1" at (2.0, -0.6)
+P3: box wid 1.0 "\s-1\f[CR]awk\f[R]\s+1" at (2.0, -1.2)
+arrow from C.e + (0, 0.45) to P1.w
+arrow from C.e to P2.w
+arrow from C.e + (0, -0.45) to P3.w
+"\s-2\f[I]chaque lecture : tout le fichier,\f[R]\s+2" at (1.25, -1.72)
+"\s-2\f[I]toutes les colonnes, analysées à nouveau\f[R]\s+2" at (1.25, -1.88)
+# à droite : un fichier colonnaire
+"\f[B]Moteur colonnaire\f[R]" at (4.7, 0.55)
+F: box wid 1.6 ht 1.5 at (4.2, -0.6) invis
+for i = 0 to 9 do { box wid 0.16 ht 1.3 with .sw at (3.4 + i * 0.16, -1.25) }
+for i = 0 to 2 do { box wid 0.16 ht 1.3 fill 0.35 with .sw at (3.4 + (2 + 3 * i) * 0.16, -1.25) }
+"\s-2\f[CR]employes.parquet\f[R]\s+2" at (4.2, 0.17)
+Q: box wid 0.9 "\s-1\f[CR]SELECT\f[R]\s+1" at (5.65, -0.6)
+arrow from (5.0, -0.6) to Q.w
+"\s-2\f[I]analysé une fois, à l'écriture ;\f[R]\s+2" at (4.6, -1.72)
+"\s-2\f[I]la requête ne lit que 3 colonnes sur 40\f[R]\s+2" at (4.6, -1.88)
+.PE

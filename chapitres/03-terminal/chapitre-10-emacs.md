@@ -3,11 +3,12 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Le chapitre précédent s'est arrêté sur `vi`, un éditeur qui reste un
-programme parmi d'autres : il ouvre un fichier, emprunte au besoin un filtre
-avec `:!`, et rend la main au shell. Emacs est né sur les mêmes terminaux, à
-la même époque, mais il a pris un autre chemin : il fait entrer dans un seul
-programme une bonne partie de ce que le shell confie à des processus séparés.
+Nous avons laissé `vi` à la fin du chapitre précédent : un éditeur qui reste
+un programme parmi d'autres, qui ouvre un fichier, emprunte au besoin un
+filtre avec `:!`, et rend la main au shell. Emacs est né sur les mêmes
+terminaux, à la même époque, mais il a pris un autre chemin : il fait entrer
+dans un seul programme une bonne partie de ce que le shell confie à des
+processus séparés.
 
 Emacs tient dans un seul processus et n'utilise qu'un seul langage, le Lisp.
 Tout ce qu'il manipule est un tampon de texte. Sans en sortir, on peut y lire
@@ -21,13 +22,10 @@ parties. Emacs est une autre façon de travailler dans le texte : il profite
 de ces conventions et en ajoute une à sa propre échelle, où tout est tampon
 et toute action une commande nommée.
 
-Nous ne comparerons pas les éditeurs entre eux, et nous n'expliquerons pas
-comment configurer Emacs : ce chapitre ne contient aucune ligne de fichier
-d'initialisation. Nous ne passerons pas non plus tous les modes en revue ;
-trois cas examinés de près en apprennent davantage que cinquante cités. Nous
-posons à Emacs les questions posées au shell dans la première partie : sur
-quelles conventions reposent ses composants, et lesquelles il partage avec le
-reste du système.
+Nous ne comparons pas les éditeurs, et nous ne donnons aucune ligne de
+fichier d'initialisation. Nous posons à Emacs les questions posées au shell
+dans la première partie : sur quelles conventions reposent ses composants, et
+lesquelles il partage avec le reste du système.
 
 Les mesures de ce chapitre ont été faites avec la version suivante :
 
@@ -44,12 +42,12 @@ pas pu être vérifié, figurent dans la note de production en fin de chapitre.
 ## 10.1 Du terminal à l'application graphique
 
 Les raccourcis qu'on tape encore aujourd'hui, `Ctrl-N` pour la ligne suivante,
-`Ctrl-P` pour la précédente, `Ctrl-A` pour le début de ligne, ne sont pas des
-choix arbitraires. Ce sont des caractères de contrôle, ceux de la section
-consacrée aux codes de contrôle, choisis à une époque où les claviers
-n'avaient pas de flèches et où un éditeur ne pouvait recevoir d'un terminal
-qu'un octet compris entre 0 et 31. Emacs est né dans le dispositif décrit au
-chapitre *Du télétype au pseudo-terminal*, et son interface en garde la trace.
+`Ctrl-P` pour la précédente, `Ctrl-A` pour le début de ligne, sont des
+caractères de contrôle, ceux de la section *Les caractères de contrôle C0*.
+Ils ont été choisis à une époque où les claviers n'avaient pas de flèches, et
+où un éditeur ne pouvait recevoir d'un terminal qu'un octet compris entre 0 et
+31. Emacs est né dans le dispositif décrit au chapitre *Du télétype au
+pseudo-terminal*, et son interface en garde la trace.
 
 Il en est ensuite sorti. L'Emacs de 2026 est une application graphique : la
 chaîne de version ci-dessus mentionne GTK et Cairo, c'est-à-dire la pile
@@ -58,14 +56,13 @@ proportionnelles, des caractères de plusieurs tailles dans le même tampon, du
 SVG, et fait défiler le texte au pixel près. Rien de tout cela n'est
 accessible à un programme qui écrit dans un terminal.
 
-Ce qui compte ici, c'est qu'il est devenu graphique **sans changer de
-matière**. Une application graphique ordinaire remplace le texte par des
-composants d'interface (un champ de saisie, une liste, un arbre), chacun avec
-son propre modèle de données et sa propre façon d'être piloté. Emacs a fait
-l'inverse : il a gardé le tampon de texte comme seule structure et ajouté une
-couche de rendu par-dessus. Un tampon reste une suite de caractères, et des
-propriétés de texte indiquent comment l'afficher. L'affichage peut être riche,
-mais ce qu'on manipule reste simple.
+Il est pourtant devenu graphique **sans changer de matière**. Une application
+graphique ordinaire remplace le texte par des composants d'interface (un champ
+de saisie, une liste, un arbre), chacun avec son propre modèle de données et
+sa propre façon d'être piloté. Emacs a fait l'inverse : il a gardé le tampon
+de texte comme seule structure et ajouté une couche de rendu par-dessus. Un
+tampon reste une suite de caractères, et des propriétés de texte indiquent
+comment l'afficher.
 
 On peut le vérifier. Dans un Emacs lancé sans configuration et en mode non
 interactif, on peut demander le contenu de n'importe quel tampon, et on
@@ -78,10 +75,11 @@ emacsclient -s livre --eval \
 # "# Structure du livre\n\nOrdre de lecture "
 ```
 
-Aucune commande équivalente n'existe pour une application de bureau ordinaire.
-On ne peut pas lui demander sous forme de texte ce qu'elle affiche, parce que
-ce qu'elle affiche n'a jamais été du texte. Nous y reviendrons dans la section
-*Piloter Emacs de l'extérieur*, où cette propriété devient décisive.
+Aucune commande équivalente n'existe pour une application de bureau
+ordinaire : on ne peut pas lui demander sous forme de texte ce qu'elle
+affiche, parce que ce qu'elle affiche n'a jamais été du texte. Cette propriété
+compte quand on veut piloter Emacs depuis un autre programme (voir la section
+*Piloter Emacs de l'extérieur*).
 
 ### Un terminal dans l'éditeur
 
@@ -96,10 +94,11 @@ zcat /usr/share/emacs/30.2/lisp/term.el.gz | wc -l
 Ces 4774 lignes font exactement ce que décrit le chapitre *Codes de contrôle
 et interfaces texte* : allouer un pseudo-terminal, lire le flux d'octets que
 le programme fils y écrit, reconnaître les séquences d'échappement, déplacer
-un curseur, gérer les couleurs et répondre aux requêtes du programme. On a
+un curseur, gérer les couleurs et répondre aux requêtes du programme. C'est
 donc un émulateur de terminal, écrit dans le langage d'extension d'un éditeur,
-qui tourne à l'intérieur d'une application graphique capable d'afficher des
-polices proportionnelles.
+qui tourne à l'intérieur d'une application graphique.
+
+![Un terminal dans l'éditeur : chaque couche contient la précédente](assets/emacs-emboitement.png)
 
 Cet émulateur respecte le mécanisme jusqu'au bout. Un programme lancé dans ce
 terminal interroge `terminfo` pour connaître les capacités de son terminal,
@@ -136,10 +135,9 @@ plupart des émulateurs le déforment (voir la section *Les contraintes et ce
 qu'elles donnent*).
 
 La boucle est ainsi bouclée. L'environnement texte (terminal, shell, ligne de
-commande, interfaces en mode caractère) a produit une application qui traite
-le texte mieux que lui, qui est devenue graphique, et qui reconstruit en
-elle-même le terminal dont elle est issue, en se déclarant dans le même
-registre public que lui.
+commande, interfaces en mode caractère) a donné naissance à une application
+devenue graphique, qui reconstruit en elle-même le terminal dont elle est
+issue, et se déclare dans le même registre public que lui.
 
 ---
 
@@ -174,8 +172,8 @@ EOF
 chmod +x /tmp/trace/git
 ```
 
-puis en demandant à `magit` deux informations simples sur le dépôt de ce livre
-:
+puis en demandant à `magit` deux informations simples sur le dépôt de ce
+livre :
 
 ```bash
 emacs -Q --batch --eval '
@@ -208,23 +206,20 @@ script montre par où ces réponses sont passées :
 On voit deux exécutions du programme `git`, avec des arguments en clair, et
 deux sorties lues comme du texte. Rien d'autre.
 
-Les options méritent qu'on s'y arrête. `--no-pager` désactive la pagination,
-`color.ui=false` et `color.diff=false` désactivent la couleur,
-`--literal-pathspecs` désactive l'interprétation des caractères spéciaux dans
-les chemins. Le client commence donc par demander à `git` une sortie **encore
-plus simple** : sans mise en forme, sans couleur, sans interprétation des
-arguments. Il demande ensuite `status --porcelain`, la variante de sortie que
-Git garantit stable pour les programmes, contrairement à la sortie destinée
-aux humains, qui peut changer d'une version à l'autre.
+`--no-pager` désactive la pagination, `color.ui=false` et `color.diff=false`
+désactivent la couleur, `--literal-pathspecs` désactive l'interprétation des
+caractères spéciaux dans les chemins. Le client commence donc par demander à
+`git` une sortie **encore plus simple** : sans mise en forme, sans couleur,
+sans interprétation des arguments. Il demande ensuite `status --porcelain`, la
+variante de sortie que Git garantit stable pour les programmes, contrairement
+à la sortie destinée aux humains, qui peut changer d'une version à l'autre.
 
-Chacun des deux côtés fait sa part. Git publie une sortie simple, stable et
-documentée, et s'engage à ne pas la modifier. `magit` la demande explicitement
-et refuse toute mise en forme. Les deux projets n'ont rien négocié entre eux :
-ils s'appuient sur un format publié d'un côté et respecté de l'autre, sans
-avoir besoin de se connaître. L'interface la plus utilisée de Git après la
-ligne de commande est ainsi écrite dans le langage d'extension d'un éditeur,
-par des gens extérieurs au projet Git, et elle n'a jamais exigé la moindre
-modification de Git.
+Git publie une sortie simple, stable et documentée, et s'engage à ne pas la
+modifier ; `magit` la demande explicitement et refuse toute mise en forme. Les
+deux projets n'ont rien négocié entre eux. L'interface la plus utilisée de Git
+après la ligne de commande est ainsi écrite dans le langage d'extension d'un
+éditeur, par des gens extérieurs au projet Git, sans qu'on ait jamais eu à
+modifier Git pour elle.
 
 ### dired et l'option `--dired` de ls
 
@@ -264,8 +259,7 @@ existante sans rien changer au reste ; un programme qui ignore cette ligne
 fonctionne comme avant ; et `dired` fonctionne aussi sans elle, moins vite et
 moins sûrement avec des noms de fichiers inhabituels. Une interface typée
 n'offre pas cette souplesse : on ne peut pas y ajouter un champ sans
-recompiler les deux côtés. C'est toute la différence entre étendre un format
-texte et faire évoluer un type public.
+recompiler les deux côtés.
 
 ### tramp et les fichiers distants
 
@@ -292,15 +286,16 @@ les programmes qu'elle lance :
 
 Il n'existe donc ni protocole propre à Emacs ni service à installer sur la
 machine distante. `tramp` ouvre une session avec les outils présentés dans la
-deuxième partie, puis pilote un shell POSIX à l'autre bout. La seule exigence
-est que la machine distante dispose d'un shell et des commandes habituelles,
-ce que la section consacrée aux filtres appelait l'interface commune.
+deuxième partie, puis pilote un shell POSIX à l'autre bout. Il suffit que la
+machine distante dispose d'un shell et des commandes habituelles (voir la
+section *Le texte comme interface commune*).
 
-L'absence d'accès réservé devient ici une fonctionnalité : une machine accessible par `ssh` peut être entièrement pilotée, et un
-éditeur peut présenter ses fichiers comme locaux sans qu'elle s'en aperçoive.
-Il en va de même pour un conteneur, un pod Kubernetes ou un téléphone branché
-en USB : chaque fois, un programme en ligne de commande existait déjà, et
-`tramp` s'y est raccordé.
+L'absence d'accès réservé devient ici une fonctionnalité : une machine
+accessible par `ssh` peut être entièrement pilotée, et un éditeur peut
+présenter ses fichiers comme locaux sans qu'elle s'en aperçoive. Il en va de
+même pour un conteneur, un pod Kubernetes ou un téléphone branché en USB :
+chaque fois, un programme en ligne de commande existait déjà, et `tramp` s'y
+est raccordé.
 
 ### Ce que les trois cas ont en commun
 
@@ -340,12 +335,10 @@ emacs -Q --batch --eval '
 # 56
 ```
 
-Le passage par `eshell-modules-list` a une raison : il charge exactement les
-modules d'une session `eshell` réelle. Charger `eshell` seul ne donnerait que
-six commandes, et charger tous les fichiers `em-*` du répertoire en donnerait
-soixante-neuf, dont `sudo` et `doas`, que personne n'active par défaut. Le
-chiffre dépend de ce qu'on charge, et la session réelle est la bonne
-référence.
+Le passage par `eshell-modules-list` charge exactement les modules d'une
+session `eshell` réelle. Charger `eshell` seul ne donnerait que six commandes,
+et charger tous les fichiers `em-*` du répertoire en donnerait soixante-neuf,
+dont `sudo` et `doas`, que personne n'active par défaut.
 
 On y trouve `ls`, `cat`, `grep`, `cd`, `echo`, `rm`, `du`, `diff` et `time` :
 les commandes des chapitres *Le texte, les filtres et les motifs* et *`grep`,
@@ -363,12 +356,11 @@ elle est possible : un seul processus et un seul langage.
 Le coût est bien celui qu'annonçait cette section, et il est double. D'abord,
 `eshell/ls` n'est pas `ls` : il prend en charge les options courantes mais pas
 les autres, ne connaît pas `--dired`, et se comporte dans les cas limites
-comme son auteur l'a décidé. Ce que le lecteur a appris sur `ls` dans la
-deuxième partie ne vaut donc qu'approximativement dans `eshell`. Ensuite,
-chaque réimplémentation oblige à suivre l'original : les options que
-`coreutils` ajoutera et les comportements qu'il corrigera devront être repris
-ici, faute de quoi l'écart se creusera. Cinquante-six commandes, cela fait
-cinquante-six engagements de ce genre.
+comme son auteur l'a décidé. Ce que nous avons vu de `ls` dans la deuxième
+partie ne vaut donc qu'approximativement dans `eshell`. Ensuite, chaque
+réimplémentation oblige à suivre l'original : les options que `coreutils`
+ajoutera et les comportements qu'il corrigera devront être repris ici, et cela
+pour chacune des cinquante-six commandes.
 
 ### eww et shr, un navigateur en Lisp
 
@@ -432,15 +424,13 @@ emacs -Q --batch --eval '
 # fonctions : 8779
 ```
 
-Ce chiffre fait la force d'Emacs, mais c'est aussi de lui que vient le
-problème examiné dans la section suivante.
+Cette taille fait la force d'Emacs, et elle a un prix.
 
 ---
 
 ## 10.4 Deux modèles : la chaîne d'outils et le programme unique
 
-Les deux sections précédentes ont décrit deux façons de travailler sur du
-texte, qu'il faut maintenant distinguer précisément.
+Nous avons donc vu deux façons de travailler sur du texte.
 
 **La chaîne** est le modèle décrit depuis le début de ce livre : des
 processus séparés, qui ne partagent pas de mémoire, ne connaissent pas les
@@ -467,9 +457,8 @@ personne n'avait prévu de combiner. La chaîne n'offre rien de tel : deux
 processus n'ont aucune raison de se comporter de la même façon, et chaque
 outil a sa propre idée de la recherche.
 
-Ces avantages ont toutefois une condition, que l'on peut énoncer ainsi :
-
-> Plus une convention concerne de participants, plus elle doit être minimale.
+Ces avantages ont toutefois une condition : plus une convention concerne de
+participants, plus elle doit rester minimale.
 
 Une convention riche, qui suppose de connaître les noms, les structures et
 l'état interne, n'est tenable qu'au sein d'un ensemble restreint et cohérent :
@@ -500,11 +489,11 @@ que celles d'un courrier, parce que les deux sont des tampons. Emacs applique
 donc le principe de ce livre à un niveau supérieur, avec d'autres briques :
 des tampons au lieu de fichiers, des appels de fonction au lieu de processus.
 
-La chaîne d'outils et le programme unique ne sont donc pas deux modèles
-rivaux. C'est le même principe appliqué à un ensemble plus petit, où une
-convention plus riche reste tenable. Les deux s'articulent bien quand la
-séparation entre l'intérieur et l'extérieur est respectée, et se gênent quand
-Emacs réécrit ce qui existait déjà à l'extérieur.
+La chaîne d'outils et le programme unique appliquent donc le même principe, le
+second à un ensemble plus petit, où une convention plus riche reste tenable.
+Les deux s'articulent bien quand la séparation entre l'intérieur et
+l'extérieur est respectée, et se gênent quand Emacs réécrit ce qui existait
+déjà à l'extérieur.
 
 ---
 
@@ -514,8 +503,8 @@ Un programme extérieur peut-il piloter Emacs ?
 
 Oui, et le mécanisme est public. Un Emacs lancé en mode serveur écoute sur une
 socket, et le programme `emacsclient` lui envoie des expressions à évaluer.
-L'Emacs de mesure a été lancé ainsi, puis interrogé depuis un shell ordinaire
-:
+L'Emacs de mesure a été lancé ainsi, puis interrogé depuis un shell
+ordinaire :
 
 ```bash
 emacs -Q --daemon=livre
@@ -535,8 +524,7 @@ lister et les appeler par leur nom depuis l'extérieur, sans souris, sans
 fenêtre et sans écran.
 
 C'est six de plus que les trois mille quarante-neuf comptées plus haut, car un
-Emacs lancé en mode serveur charge `server.el` et ses dépendances. L'écart
-mesure ce que coûte le fait d'être joignable.
+Emacs lancé en mode serveur charge `server.el` et ses dépendances.
 
 C'est beaucoup plus que ce qu'offre une application de bureau ordinaire, et
 cela vient directement du choix de la matière : comme tout est du texte dans
@@ -559,7 +547,7 @@ lire des lignes ; la sortie `--porcelain` est documentée et garantie stable,
 si bien que la convention est restreinte, publique et versionnée. Pour piloter
 Emacs, il faut connaître son fonctionnement interne. N'importe qui peut
 respecter la première convention, y compris un programme écrit vingt ans plus
-tard ; seul un habitué d'Emacs peut respecter le second.
+tard ; seul un habitué d'Emacs peut respecter la seconde.
 
 Il n'existe pas de solution intermédiaire. Emacs ne propose pas, à côté de
 `emacsclient --eval`, un petit jeu d'opérations simples et stables qu'un outil
@@ -574,15 +562,15 @@ On retrouve donc, vue de l'extérieur, la même asymétrie qu'à l'intérieur.
 Emacs donne un pouvoir maximal à qui accepte d'apprendre sa langue, et un
 pouvoir limité aux autres. La chaîne donne un pouvoir modeste mais immédiat à
 tout le monde, sans rien exiger d'autre que de savoir écrire des octets. Les
-deux interfaces ne se distinguent pas par leur qualité mais par l'étendue des
-conventions qu'elles supposent, et chacune convient à son propre cadre.
+deux interfaces se distinguent par l'étendue des conventions qu'elles
+supposent.
 
 ---
 
 ## 10.6 eglot et les serveurs de langage
 
-Un dernier fait est le plus parlant, car il concerne la fonctionnalité la plus
-importante ajoutée à Emacs depuis dix ans.
+La fonctionnalité la plus importante ajoutée à Emacs depuis dix ans va dans le
+même sens.
 
 Comprendre un langage de programmation, c'est-à-dire compléter un nom, trouver
 une définition, renommer une variable partout ou signaler une erreur de type,
@@ -615,19 +603,19 @@ qu'utilise le client.
 Face à un besoin vraiment nouveau et coûteux, Emacs n'a donc pas réimplémenté
 une fois de plus. Il a ouvert un tube vers un processus fils, exactement comme
 le shell de la première partie, et utilise avec lui une convention simple,
-publique et écrite, que des dizaines d'éditeurs différents respectent. La
-fonctionnalité la plus riche est passée par le canal le plus simple.
+publique et écrite, que des dizaines d'éditeurs différents respectent.
 
-C'est aussi le canal qu'emploient les agents logiciels, décrits dans le
-chapitre *L'environnement texte aujourd'hui* : un
-processus enfant, des tubes, des messages structurés. Et c'est la forme que la
-section *Le texte et les objets typés* constatait avec
-l'arrivée de JSON : quand une structure doit circuler, elle passe par le tube,
-sous forme de texte. Trois besoins sans rapport entre eux (un éditeur qui veut
-comprendre du code, un outil en ligne de commande qui veut transmettre un
-objet au suivant, un agent qui veut appeler des outils) ont abouti à la même
-solution, sans qu'aucun ait eu besoin d'un nouveau mécanisme du système
-d'exploitation.
+![Les deux moitiés d'Emacs : les clients d'outils extérieurs et les réimplémentations](assets/emacs-deux-moities.png)
+
+C'est aussi le canal qu'emploient les agents logiciels décrits dans le
+chapitre *L'environnement texte aujourd'hui* : un processus enfant, des tubes,
+des messages structurés. Et c'est la forme que la section *Le texte et les
+objets typés* constatait avec l'arrivée de JSON : quand une structure doit
+circuler, elle passe par le tube, sous forme de texte. Trois besoins sans
+rapport entre eux (un éditeur qui veut comprendre du code, un outil en ligne
+de commande qui veut transmettre un objet au suivant, un agent qui veut
+appeler des outils) ont abouti à la même solution, sans nouveau mécanisme du
+système d'exploitation.
 
 ### Bilan
 
@@ -644,10 +632,10 @@ commande : une matière unique, le tampon, et une façon unique d'appeler, la
 commande nommée. Et quand il a eu besoin d'analyser du code, il a lancé un
 programme extérieur et lui a parlé par un tube.
 
-Ce qui compte n'est donc pas la séparation des processus, mais la simplicité
-des conventions, rapportée au nombre de participants qui doivent les
-respecter. Emacs, l'environnement le plus complet que le monde du texte ait
-produit, suit cette règle comme les autres outils de ce livre.
+Ce qui compte est donc moins la séparation des processus que la simplicité des
+conventions, rapportée au nombre de participants qui doivent les respecter.
+Emacs, l'environnement le plus complet que le monde du texte ait produit, suit
+cette règle comme les autres outils de ce livre.
 
 ---
 
@@ -670,7 +658,7 @@ d'architecture, à une époque où l'éditeur ne tournait que sur des terminaux.
 
 **La spécification du *Language Server Protocol*.** Sur
 `microsoft.github.io/language-server-protocol`. Elle montre à quoi ressemble
-une convention conçue pour être respectée par des éditeurs concurrents, et son
+une convention conçue pour être respectée par des éditeurs différents, et son
 transport par défaut est l'entrée et la sortie standard d'un processus fils.
 
 **Du côté de la chaîne.** La documentation de `git status --porcelain`, dans
@@ -683,40 +671,40 @@ pour un client.
 
 ## Note de production
 
-Ce chapitre est un brouillon. Il argumente plus que ses voisins, mais il
-s'appuie sur des mesures plutôt que sur des références, et ces mesures ont été
-faites dans des conditions qu'il faut préciser.
+Ce chapitre est un brouillon. Il s'appuie sur des mesures plutôt que sur des
+références, et ces mesures ont été faites dans des conditions qu'il faut
+préciser.
 
-**Exécutés et vérifiés** dans l'environnement de rédaction : la chaîne de
-version d'Emacs ; la trace des appels à `git` par `magit`, obtenue en pointant
-`magit-git-executable` sur un script de journalisation, avec les deux réponses
-citées, `f0fd48f` et la liste des chapitres en cours de relecture ; la valeur de
-`insert-directory-program` et la trace des appels à `ls` par `dired` ; le
-nombre de méthodes `tramp` et les trois programmes cités ; le décompte des
-cinquante-six commandes `eshell/` et la présence de `ls`, `cat`, `grep`,
-`cd`, `echo`, `rm`, `du`, `diff` et `time` parmi elles ; les décomptes de
-lignes de `term.el`, `eww.el` et `shr.el` ; la valeur de `term-term-name` et
-l'existence du fichier `terminfo` `eterm-color` dans le répertoire de
-données ; les décomptes de commandes et de fonctions ; le chargement de
-`term`, `eshell`, `eww`, `dired`, `tramp`, `eglot`, `gnus` et `org` ; le
-nombre d'entrées de `eglot-server-programs` et le contenu de l'entrée Rust ;
-et les trois appels `emacsclient --eval` contre un Emacs lancé en service.
+**Exécutés et vérifiés** : la chaîne de version d'Emacs ; la trace des appels
+à `git` par `magit`, obtenue en pointant `magit-git-executable` sur un script
+de journalisation, avec les deux réponses citées, `f0fd48f` et la liste des
+chapitres en cours de relecture ; la valeur de `insert-directory-program` et
+la trace des appels à `ls` par `dired` ; le nombre de méthodes `tramp` et les
+trois programmes cités ; le décompte des cinquante-six commandes `eshell/` et
+la présence de `ls`, `cat`, `grep`, `cd`, `echo`, `rm`, `du`, `diff` et `time`
+parmi elles ; les décomptes de lignes de `term.el`, `eww.el` et `shr.el` ; la
+valeur de `term-term-name` et l'existence du fichier `terminfo` `eterm-color`
+dans le répertoire de données ; les décomptes de commandes et de fonctions ;
+le chargement de `term`, `eshell`, `eww`, `dired`, `tramp`, `eglot`, `gnus` et
+`org` ; le nombre d'entrées de `eglot-server-programs` et le contenu de
+l'entrée Rust ; et les trois appels `emacsclient --eval` contre un Emacs lancé
+en service.
 
 **Condition à déclarer, ou à corriger avant publication.** L'Emacs de mesure
-n'est pas une installation ordinaire : le conteneur de rédaction n'a pas les
-droits d'administration, et les paquets ont été téléchargés puis extraits dans
-un préfixe privé, l'exécutable étant lancé avec `EMACSLOADPATH`, `EMACSDATA`,
-`EMACSPATH` et `--dump-file` pointés sur ce préfixe. Les chiffres ne devraient
-pas en dépendre, mais les chemins cités dans le chapitre ont été réécrits en
-`/usr/share/emacs/30.2/…` pour la lecture. Soit on refait la série sur une
-installation normale, soit on l'indique au lecteur.
+n'est pas une installation ordinaire : faute de droits d'administration, les
+paquets ont été téléchargés puis extraits dans un préfixe privé, l'exécutable
+étant lancé avec `EMACSLOADPATH`, `EMACSDATA`, `EMACSPATH` et `--dump-file`
+pointés sur ce préfixe. Les chiffres ne devraient pas en dépendre, mais les
+chemins cités dans le chapitre ont été réécrits en `/usr/share/emacs/30.2/…`
+pour la lecture. Soit on refait la série sur une installation normale, soit on
+l'indique au lecteur.
 
 **Donnés d'après la documentation**, non exécutés : tout ce qui concerne le
 rendu graphique de la première section : images, polices proportionnelles,
-tailles multiples, SVG, défilement au pixel. L'environnement de rédaction n'a
-ni X ni Wayland, et Emacs n'y a tourné qu'en mode non interactif. Aucune capture
-d'écran n'a été produite, et aucune interaction clavier n'a été exercée :
-`eshell`, `eww`, `gnus`, `org` et `magit` ont été chargés, non utilisés.
+tailles multiples, SVG, défilement au pixel. Les mesures ont été faites sans X
+ni Wayland, avec un Emacs en mode non interactif. Aucune capture d'écran n'a
+été produite, et aucune interaction clavier n'a été exercée : `eshell`, `eww`,
+`gnus`, `org` et `magit` ont été chargés, non utilisés.
 
 **Points à vérifier** avant publication :
 
@@ -737,19 +725,9 @@ d'écran n'a été produite, et aucune interaction clavier n'a été exercée :
 - la référence de l'AI Memo 519a de Stallman, titre et numéro exacts ;
 - la date et l'état de la spécification du *Language Server Protocol*,
   pour les mêmes raisons que dans le chapitre *L'environnement texte
-  aujourd'hui* ; le modèle qui a
-  aidé à la rédaction a une connaissance arrêtée à mai 2026.
+  aujourd'hui* ; le modèle qui a aidé à la rédaction a une connaissance
+  arrêtée à mai 2026.
 
-**Illustrations à produire :**
-
-1. l'emboîtement décrit dans la première section : un cadre « application
-   graphique GTK », dedans un cadre « tampon de texte », dedans un cadre «
-   émulateur de terminal en Lisp », dedans un `bash` qui interroge `terminfo`
-   et reçoit `eterm-color` ;
-2. les deux moitiés d'Emacs côte à côte : à gauche les clients qui lancent un
-   processus (`magit` → `git`, `dired` → `ls`, `tramp` → `ssh`, `eglot` →
-   serveur de langage), à droite les réimplémentations (`eshell`, `eww`,
-   `gnus`), avec la limite du processus tracée au milieu ;
-3. la règle des conventions : un axe horizontal « largeur de la population »,
-   un axe vertical « richesse de la convention tenable », et les points placés
-   : l'intérieur d'Emacs, le protocole de langage, le tube de texte.
+**Illustrations.** Les deux figures du chapitre sont dessinées en `pic` dans
+`chapitres/03-terminal/assets/` : `emacs-emboitement.pic` et
+`emacs-deux-moities.pic`, avec un aperçu `.png` pour le brouillon Markdown.

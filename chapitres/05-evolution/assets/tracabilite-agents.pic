@@ -1,0 +1,25 @@
+.\" Ce que laissent trois façons d'agir d'un agent (chapitre 13).
+.PS
+boxwid = 1.9; boxht = 0.5
+define col { box rad 0.08 "\f[B]$1\f[R]" at ($2, 0) }
+A: box rad 0.08 "\f[B]clics\f[R]" "\s-2\f[I]interface graphique\f[R]\s+2" at (0, 0)
+B: box rad 0.08 "\f[B]appels d'API\f[R]" "\s-2\f[I]service distant\f[R]\s+2" at (2.15, 0)
+C: box rad 0.08 "\f[B]commandes et fichiers\f[R]" "\s-2\f[I]shell, dépôt Git\f[R]\s+2" at (4.3, 0)
+boxht = 1.0
+A2: box dashed at (0, -1.1)
+"\s-1coordonnées\s+1" at A2 + (0, 0.2)
+"\s-1captures d'écran\s+1" at A2 + (0, 0)
+"\s-2\f[I]à regarder, pas à comparer\f[R]\s+2" at A2 + (0, -0.28)
+B2: box dashed at (2.15, -1.1)
+"\s-1des requêtes\s+1" at B2 + (0, 0.2)
+"\s-1un état à distance\s+1" at B2 + (0, 0)
+"\s-2\f[I]à vérifier par d'autres requêtes\f[R]\s+2" at B2 + (0, -0.28)
+C2: box at (4.3, -1.1)
+"\s-1\f[CR]history\f[R], sorties\s+1" at C2 + (0, 0.25)
+"\s-1fichiers avant et après\s+1" at C2 + (0, 0.05)
+"\s-1\f[CR]git diff\f[R]\s+1" at C2 + (0, -0.15)
+"\s-2\f[I]à lire et à comparer, en local\f[R]\s+2" at C2 + (0, -0.36)
+arrow from A.s to A2.n
+arrow from B.s to B2.n
+arrow from C.s to C2.n
+.PE
