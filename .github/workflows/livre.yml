@@ -21,7 +21,7 @@ jobs:
       - name: Installer groff et les polices
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends groff fontforge fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends groff fontforge fonts-dejavu-core fonts-urw-base35
 
       - name: Composer le livre
         run: make livre
