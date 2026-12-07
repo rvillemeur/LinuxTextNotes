@@ -7,11 +7,11 @@
 # grossier mais compilable, dont le seul but est de faire tomber les pages au
 # bon endroit.
 #
-# Ce qu'il ne fait pas, et qui reste pour la conversion définitive : les
-# tableaux en vrai tbl, les illustrations, la table des matières, les macros
-# maison de style.mom, et les liens PDF. Les tableaux sortent en lignes
-# simples, les figures sont absentes, et le résultat est donc un plancher : la
-# version composée sera un peu plus longue.
+# Les tableaux passent par tbl (groff -t). Ce qu'il ne fait pas, et qui reste
+# pour la conversion définitive : les illustrations, la table des matières,
+# les macros maison de style.mom, et les liens PDF. Les figures sont absentes,
+# et le résultat est donc un plancher : la version composée sera un peu plus
+# longue.
 #
 # Il écarte ce qui ne sera pas imprimé : la bannière « Brouillon de
 # rédaction » en tête de fichier et les notes de production en fin de
@@ -38,6 +38,8 @@ my $ENTETE = <<'FIN';
 .AUTOLEAD 4
 .PRINTSTYLE TYPESET
 .START
+.nr md*hym \n[.hym]
+.nr md*hys \n[.hys]
 FIN
 
 my ($CORPS, $PLOMB)      = (11, 4);   # taille et interligne du texte courant
@@ -51,6 +53,7 @@ sub enligne {
     $t =~ s/`([^`]*)`/\\f[CR]$1\\f[P]/g;
     $t =~ s/\*\*([^*]+)\*\*/\\f[B]$1\\f[P]/g;
     $t =~ s/(?<!\*)\*([^*]+)\*(?!\*)/\\f[I]$1\\f[P]/g;
+    $t =~ s/\x{1D49}/\\*[SUP]e\\*[SUPX]/g;    # 5ᵉ : e en exposant
     return $t;
 }
 
@@ -60,12 +63,76 @@ sub protege {
     return $ligne =~ /^[.']/ ? "\\&$ligne" : $ligne;
 }
 
+# Découpe une rangée Markdown en cellules. Un « \| » reste un caractère.
+sub cellules {
+    my ($rangee) = @_;
+    $rangee =~ s/^\||\|$//g;
+    return map { (my $c = $_) =~ s/\\\|/|/g; $c =~ s/^\s+|\s+$//g; $c }
+           split /(?<!\\)\|/, $rangee, -1;
+}
+
+# Rend un tableau Markdown en tbl : en-tête en gras entre deux filets,
+# filet de fin, colonnes alignées comme l'indique la ligne de séparation,
+# la dernière occupant la largeur restante.
+sub tableau {
+    my @rangees = map { [cellules($_)] } @_;
+    my @aligne;
+    my @corps;
+    for my $r (@rangees) {
+        if (join('', @$r) =~ /^[\-: ]+$/) {
+            @aligne = map { /^:.*:$/ ? 'c' : /:$/ ? 'r' : 'l' } @$r;
+            next;
+        }
+        push @corps, $r;
+    }
+    return () unless @corps;
+    my $n = 0;
+    for (@corps) { $n = @$_ if @$_ > $n }
+    @aligne = ('l') x $n unless @aligne;
+    push @aligne, 'l' while @aligne < $n;
+    # Seule la dernière colonne, élastique, reçoit des blocs T{ T}. Un <br>
+    # ailleurs ouvre une rangée de suite : un bloc T{ T} dans une colonne
+    # fixe fait déborder les calculs de tbl.
+    my $cellule = sub {
+        my ($t, $derniere) = @_;
+        $t = protege(enligne($t));
+        return $derniere && length($t) > 30 ? "T{\n$t\nT}" : $t;
+    };
+    my $rangees = sub {
+        my ($r) = @_;
+        my @col = map { [split /\s*<br\s*\/?>\s*/i, $r->[$_] // ''] } 0 .. $n - 1;
+        my $h = 1;
+        for (@col) { $h = @$_ if @$_ > $h }
+        return map {
+            my $i = $_;
+            join "\t", map { $cellule->($col[$_][$i] // '', $_ == $n - 1) } 0 .. $n - 1;
+        } 0 .. $h - 1;
+    };
+    my @f_tete = map { $_ eq 'l' ? 'lb' : "${_}b" } @aligne[0 .. $n - 1];
+    my @f_corps = @aligne[0 .. $n - 1];
+    $f_tete[-1] .= 'x';
+    $f_corps[-1] .= 'x';
+    # Le tbl de groff 1.23 rend .hym et .hys sans unité en sortie de bloc
+    # T{ T} : les valeurs sont multipliées et le tableau suivant déborde. On
+    # rétablit avant et après chaque tableau celles relevées au .START.
+    my @t = ('.SP 0.5v', ".PT_SIZE $TABLEAU", '.AUTOLEAD 3',
+             '.hym \\n[md*hym]u', '.hys \\n[md*hys]u', '.TS H',
+             join(' ', @f_tete), join(' ', @f_corps) . '.');
+    my ($tete, @reste) = @corps;
+    # .TS H et .TH : l'en-tête se répète si le tableau passe la page.
+    push @t, '_', $rangees->($tete), '_', '.TH';
+    push @t, $rangees->($_) for @reste;
+    push @t, '_', '.TE', '.hym \\n[md*hym]u', '.hys \\n[md*hys]u',
+             ".PT_SIZE $CORPS", ".AUTOLEAD $PLOMB", '.SP 0.5v';
+    return @t;
+}
+
 sub convertit {
     my ($md) = @_;
     my @lignes = split /\r\n|[\n\r\x0b\x0c\x1c-\x1e\x85\x{2028}\x{2029}]/, $md, -1;
     # Comme splitlines : une fin de ligne finale ne crée pas de ligne vide.
     pop @lignes if @lignes && $lignes[-1] eq q{};
-    my (@sortie, @para);
+    my (@sortie, @para, @tableau);
     my ($dans_code, $banniere, $note, $citation) = (0, 0, 0, 0);
 
     my $vide_para = sub {
@@ -73,6 +140,10 @@ sub convertit {
             push @sortie, '.PP', join(' ', @para);
             @para = ();
         }
+    };
+    my $vide_tableau = sub {
+        push @sortie, tableau(@tableau) if @tableau;
+        @tableau = ();
     };
     my $ferme_citation = sub {
         if ($citation) {
@@ -83,6 +154,7 @@ sub convertit {
 
     LIGNE: for my $ligne (@lignes) {
         (my $s = $ligne) =~ s/^[\s\x1c-\x1f]+|[\s\x1c-\x1f]+$//g;
+        $vide_tableau->() if @tableau && ($dans_code || $s !~ /^\|/);
 
         if ($s =~ /^```/) {
             $dans_code = !$dans_code;
@@ -148,14 +220,10 @@ sub convertit {
         } elsif ($s =~ /^---/) {
             $vide_para->();
         } elsif ($s =~ /^\|/) {
-            # Faute de tbl, une rangée devient une ligne non justifiée.
-            next LIGNE if $s =~ /^[|\-: ]+$/;
+            # Les rangées s'accumulent ; le tableau part dans tbl à la
+            # première ligne qui n'en est plus une.
             $vide_para->();
-            (my $rangee = $s) =~ s/^\|+|\|+$//g;
-            $rangee =~ s/\|/   /g;
-            push @sortie, '.QUOTE', ".PT_SIZE $TABLEAU",
-                          protege(enligne($rangee)),
-                          ".PT_SIZE $CORPS", '.QUOTE OFF';
+            push @tableau, $s;
         } elsif ($s =~ /^[-*] (.*)/s) {
             $vide_para->();
             push @sortie, '.PP', '\[bu]\~' . enligne($1);
@@ -168,6 +236,7 @@ sub convertit {
     }
 
     $vide_para->();
+    $vide_tableau->();
     $ferme_citation->();
     return $ENTETE . join("\n", @sortie) . "\n";
 }

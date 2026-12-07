@@ -1,0 +1,45 @@
+.\" Couverture du livre (Tokyo Night), composée à part puis posée en image pleine page (voir Makefile).
+.pl 29.7c
+.po 0
+.ll 21c
+.nf
+.defcolor fond rgb #1a1b26
+.defcolor ambre rgb #7aa2f7
+.defcolor gris rgb #565f89
+.defcolor blanc rgb #c0caf5
+.defcolor violet rgb #bb9af7
+.defcolor sous rgb #9aa5ce
+.sp |0
+\v'-2c'\M[fond]\D'P 21c 0 0 32c -21c 0'\M[]
+.sp |5c
+.ft CR
+.ps 13
+.vs 20p
+.gcolor gris
+\h'2.5c'$ whatis texte
+.gcolor ambre
+\h'2.5c'texte (7)  \- interface de travail d'Unix depuis 1971
+.gcolor gris
+\h'2.5c'$ \M[violet]\D'P 0.28c 0 0 -0.45c -0.28c 0'\M[]
+.sp |12c
+.ft CB
+.ps 40
+.vs 48p
+.gcolor blanc
+\h'2.5c'La ligne
+\h'2.5c'de commande
+\h'2.5c'et le terminal
+\h'2.5c'sous Linux
+.sp 1c
+.ft CR
+.ps 14
+.gcolor ambre
+\h'2.5c'\m[violet]\D'l 3c 0'\m[]
+.sp 0.6c
+.gcolor sous
+\h'2.5c'Un environnement de cinquante ans, toujours vivant
+.sp |26.5c
+.ft CR
+.ps 14
+.gcolor blanc
+\h'2.5c'Renaud de Villemeur
