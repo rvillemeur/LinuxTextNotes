@@ -1,0 +1,34 @@
+.\" Les responsabilités de bash, dans l'ordre où l'utilisateur les rencontre
+.\" (chapitre 1).
+.PS
+bw = 4.3; bh = 0.46; gap = 0.1; x0 = 1.95
+define item {
+  B$1: box wid bw ht bh with .nw at (x0, -($1 - 1) * (bh + gap)) $5
+  "\f[B]$1.  $2\f[R]" at B$1.w + (0.12, 0.09) ljust
+  "\s-1\f[CR]$3\f[R]\s+1" at B$1.w + (0.33, -0.11) ljust
+  "\s-1\f[I]$4\f[R]\s+1" at B$1.e + (-0.12, 0.09) rjust
+}
+box invis wid 1.9 ht 0.1 with .e at (x0 - 0.3, 0)
+item(1, Environnement et session, export  PATH  cd  set/shopt  .bashrc, les deux)
+item(2, Ligne de commande interactive, readline  historique  complétion  invite, interactif)
+item(3, Lancement et résolution, alias → fonction → builtin → PATH → fork+exec, les deux)
+B4: box wid bw ht bh with .nw at (x0, -3 * (bh + gap))
+"\f[B]4.  Expansions\f[R]" at B4.w + (0.12, 0.09) ljust
+"\s-1\f[CR]$var  {a,b}  \[ti]  *?[]  $(...)  $((...))  découpage\f[R]\s+1" at B4.w + (0.33, -0.11) ljust
+"\s-1\f[I]les deux\f[R]\s+1" at B4.e + (-0.12, 0.09) rjust
+item(5, Redirections et tubes, |  >  >>  <  2>&1  here-doc  <(...), les deux)
+item(6, Processus et contrôle des tâches, &  fg  bg  jobs  \[ha]Z  kill  wait, interactif)
+item(7, Orchestration, if  for  while  case  fonctions  &&  ||  $?, batch)
+item(8, Signaux et nettoyage, trap  EXIT/INT/TERM  robustesse, batch)
+# phases, à gauche
+define phase {
+  line from (x0 - 0.2, B$2.n.y - 0.02) to (x0 - 0.2, B$3.s.y + 0.02)
+  "\f[B]$1\f[R]" at (x0 - 0.32, (B$2.n.y + B$3.s.y) / 2 + 0.07) rjust
+  "\s-2\f[I]$4\f[R]\s+2" at (x0 - 0.32, (B$2.n.y + B$3.s.y) / 2 - 0.1) rjust
+}
+phase(Mise en place,1,1, avant la première touche)
+phase(Interaction,2,2, )
+phase(Exécuter une ligne,3,5, une seule touche Entrée)
+phase(Gérer l'exécution,6,6, )
+phase(Automatiser,7,8, le régime batch)
+.PE

@@ -1,0 +1,32 @@
+.\" Placement d'une note de bas de page par -ms (chapitre 12, « Les trappes »).
+.\" Aperçu : soelim f | preconv -e utf8 | groff -p -Tpdf
+.PS
+define lab { "\s-2\f[I]$1\f[]\s+2" }
+pw = 1.3; ph = 1.9
+define page {
+  [ P: box wid pw ht ph
+    for i = 1 to $1 do { line from P.nw + (0.12, -0.12 - i*0.12) right pw - 0.24 }
+  ] with .c at ($2, 0)
+}
+define trap { line dashed from $1.w + (0, $2) right pw; "\s-2\f[CR]pg@bottom\f[]\s+2" at $1.e + (0.05, $2) ljust }
+# 1. état initial
+P1: page(11, 0)
+trap(P1, -ph/2 + 0.25)
+"\s-1\f[B]1.\f[] Trappe initiale\s+1" at P1.s + (0, -0.25)
+# 2. la note est capturée et mesurée
+D: box wid pw ht 0.42 at (2.35, 0)
+line from D.nw + (0.12, -0.12) right pw - 0.24
+line from D.nw + (0.12, -0.24) right pw - 0.6
+"\s-2\f[CR]fn@div\f[]\s+2" at D.n + (0, 0.13)
+line <-> from D.ne + (0.12, 0) to D.se + (0.12, 0)
+"\s-2\f[CR]dn\f[]\s+2" at D.e + (0.2, 0) ljust
+"\s-1\f[B]2.\f[] Note capturée\s+1" "\s-1et mesurée\s+1" at (D.x, P1.s.y - 0.32)
+# 3. trappe remontée
+P3: page(8, 4.7)
+trap(P3, -ph/2 + 0.25 + 0.42)
+box wid pw - 0.24 ht 0.36 with .sw at P3.sw + (0.12, 0.25) fill 0.1
+"\s-2\fInote\fP\s+2" at last box
+"\s-1\f[B]3.\f[] Trappe remontée de \f[CR]dn\f[]\s+1" at P3.s + (0, -0.25)
+arrow from P1.e + (0.45, 0) to D.w + (-0.1, 0)
+arrow from D.e + (0.55, 0) to P3.w + (-0.1, 0)
+.PE

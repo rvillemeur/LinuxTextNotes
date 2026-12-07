@@ -107,6 +107,9 @@ groff explique sa forme. Elle montre aussi ce que ces outils ont fait avant
 les autres, à condition de préciser, à chaque étape, ce qui n'existait pas
 encore ailleurs.
 
+![La généalogie de groff : les formateurs au-dessus de l'axe, les
+préprocesseurs en dessous](assets/genealogie-groff.png)
+
 ### 1964 : RUNOFF et les commandes dans le texte
 
 Jerome Saltzer écrit `RUNOFF` pour le système CTSS du MIT. Tout repose sur une

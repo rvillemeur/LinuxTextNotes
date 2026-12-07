@@ -104,7 +104,7 @@ le noyau assemble pour vous. Les nommer séparément est la seule façon de
 comprendre ensuite les différences entre familles de terminaux, car toutes
 jouent sur une couche et laissent les deux autres intactes.
 
-![Pile tty, bash et application TUI — le flux d'octets dans les deux sens](tty/pile-tty-flux-octets.svg)
+![Pile tty, bash et application TUI : le flux d'octets dans les deux sens](assets/pile-tty-flux-octets.png)
 
 ### Le pilote matériel
 
@@ -293,7 +293,7 @@ C'est cette identité par le haut qui fait la richesse de l'environnement
 texte. Un programme écrit pour un terminal fonctionne sur les trois, sans une
 ligne de code spécifique.
 
-![Les trois familles de terminaux sous Linux](tty/trois_familles_de_tty_linux.svg)
+![Les trois familles de terminaux sous Linux](assets/trois-familles-tty.png)
 
 ### Le terminal réel, au bout d'un câble
 
@@ -393,7 +393,7 @@ Ce que fait un émulateur de terminal, concrètement, tient en cinq étapes :
    le maître ; lire les octets qui ressortent du maître, les interpréter, et
    redessiner.
 
-![Pile et flux de communication : tty, bash et application TUI](tty/pile-tty-bash-tui.svg)
+![Pile et flux de communication : tty, bash et application TUI](assets/pile-tty-bash-tui.png)
 
 Le trajet complet d'une frappe mérite d'être suivi une fois, parce qu'il
 contient un détour surprenant. Vous appuyez sur `a` dans la fenêtre :
@@ -429,7 +429,7 @@ Les terminaux `ssh` sont souvent présentés comme une quatrième famille. Ils n
 le sont pas : ce sont **deux pseudo-terminaux chaînés**, et c'est bien plus
 instructif.
 
-![Chaîne des terminaux dans une session ssh](tty/ssh_sshd_pty_chain.svg)
+![Chaîne des terminaux dans une session ssh](assets/ssh-chaine-pty.png)
 
 Sur le poste client, rien de nouveau : l'émulateur de terminal détient le
 maître d'un pty local, et le client `ssh` tourne dedans comme n'importe quel
@@ -793,12 +793,10 @@ produire les signaux qu'on lui a demandé de produire.
 
 ---
 
-> **Note de production.** Les quatre illustrations de ce chapitre sont au
-> format SVG dans `chapitres/03-terminal/tty/`, dans l'ordre où elles
-> apparaissent : `pile-tty-flux-octets.svg`,
-> `trois_familles_de_tty_linux.svg`, `pile-tty-bash-tui.svg` et
-> `ssh_sshd_pty_chain.svg`. groff `-mom` ne prend pas le SVG : il faut les
-> convertir en PDF dans `chapitres/03-terminal/assets/` avant la
-> compilation, avec `rsvg-convert -f pdf -o assets/nom.pdf tty/nom.svg`,
-> puis les référencer par la macro `.ILLUSTRATION`. La conversion des quatre
-> fichiers a été vérifiée avec rsvg-convert 2.62.4.
+> **Note de production.** Les quatre illustrations de ce chapitre sont
+> dessinées en `pic` dans `chapitres/03-terminal/assets/`, dans l'ordre où
+> elles apparaissent : `pile-tty-flux-octets.pic`, `trois-familles-tty.pic`,
+> `pile-tty-bash-tui.pic` et `ssh-chaine-pty.pic`. Les fichiers `.png` du même
+> nom ne sont que des aperçus pour le brouillon Markdown. Au passage en
+> `.mom`, chaque figure s'insère avec `.so` et passe par `pic` comme le reste
+> du document. Les anciens SVG restent dans `tty/` comme archive.

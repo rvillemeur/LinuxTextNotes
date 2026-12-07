@@ -1,0 +1,49 @@
+.\" Pile et flux de communication : tty, bash et application TUI (chapitre 8).
+.PS
+ww = 6.0
+define t1 { "\s-1$1\s+1" }
+# émulateur
+E: box wid 3.0 ht 0.85 at (ww/2, 0) 
+"\f[B]Émulateur de terminal\f[R]" at E.n + (0, -0.15)
+"\s-1affiche les glyphes ; encode les touches ;\s+1" at E + (0, 0.0)
+"\s-1interprète les séquences reçues\s+1" at E + (0, -0.16)
+"\s-2\f[CR]détient le maître /dev/ptmx\f[R]\s+2" at E.s + (0, 0.12)
+# noyau
+K: box wid ww ht 1.35 with .n at E.s + (0, -0.45)
+arrow <-> from E.s to K.n
+"\s-2\f[CR]octets\f[R]\s+2" at 1/2 between E.s and K.n + (0.1, 0) ljust
+"\f[B]Noyau Linux : pseudo-terminal et discipline de ligne\f[R]" at K.n + (0, -0.15)
+KM: box wid 1.15 ht 0.85 with .sw at K.sw + (0.12, 0.12) "\f[B]Maître\f[R]" "\s-1\f[CR]/dev/ptmx\f[R]\s+1" "\s-2côté émulateur\s+2"
+KS: box wid 1.15 ht 0.85 with .se at K.se + (-0.12, 0.12) "\f[B]Esclave\f[R]" "\s-1\f[CR]/dev/pts/N\f[R]\s+1" "\s-2stdin, stdout, stderr\s+2"
+KD: box wid ww - 2.3 - 0.48 ht 0.85 with .s at (ww/2, KM.s.y)
+"\f[B]Discipline de ligne\f[R] \s-2(\f[CR]n_tty\f[R], \f[CR]stty\f[R])\s+2" at KD.n + (0, -0.14)
+"\s-2mode canonique : écho, édition, \f[CR]\[ha]C\f[R] devient SIGINT\s+2" at KD + (0, 0.0)
+"\s-2mode brut : octet par octet, sans écho\s+2" at KD + (0, -0.15)
+"\s-2sortie : \f[CR]\[rs]n\f[R] devient \f[CR]\[rs]r\[rs]n\f[R]\s+2" at KD + (0, -0.3)
+# processus
+B: box wid 2.4 ht 1.0 with .nw at K.sw + (0.3, -0.5)
+"\f[B]bash\f[R] \s-2\f[I](orienté ligne)\f[R]\s+2" at B.n + (0, -0.15)
+"\s-1lit des lignes (readline)\s+1" at B + (0, 0.05)
+"\s-1émet l'invite et les couleurs\s+1" at B + (0, -0.12)
+"\s-1lance l'application : \f[CR]fork()\f[R] + \f[CR]exec()\f[R]\s+1" at B + (0, -0.29)
+A: box wid 2.4 ht 1.0 with .ne at K.se + (-0.3, -0.5)
+"\f[B]Application TUI\f[R] \s-2\f[I](mode brut)\f[R]\s+2" at A.n + (0, -0.15)
+"\s-1écran alternatif \f[CR]\[rs]e[?1049h\f[R]\s+1" at A + (0, 0.05)
+"\s-1curseur masqué \f[CR]\[rs]e[?25l\f[R]\s+1" at A + (0, -0.12)
+"\s-1lit les octets bruts : flèches, souris\s+1" at A + (0, -0.29)
+arrow dashed from B.e to A.w
+"\s-2\f[CR]exec\f[R]\s+2" at 1/2 between B.e and A.w + (0, 0.12)
+line <-> from (B.x, K.s.y) to B.n
+line <-> from (A.x, K.s.y) to A.n
+"\s-2esclave = descripteurs 0, 1, 2\s+2" at (B.x + 0.08, (K.s.y + B.n.y)/2) ljust
+# flux d'octets vers l'affichage
+F: box wid ww ht 1.25 with .nw at (0, B.s.y - 0.3)
+"\f[B]Le flux vers l'affichage : un seul canal, contenu et commandes mêlés\f[R]" at F.nw + (0.15, -0.16) ljust
+"\f[CB]\[rs]e[H\[rs]e[2J\[rs]e[1;31m\f[R]\f[CR]Erreur\f[R]\f[CB]\[rs]e[0m\f[R]\f[CR]\[rs]n\f[R]" at F.nw + (0.15, -0.42) ljust
+"\s-1\f[CR]\[rs]e[H\f[R]  curseur en (1, 1)\s+1" at F.nw + (0.15, -0.68) ljust
+"\s-1\f[CR]\[rs]e[2J\f[R]  efface l'écran\s+1" at F.nw + (0.15, -0.86) ljust
+"\s-1\f[CR]\[rs]e[1;31m\f[R]  gras et rouge (SGR)\s+1" at F.nw + (0.15, -1.04) ljust
+"\s-1\f[CR]Erreur\f[R]  texte affiché tel quel\s+1" at F.nw + (3.1, -0.68) ljust
+"\s-1\f[CR]\[rs]e[0m\f[R]  réinitialise les attributs\s+1" at F.nw + (3.1, -0.86) ljust
+"\s-1\f[CR]\[rs]n\f[R]  nouvelle ligne\s+1" at F.nw + (3.1, -1.04) ljust
+.PE

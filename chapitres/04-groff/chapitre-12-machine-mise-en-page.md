@@ -197,6 +197,9 @@ Les notes de bas de page déplacent `pg@bottom` vers le haut après avoir mesur�
 leur diversion : `.nr fn*page-bottom-pos -\n[dn]` puis `.ch pg@bottom
 \n[fn*page-bottom-pos]u`.
 
+![Placement d'une note de bas de page : la trappe initiale, la note capturée et
+mesurée, la trappe remontée de `dn`](assets/note-bas-de-page.png)
+
 Le débordement d'une note trop longue est attrapé par une trappe temporaire,
 qui ouvre `fn@overflow-div` : le reste de la note est capturé et sera rejoué
 sur la page suivante.
@@ -637,6 +640,9 @@ pénible à découvrir soi-même : les fichiers inclus par `.so` ne passent jama
 par la conversion d'encodage. C'est pourquoi le Makefile de ce livre appelle
 lui-même `soelim` en premier, et ne transmet à `preconv` qu'un flux déjà
 aplati.
+
+![La chaîne de compilation du livre : `soelim` d'abord, puis `preconv`, les
+préprocesseurs au besoin, troff et un pilote de sortie](assets/chaine-compilation.png)
 
 ---
 
@@ -1310,21 +1316,19 @@ installe une police.
 
 ## Note de production
 
-Quatre figures sont prévues, toutes dessinées avec `pic`. Une seule est
-faite pour l'instant, la troisième :
+Les quatre figures de la partie sont dessinées en `pic` dans
+`chapitres/04-groff/assets/`, avec un aperçu `.png` pour le brouillon
+Markdown :
 
-1. **La chaîne de compilation** : `soelim`, `preconv`, `groff`, `gropdf`, avec
-   les préprocesseurs en dérivation. Le fichier `pic1.pic` du répertoire de
-   notes en est déjà la version anglaise, et peut servir de point de départ.
-2. **La généalogie** : RUNOFF 1964, roff, nroff 1971, troff 1973, ditroff
-   1979, groff 1990, groff 1.23 en 2023, avec les préprocesseurs rattachés à
-   leurs dates.
-3. **La boucle de rétroaction** : registres, macros, environnements,
-   diversions, page et trappes. Faite : source `assets/boucle-machine.pic`,
-   aperçu `assets/boucle-machine.png`, appelée dans la section *Vue
-   d'ensemble*.
-4. **Le placement d'une note de bas de page** : trois états, la trappe de bas
-   de page initiale, la diversion mesurée, la trappe remontée.
+1. `chaine-compilation.pic` : la chaîne de compilation, dans la section
+   *L'ordre de la chaîne* ;
+2. `genealogie-groff.pic` : la généalogie, au début de la section
+   *Généalogie : de RUNOFF à groff 1.23* du chapitre précédent ;
+3. `boucle-machine.pic` : les relations entre registres, macros,
+   environnements, diversions, page et trappes, dans la section *Vue
+   d'ensemble* ;
+4. `note-bas-de-page.pic` : le placement d'une note de bas de page, dans la
+   section *Les trappes : la position déclenche le code*.
 
 Production :
 
