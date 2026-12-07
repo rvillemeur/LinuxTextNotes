@@ -76,6 +76,7 @@ sub nom {
 print <<'FIN';
 .COLLATE
 .COLUMNS 2 1c
+.NO_TOC_ENTRY
 .START
 .HEADING 1 "Index"
 .PT_SIZE 9

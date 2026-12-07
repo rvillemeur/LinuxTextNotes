@@ -59,14 +59,17 @@ livre.pdf: $(LIVRE_MD) outils/md2mom.pl outils/index.pl outils/index.txt \
 	groff -F polices -Tpdf -P-pa4 couverture.groff > .livre/couverture.pdf
 	outils/quatrieme.pl quatrieme-de-couverture.md | preconv -e utf8 \
 	  | groff -F polices -Tpdf -P-pa4 > .livre/quatrieme.pdf
-	@premier=1; for md in $(LIVRE_MD); do \
-	  if [ $$premier = 1 ]; then \
-	    outils/md2mom.pl --index $$md | sed 's/^\.START$$/.DOC_COVER_IMAGE .livre\/couverture.pdf 595p 842p\n.DOC_COVER DOC_COVER_IMAGE\n&/'; \
-	    printf '.special DJS\n.rchar \\[br]\n.TOC_AFTER_HERE\n'; premier=0; \
-	  else echo .NEWPAGE; outils/md2mom.pl --index $$md | sed -e '1,/^\.START$$/d' -e '/^\.nr md\*hy/d'; fi; \
+	@n=0; for md in $(LIVRE_MD); do \
+	  if [ $$n = 0 ]; then \
+	    outils/md2mom.pl --index $$md | sed 's/^\.START$$/.DOC_COVER_IMAGE .livre\/couverture.pdf 595p 842p\n.DOC_COVER DOC_COVER_IMAGE\n.PAGENUM_STYLE roman\n.NO_TOC_ENTRY\n&/'; \
+	    printf '.special DJS\n.rchar \\[br]\n.TOC_AFTER_HERE\n'; \
+	  else echo .NEWPAGE; \
+	    if [ $$n = 1 ]; then printf '.PAGENUM_STYLE DIGIT\n.PAGENUMBER 1\n'; fi; \
+	    outils/md2mom.pl --index $$md | sed -e '1,/^\.START$$/d' -e '/^\.nr md\*hy/d'; fi; \
+	  n=$$((n+1)); \
 	done > .livre/corps.mom
 	outils/bibliographie.pl bibliographie.ref > .livre/bibliographie.mom
-	@printf '.COLLATE\n.COLUMNS 1\n.PAGINATE OFF\n.START\n\\&\n\\h\047-\\n[.o]u-\\n[.in]u-4p\047\\v\047-\\n[nl]u-\\n[.v]u-4p\047\\X\047pdf: pdfpic .livre/quatrieme.pdf -L 603p 853p\047\n' > .livre/quatrieme.mom
+	@printf '.COLLATE\n.COLUMNS 1\n.PAGINATE OFF\n.NO_TOC_ENTRY\n.START\n\\&\n\\h\047-\\n[.o]u-\\n[.in]u-4p\047\\v\047-\\n[nl]u-\\n[.v]u-4p\047\\X\047pdf: pdfpic .livre/quatrieme.pdf -L 603p 853p\047\n' > .livre/quatrieme.mom
 	@printf '.TOC_HEADER_STRING "Table des matières"\n.TOC\n' > .livre/tdm.mom
 	# Une première composition, sans sortie, relève les pages des marques d'index.
 	cat .livre/corps.mom .livre/bibliographie.mom .livre/tdm.mom \
