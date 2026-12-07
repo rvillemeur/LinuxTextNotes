@@ -57,7 +57,7 @@ my $ENTETE = <<'FIN';
 FIN
 
 my ($CORPS, $PLOMB)      = (11, 4);   # taille et interligne du texte courant
-my ($CODE, $PLOMB_CODE)  = (9, 2);    # taille et interligne des blocs de code
+my ($CODE, $PLOMB_CODE)  = (8, 2);    # taille et interligne des blocs de code
 my $TABLEAU              = 10;        # taille des rangées de tableau
 
 # Dans le code, l'apostrophe et l'accent grave restent droits : groff les
@@ -326,6 +326,12 @@ sub convertit {
             if ($s eq '') {
                 push @sortie, '.SP 0.5v';
             } else {
+                # Les tabulations deviennent des espaces : groff les
+                # rendrait par ses propres taquets, bien plus larges.
+                1 while $ligne =~ s/\t+/" " x (length($&) * 8 - length($`) % 8)/e;
+                # Les tabulations deviennent des espaces (taquets de 8) :
+                # groff les rendrait par ses propres taquets, bien plus larges.
+                1 while $ligne =~ s/\t+/' ' x (length($&) * 8 - length($`) % 8)/e;
                 (my $code = $ligne) =~ s/\\/\\e/g;
                 # Après une fin de phrase (« !! », « cd .. »), troff fond
                 # les espaces suivantes en une espace de phrase, que -mom
