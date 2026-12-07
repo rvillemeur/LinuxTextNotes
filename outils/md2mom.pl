@@ -53,6 +53,7 @@ sub enligne {
     $t =~ s/`([^`]*)`/\\f[CR]$1\\f[P]/g;
     $t =~ s/\*\*([^*]+)\*\*/\\f[B]$1\\f[P]/g;
     $t =~ s/(?<!\*)\*([^*]+)\*(?!\*)/\\f[I]$1\\f[P]/g;
+    $t =~ s/\x{1D49}/\\*[SUP]e\\*[SUPX]/g;    # 5ᵉ : e en exposant
     return $t;
 }
 
@@ -115,10 +116,11 @@ sub tableau {
     # T{ T} : les valeurs sont multipliées et le tableau suivant déborde. On
     # rétablit avant et après chaque tableau celles relevées au .START.
     my @t = ('.SP 0.5v', ".PT_SIZE $TABLEAU", '.AUTOLEAD 3',
-             '.hym \\n[md*hym]u', '.hys \\n[md*hys]u', '.TS',
+             '.hym \\n[md*hym]u', '.hys \\n[md*hys]u', '.TS H',
              join(' ', @f_tete), join(' ', @f_corps) . '.');
     my ($tete, @reste) = @corps;
-    push @t, '_', $rangees->($tete), '_';
+    # .TS H et .TH : l'en-tête se répète si le tableau passe la page.
+    push @t, '_', $rangees->($tete), '_', '.TH';
     push @t, $rangees->($_) for @reste;
     push @t, '_', '.TE', '.hym \\n[md*hym]u', '.hys \\n[md*hys]u',
              ".PT_SIZE $CORPS", ".AUTOLEAD $PLOMB", '.SP 0.5v';

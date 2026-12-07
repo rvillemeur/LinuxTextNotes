@@ -16,12 +16,12 @@ jobs:
   pdf:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Installer groff
+      - name: Installer groff et les polices
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends groff
+          sudo apt-get install -y --no-install-recommends groff fontforge fonts-dejavu-core
 
       - name: Composer le livre
         run: make livre
@@ -33,7 +33,7 @@ jobs:
           { echo '```'; cat pages.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publier le PDF en artefact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: livre
           path: |
