@@ -9,3 +9,7 @@ CLAUDE.md
 document.pdf
 groff.log
 .pages/
+livre.pdf
+livre.log
+.livre/
+pages.txt

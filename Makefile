@@ -5,6 +5,11 @@ ASSETS = $(wildcard chapitres/*/assets/*)
 # Brouillons Markdown : un niveau sous chapitres/, ce qui écarte les notes de
 # travail rangées plus profond.
 BROUILLONS = $(sort $(wildcard chapitres/*/*.md))
+# Les mêmes dans l'ordre de lecture : pour chaque dossier, la page de partie
+# d'abord, puis les chapitres.
+LIVRE_MD = $(foreach d,$(sort $(wildcard chapitres/*/)),\
+             $(wildcard $(d)partie-*.md) \
+             $(sort $(filter-out $(d)partie-%,$(wildcard $(d)*.md))))
 
 all: $(PDF)
 
@@ -31,8 +36,25 @@ pages:
 	echo '-----------------------------------------------------'; \
 	printf '%-46s %4s\n' TOTAL $$total
 
-clean:
-	rm -f $(PDF) groff.log
-	rm -rf .pages
+# Compose le livre entier à partir des brouillons Markdown, via
+# outils/md2mom.pl. Les fichiers convertis sont mis bout à bout : seul le
+# premier garde l'en-tête de md2mom.pl, les autres perdent tout ce qui
+# précède leur .START. La table des matières vient en fin de volume.
+livre: livre.pdf
 
-.PHONY: all watch clean pages
+livre.pdf: $(LIVRE_MD) outils/md2mom.pl
+	@mkdir -p .livre
+	@premier=1; for md in $(LIVRE_MD); do \
+	  if [ $$premier = 1 ]; then outils/md2mom.pl $$md; premier=0; \
+	  else outils/md2mom.pl $$md | sed '1,/^\.START$$/d'; fi; \
+	done > .livre/livre.mom
+	@printf '.TOC_HEADER_STRING "Table des matières"\n.TOC\n' >> .livre/livre.mom
+	preconv -e utf8 .livre/livre.mom | groff -t -mom -Tpdf > $@ 2>livre.log
+	@if [ -s livre.log ]; then \
+	  echo "=== Avertissements groff ===" ; cat livre.log ; fi
+
+clean:
+	rm -f $(PDF) groff.log livre.pdf livre.log
+	rm -rf .pages .livre
+
+.PHONY: all watch clean pages livre

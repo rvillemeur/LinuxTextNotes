@@ -1,0 +1,51 @@
+# Compose le livre en PDF à chaque poussée et le publie en artefact.
+# Une étiquette v* (par exemple v0.1) crée en plus une version (release)
+# GitHub avec le PDF joint.
+name: Livre
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # nécessaire pour créer une version sur étiquette
+
+jobs:
+  pdf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer groff
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends groff
+
+      - name: Composer le livre
+        run: make livre
+
+      - name: Compter les pages
+        run: |
+          make pages > pages.txt
+          cat pages.txt
+          { echo '```'; cat pages.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier le PDF en artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: livre
+          path: |
+            livre.pdf
+            livre.log
+          if-no-files-found: error
+
+      - name: Créer une version
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp livre.pdf "livre-${GITHUB_REF_NAME}.pdf"
+          gh release create "$GITHUB_REF_NAME" "livre-${GITHUB_REF_NAME}.pdf" \
+            --title "$GITHUB_REF_NAME" --generate-notes
