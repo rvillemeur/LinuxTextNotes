@@ -9,7 +9,7 @@ lancer la commande : brancher ses entrées et ses sorties. C'est la cinquième
 
 ---
 
-## 2.1 Le modèle : les descripteurs de fichiers
+## 2.1 Étape 5 : les redirections et les tubes
 
 Un **descripteur de fichier** (*file descriptor*, FD) est un entier par lequel
 un processus désigne un fichier ouvert, ou toute ressource qui se comporte
