@@ -1,0 +1,33 @@
+.\" La chaîne de compilation du livre (chapitre 12, « L'ordre de la chaîne »).
+.\" Aperçu : soelim f | preconv -e utf8 | groff -p -Tpdf
+.PS
+boxwid = 0.85; boxht = 0.4; ellipsewid = 0.95; ellipseht = 0.45
+define lab { "\s-2\f[I]$1\f[]\s+2" }
+define prog { box "\f[CR]$1\f[]" }
+S: ellipse "sources" "\s-2\f[CR].mom\f[] + \f[CR].so\f[]\s+2"
+arrow 0.3
+Soe: prog(soelim)
+arrow 0.3
+Pre: prog(preconv)
+arrow 0.3
+G: [
+  boxwid = 0.55; boxht = 0.32
+  A: box "\s-1\f[CR]refer\f[]\s+1"; arrow 0.15
+  box "\s-1\f[CR]pic\f[]\s+1"; arrow 0.15
+  box "\s-1\f[CR]tbl\f[]\s+1"; arrow 0.15
+  Z: box "\s-1\f[CR]eqn\f[]\s+1"
+]
+GB: box dashed wid G.wid + 0.2 ht G.ht + 0.4 at G + (0, 0.07)
+lab(préprocesseurs (au besoin)) at G.n + (0, 0.17)
+# deuxième rangée
+Tr: box "\f[CR]troff -mom\f[]" wid 1.1 with .c at (Soe.x + 0.4, Soe.y - 1.5)
+line from GB.s down 0.35 then to (Tr.x, GB.s.y - 0.35) then to Tr.n ->
+lab(texte prêt à composer) at (Pre.x + 0.4, GB.s.y - 0.22)
+Gp: prog(gropdf) with .w at Tr.e + (0.6, 0.35)
+Gt: prog(grotty) with .w at Tr.e + (0.6, -0.35)
+arrow from Tr.e to Gp.w
+arrow from Tr.e to Gt.w
+arrow from Gp.e right 0.3; ellipse "PDF"
+arrow from Gt.e right 0.3; ellipse "terminal"
+lab(pilotes de sortie) at Gt.s + (0, -0.15)
+.PE

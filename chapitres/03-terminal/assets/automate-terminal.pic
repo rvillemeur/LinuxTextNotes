@@ -1,0 +1,49 @@
+.\" L'automate d'analyse du terminal : aucune sortie « erreur » (chapitre 9).
+.PS
+boxwid = 0.92; boxht = 0.5; sp = 1.28
+define st { box rad 0.06 "\s-2\f[B]$1\f[R]\s+2" "\s-2\f[I]$2\f[R]\s+2" }
+define loop { spline -> from $1 up 0.22 then right 0.26 then down 0.22 }
+define lb { "\s-2\f[CR]$1\f[R]\s+2" }
+S: st(SOL, repos) at (0, 0)
+E: st(ÉCHAPPEMENT, a vu ESC) at (sp, 0)
+CE: st(CSI ENTRÉE, a vu ESC [) at (2*sp, 0)
+CP: st(CSI PARAM., collecte 30\[en]3B) at (3*sp, 0)
+CI: st(CSI INTERM., collecte 20\[en]2F) at (4*sp, 0)
+EI: st(ÉCHAP. INTERM., collecte 20\[en]2F) at (sp, 1.55)
+CH: st(CHAÎNE, OSC ou DCS) at (sp + 0.6, -1.15)
+IG: st(CSI IGNORE, abandon) at (3*sp, -1.15)
+# transitions vers l'avant
+arrow from S.e to E.w; lb(ESC) at 1/2 between S.e and E.w + (0, 0.1); lb(1B) at 1/2 between S.e and E.w + (0, -0.1)
+arrow from E.e to CE.w; lb([) at 1/2 between E.e and CE.w + (0, 0.1); lb(5B) at 1/2 between E.e and CE.w + (0, -0.1)
+arrow from CE.e to CP.w; lb(30\[en]3B) at 1/2 between CE.e and CP.w + (0, 0.1)
+arrow from CP.e to CI.w; lb(20\[en]2F) at 1/2 between CP.e and CI.w + (0, 0.1)
+arrow from E.n to EI.s; lb(20\[en]2F) at (E.x - 0.08, 1.12) rjust
+arrow from E.s + (0.15, 0) to CH.n + (-0.45, 0); lb(] P X \[ha]) at E.s + (0.4, -0.2) ljust
+arrow from CE.s + (0.25, 0) to IG.nw + (0.15, 0); lb(3A) at CE.s + (0.5, -0.12) ljust
+arrow from CP.s to IG.n; lb(< = > ?) at 1/2 between CP.s and IG.n + (0.06, 0) ljust
+arrow from CI.s to IG.ne + (-0.1, 0); lb(30\[en]3F) at 1/2 between CI.s and IG.ne + (0.08, 0) ljust
+# boucles sur un même état
+loop(S.n + (-0.3, 0))
+lb(20\[en]7E imprime) at (S.x - 0.25, 0.69)
+lb(00\[en]1F exécute) at (S.x - 0.25, 0.55)
+loop(CP.n + (-0.35, 0))
+loop(CI.n + (-0.35, 0))
+spline -> from IG.e + (0, 0.1) right 0.25 then down 0.2 then left 0.25
+lb(tout sauf) at IG.e + (0.33, 0.07) ljust
+lb(l'octet final) at IG.e + (0.33, -0.07) ljust
+# retour au Sol : octet final
+line from CI.n + (0.2, 0) to (CI.x + 0.2, 0.9); line from CP.n + (0.2, 0) to (CP.x + 0.2, 0.9)
+line from CE.n to (CE.x, 0.9)
+line from (CI.x + 0.2, 0.9) to (S.x + 0.3, 0.9) then to S.n + (0.3, 0) ->
+"\s-2\f[I]octet final 40\[en]7E : commande exécutée, retour au Sol\f[R]\s+2" at (2.6*sp, 1.01)
+# retour au Sol : séquence abandonnée, chaîne close
+line from IG.s to (IG.x, -1.7)
+line from CH.s to (CH.x, -1.7)
+line from (IG.x, -1.7) to (S.x, -1.7) then to S.s ->
+"\s-2\f[I]octet final après une séquence malformée, ou chaîne close par ST : retour au Sol\f[R]\s+2" at (2*sp, -1.82)
+# depuis n'importe quel état
+box wid 2.2 ht 0.62 with .ne at (CI.e.x, 1.85) \
+  "\s-2\f[B]Depuis n'importe quel état\f[R]\s+2" \
+  "\s-2\f[CR]ESC\f[R] : on recommence (Échappement)\s+2" \
+  "\s-2\f[CR]CAN\f[R] ou \f[CR]SUB\f[R] : on annule, retour au Sol\s+2"
+.PE

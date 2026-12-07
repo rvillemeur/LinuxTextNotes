@@ -147,7 +147,7 @@ responsabilités, du transparent au piloté : ce que bash prépare pour vous
 avant que vous ne touchiez au clavier, puis ce que vous lui demandez, puis ce
 qu'il finit par exécuter seul.
 
-![Les responsabilités de bash, dans l'ordre où l'utilisateur les rencontre](bash/responsabilites-bash-parcours.svg)
+![Les responsabilités de bash, dans l'ordre où l'utilisateur les rencontre](assets/responsabilites-bash.png)
 
 Huit étapes, regroupées en cinq phases :
 
@@ -174,10 +174,11 @@ les plus importantes servent dans les deux cas. Un script qui plante en
 production alors qu'il marchait en interactif a presque toujours buté sur
 cette frontière.
 
-> **Note de production.** L'illustration est un SVG ; groff `-mom` n'accepte
-> que PDF ou EPS. La conversion (`rsvg-convert -f pdf`, ou `inkscape
-> --export-type=pdf`) est à faire au moment du passage en `.mom`, avec dépôt du
-> résultat dans `chapitres/01-bash/assets/`.
+> **Note de production.** L'illustration est dessinée en `pic` : la source est
+> `assets/responsabilites-bash.pic`, et `assets/responsabilites-bash.png` n'en
+> est qu'un aperçu pour le brouillon Markdown. Au passage en `.mom`, on
+> l'insère avec `.so` entre `.PS` et `.PE`, et `pic` la compose avec le reste
+> du document. L'ancien SVG reste dans `bash/` comme archive.
 
 ---
 

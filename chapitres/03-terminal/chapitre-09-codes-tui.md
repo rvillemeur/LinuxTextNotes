@@ -62,7 +62,7 @@ Toutes les séquences ont ce squelette. Ce qui change est la lettre finale et
 les paramètres. C'est une grammaire minimale, et c'est justement ce qui lui
 donne sa portée.
 
-![La symétrie des séquences d'échappement : entrée et sortie](tty/symetrie-sequences.svg)
+![La symétrie des séquences d'échappement : entrée et sortie](assets/symetrie-sequences.png)
 
 En pratique, on écrit `ESC` avec `\e` dans `printf` (ou `\033`, ou `\x1b`) :
 
@@ -168,7 +168,7 @@ unique ? Il fait tourner une machine à états — l'automate que Paul Williams 
 dégagé des terminaux DEC, et que presque tous les émulateurs modernes
 implémentent.
 
-![L'automate d'analyse du terminal — aucune sortie « erreur »](tty/automate-terminal.svg)
+![L'automate d'analyse du terminal : aucune sortie « erreur »](assets/automate-terminal.png)
 
 Les états sont peu nombreux : **Sol** (*ground*, l'état de repos),
 **Échappement** (on a vu `ESC`), **CSI entrée**, **CSI paramètres**, **CSI
@@ -920,16 +920,11 @@ ADM-3A : <http://xahlee.info/kbd/history_of_vi_keys.html>.
 
 ---
 
-> **Note de production.** Les deux illustrations de ce chapitre sont au
-> format SVG dans `chapitres/03-terminal/tty/` : `symetrie-sequences.svg` et
-> `automate-terminal.svg`. Les quatre autres SVG du répertoire appartiennent
-> au chapitre *Du télétype au pseudo-terminal*, et sa propre note de
-> production les liste. Le format SVG n'est pas pris en charge par
-> groff `-mom` : avant la compilation, il faudra les convertir en PDF dans
-> `chapitres/03-terminal/assets/`, par exemple avec
-> `rsvg-convert -f pdf -o assets/nom.pdf tty/nom.svg` ou
-> `inkscape --export-type=pdf`, puis les référencer par la macro
-> `.ILLUSTRATION`. La conversion a été vérifiée avec rsvg-convert 2.62.4.
+> **Note de production.** Les deux illustrations de ce chapitre sont dessinées
+> en `pic` dans `chapitres/03-terminal/assets/` : `symetrie-sequences.pic` et
+> `automate-terminal.pic`, avec un aperçu `.png` pour le brouillon Markdown.
+> Au passage en `.mom`, elles s'insèrent avec `.so` et passent par `pic` comme
+> le reste du document. Les anciens SVG restent dans `tty/` comme archive.
 > Une troisième illustration serait utile à la section
 > *Première étude de cas : `vi`* : la disposition du clavier ADM-3A,
 > disponible en PNG dans `parking_lot/vim/adm-3d-keyboard-layout.png`, à
