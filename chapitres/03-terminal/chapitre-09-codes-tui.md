@@ -3,24 +3,23 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Jusqu'ici le terminal empilait des lignes. Ce chapitre montre comment on
-*place* le texte au lieu de l'empiler, ce que cela ouvre — les interfaces en
-mode texte — et étudie le premier et le plus durable de ces programmes :
-`vi`.
+Jusqu'ici, le terminal empilait des lignes. Ce chapitre montre comment on
+*place* le texte au lieu de l'empiler, ce que cela permet, c'est-à-dire les
+interfaces en mode texte, puis étudie le premier et le plus durable de ces
+programmes : `vi`.
 
 ---
 
 ## 9.1 Les codes de contrôle : placer le texte
 
-Reprenons la frontière tracée à la section *Le télétype, ou pourquoi tout cela
-a cette forme*. Le noyau gère la ligne ; l'écran est l'affaire de
-l'application. Il ne reste donc qu'un canal — le flux d'octets de sortie —
-pour tout dire : le contenu *et* la mise en place.
+Reprenons le partage décrit à la section *Le télétype et l'origine du
+terminal* : le noyau gère la ligne, l'écran est l'affaire de l'application.
+L'application n'a donc qu'un canal, le flux d'octets de sortie, pour tout
+transmettre : le contenu *et* sa mise en place.
 
-La solution est d'une économie remarquable. Dans ce flux unique, certains
-octets ne sont pas du texte mais des **ordres**. Il n'y a pas de canal de
-contrôle séparé, pas de protocole annexe, pas de négociation. Un seul flux,
-dans lequel les ordres sont reconnaissables.
+Dans ce flux unique, certains octets ne sont pas du texte mais des **ordres**.
+Il n'y a ni canal de contrôle séparé, ni protocole annexe, ni négociation :
+les ordres sont simplement reconnaissables dans le flux.
 
 ### Les caractères de contrôle C0
 
@@ -48,7 +47,7 @@ systèmes, est le souvenir de deux opérations mécaniques distinctes.
 
 Au-delà de ces ordres élémentaires, tout passe par une séquence introduite par
 `ESC`. La forme de très loin la plus courante est la **séquence de contrôle**,
-introduite par `CSI` — *Control Sequence Introducer* — qui s'écrit `ESC [` :
+introduite par `CSI` (*Control Sequence Introducer*), qui s'écrit `ESC [` :
 
 ```
 ESC  [  n ; m  lettre
@@ -58,9 +57,8 @@ ESC  [  n ; m  lettre
  └────────────────── l'introducteur, octet 0x1B
 ```
 
-Toutes les séquences ont ce squelette. Ce qui change est la lettre finale et
-les paramètres. C'est une grammaire minimale, et c'est justement ce qui lui
-donne sa portée.
+Toutes les séquences ont ce squelette ; seuls changent la lettre finale et les
+paramètres.
 
 ![La symétrie des séquences d'échappement : entrée et sortie](assets/symetrie-sequences.png)
 
@@ -75,9 +73,9 @@ printf '\e[2J\e[H'                     # effacer l'écran, curseur en haut
 
 La dernière ligne est presque ce que fait `clear`. Presque, parce que `clear`
 ne choisit pas ses séquences : il les lit dans la fiche terminfo du terminal
-courant. Sur un `xterm-256color` d'aujourd'hui, il envoie `\e[H\e[2J\e[3J` —
-curseur en haut d'abord, puis effacement de l'écran, puis `\e[3J` qui vide
-aussi l'historique de défilement. Sur la fiche `vt100`, il se réduit à
+courant. Sur un `xterm-256color` d'aujourd'hui, il envoie `\e[H\e[2J\e[3J` :
+le curseur en haut d'abord, puis l'effacement de l'écran, puis `\e[3J`, qui
+vide aussi l'historique de défilement. Sur la fiche `vt100`, il se réduit à
 `\e[H\e[J`, car ce terminal n'avait pas d'historique à vider.
 
 > **Note.** La touche `Échap` et la combinaison `Ctrl-[` envoient le même
@@ -149,10 +147,10 @@ privés DEC et xterm portent un `?`. Ce sont eux que les applications plein
 
 `1049` est la séquence qui rend `vim` et `less` propres : ils sauvegardent
 l'écran de l'utilisateur, travaillent sur un écran vierge, et le restaurent en
-sortant. Votre invite réapparaît exactement comme vous l'aviez laissée.
+sortant. L'invite réapparaît exactement comme on l'avait laissée.
 
-Au-delà de `CSI`, deux autres familles méritent d'être connues. `OSC`
-(`ESC ]`) porte les chaînes système : titre de fenêtre, palette, hyperliens,
+Au-delà de `CSI`, deux autres familles sont utiles à connaître. `OSC` (`ESC
+]`) porte les chaînes système : titre de fenêtre, palette, hyperliens,
 presse-papiers. `DCS` (`ESC P`) porte les charges utiles longues, dont les
 graphismes Sixel.
 
@@ -164,7 +162,7 @@ printf '\e]8;;https://exemple.org\e\\cliquez\e]8;;\e\\\n'   # hyperlien
 ### L'automate : il n'existe aucune sortie « erreur »
 
 Comment un terminal fait-il le tri entre texte et commandes dans ce flux
-unique ? Il fait tourner une machine à états — l'automate que Paul Williams a
+unique ? Il fait tourner une machine à états : l'automate que Paul Williams a
 dégagé des terminaux DEC, et que presque tous les émulateurs modernes
 implémentent.
 
@@ -175,12 +173,12 @@ Les états sont peu nombreux : **Sol** (*ground*, l'état de repos),
 intermédiaires**, **CSI ignore**, **Chaîne** (pour `OSC` et `DCS`). Et les
 dispositions ne sont que trois : **imprimer**, **exécuter**, **collecter**.
 
-Chaque octet provoque une transition **définie**. Il n'y a aucune transition
-d'erreur, et c'est le point remarquable :
+Chaque octet provoque une transition **définie**, et aucune transition ne mène
+à une erreur :
 
 - au Sol, un octet `20`–`7E` est imprimé, un octet `00`–`1F` est exécuté ;
-- dans une séquence, un octet final `40`–`7E` exécute la commande — ou la
-  **laisse tomber** si elle est inconnue — et tout retombe au Sol ;
+- dans une séquence, un octet final `40`–`7E` exécute la commande (ou la
+  **laisse tomber** si elle est inconnue), et tout retombe au Sol ;
 - une séquence malformée est **abandonnée sans effet**, et retombe au Sol ;
 - `ESC` (`1B`) depuis n'importe quel état recommence une séquence ;
 - `CAN` (`18`) et `SUB` (`1A`) annulent la séquence en cours et ramènent au
@@ -188,25 +186,19 @@ d'erreur, et c'est le point remarquable :
 - en UTF-8, un octet invalide est remplacé par le caractère de remplacement
   U+FFFD.
 
-Un octet imprévu ne provoque jamais d'arrêt. Il y a toujours une transition
-définie.
+Ce choix est nécessaire. Un récepteur qui planterait à la première surprise ne
+survivrait pas sur une interface publique, où l'émetteur n'est ni connu ni
+versionné : les émulateurs doivent interpréter des flux produits par n'importe
+quel programme écrit depuis quarante ans, et réciproquement.
 
-Ce n'est pas un hasard de conception. Un récepteur qui planterait à la
-première surprise ne survivrait pas sur une interface publique, où l'émetteur
-n'est ni connu ni versionné. Les émulateurs doivent interpréter des flux
-produits par n'importe quel programme écrit depuis quarante ans, et
-réciproquement. La robustesse n'a pas été ajoutée après coup : c'est le prix
-d'entrée dans le commun.
-
-Et c'est aussi la raison pratique pour laquelle un `cat` sur un fichier
-binaire déglingue l'affichage sans jamais faire tomber le terminal. Les octets
-ont été interprétés comme des ordres, parfois absurdes, mais chacun avait une
-transition.
+C'est aussi pourquoi un `cat` sur un fichier binaire dérègle l'affichage sans
+jamais faire tomber le terminal : les octets ont été interprétés comme des
+ordres, parfois absurdes, mais chacun avait une transition.
 
 ### La symétrie : une grammaire, deux sens
 
-La même grammaire sert dans l'autre sens. Les touches spéciales — flèches,
-fonctions, `Suppr` — n'ont pas d'octet ASCII. Le terminal les encode donc en
+La même grammaire sert dans l'autre sens. Les touches spéciales (flèches,
+fonctions, `Suppr`) n'ont pas d'octet ASCII. Le terminal les encode donc en
 séquences, avec exactement la même syntaxe :
 
 | Séquence reçue | Signification |
@@ -220,8 +212,7 @@ séquences, avec exactement la même syntaxe :
 | `ESC [ I` / `ESC [ O` | la fenêtre gagne / perd le focus |
 
 Une touche ordinaire arrive en un seul octet ; seules les touches spéciales et
-les rapports deviennent des séquences. Et la paire la plus éloquente est
-celle-ci :
+les rapports deviennent des séquences. La paire suivante le montre bien :
 
 ```
 ESC [ 6 ; 10 H     ordre   : place le curseur en (6,10)
@@ -229,19 +220,18 @@ ESC [ 6 ; 10 R     constat : le curseur EST en (6,10)
 ```
 
 Même syntaxe, mêmes paramètres ; seule la lettre finale change. Vers l'écran,
-le registre est impératif — « fais ceci ». Vers le programme, il est constatif
-— « ceci vient d'arriver ».
+le registre est impératif (« fais ceci ») ; vers le programme, il est
+constatif (« ceci vient d'arriver »).
 
 D'où la possibilité du **sondage dans le flux** : l'application écrit une
 question dans son flux de sortie, et lit la réponse dans son flux d'entrée,
 comme si l'utilisateur l'avait tapée.
 
-### Mesurer son terminal, trois façons
+### Trois façons de mesurer le terminal
 
-Le sondage n'est pas une curiosité : c'est ainsi qu'un programme apprend la
-taille réelle de l'écran. La méthode la plus pure consiste à envoyer le
-curseur dans le coin inférieur droit — où il s'arrêtera au bord — puis à
-demander sa position.
+C'est par ce sondage qu'un programme peut apprendre la taille réelle de
+l'écran. La méthode la plus directe consiste à envoyer le curseur dans le coin
+inférieur droit, où il s'arrêtera au bord, puis à demander sa position.
 
 ```bash
 #!/usr/bin/env bash
@@ -276,8 +266,8 @@ fin. En production, on borne l'attente : `read -t 1` rend un code non nul au
 bout d'une seconde, et le script peut alors se rabattre sur `stty size` ou
 sur `$LINES` et `$COLUMNS`.
 
-Deux méthodes plus courtes existent, et il faut connaître les trois parce
-qu'elles échouent dans des cas différents.
+Deux méthodes plus courtes existent ; les trois échouent dans des cas
+différents.
 
 ```bash
 # 1. Par le noyau, qui tient rows et columns dans termios (POSIX, partout).
@@ -289,10 +279,10 @@ shopt -s checkwinsize; (:;:)
 echo "$LINES x $COLUMNS"
 ```
 
-Le sondage par curseur fonctionne même quand `termios` mentirait — rappelons
-que `rows` et `columns` ne sont que deux variables que personne ne vérifie.
-`stty size` est portable et instantané. `checkwinsize` est gratuit, mais
-propre à bash.
+Le sondage par curseur fonctionne même quand `termios` donne des valeurs
+fausses : `rows` et `columns` ne sont que deux variables que personne ne
+vérifie. `stty size` est portable et instantané. `checkwinsize` ne coûte rien,
+mais il est propre à bash.
 
 Reste à réagir aux changements. C'est le rôle de `SIGWINCH` :
 
@@ -302,20 +292,20 @@ trap taille WINCH
 taille
 ```
 
-Trois lignes, et le programme suit le redimensionnement de la fenêtre. La
-première partie avait introduit `trap` pour le nettoyage ; voici son autre
+Avec ces trois lignes, le programme suit le redimensionnement de la fenêtre.
+La première partie avait présenté `trap` pour le nettoyage ; c'en est un autre
 usage.
 
-### `terminfo`, ou le catalogue des dialectes
+### Le catalogue des dialectes : `terminfo`
 
 Tous les terminaux ne parlent pas exactement le même dialecte. Les émulateurs
-modernes convergent largement vers xterm, mais les capacités diffèrent encore
-— nombre de couleurs, séquences des touches de fonction, écran alternatif
-disponible ou non.
+modernes convergent largement vers xterm, mais leurs capacités diffèrent
+encore : nombre de couleurs, séquences des touches de fonction, écran
+alternatif disponible ou non.
 
 La base **terminfo** est le catalogue de ces différences. Elle vit sous
-`/usr/share/terminfo`, et la variable d'environnement `TERM` dit quelle fiche
-s'applique à votre terminal.
+`/usr/share/terminfo`, et la variable d'environnement `TERM` indique quelle
+fiche s'applique au terminal courant.
 
 ```bash
 echo $TERM                 # xterm-256color, tmux-256color, linux…
@@ -328,10 +318,10 @@ tput sgr0                  # réinitialiser les attributs
 
 `tput(1)` est l'interface en ligne de commande à terminfo : on lui demande une
 capacité par son nom, il renvoie la séquence que *ce* terminal comprend. C'est
-la bonne façon de rester portable.
+le moyen de rester portable.
 
-> **Note.** `$TERM` doit décrire le terminal **réel**. C'est la source d'un
-> classique des artefacts d'affichage : une session `ssh` qui exporte
+> **Note.** `$TERM` doit décrire le terminal **réel**. Une erreur sur ce point
+> produit des défauts d'affichage classiques : une session `ssh` qui exporte
 > `TERM=xterm-256color` vers une machine dont la base terminfo ne connaît pas
 > cette entrée, ou un `tmux` qui annonce `screen` alors que l'émulateur
 > extérieur fait bien mieux. Les symptômes sont des couleurs absentes, des
@@ -349,17 +339,17 @@ Faut-il toujours passer par `tput` ? Pas nécessairement, et l'argument
 contraire est intéressant. Dylan Araps, dans « Writing a TUI in BASH »,
 l'écarte pour deux raisons : chaque invocation de `tput` est un processus de
 plus, dont le coût se voit dans une boucle de rafraîchissement, et `tput`
-ajoute une dépendance à ncurses — ce qui annule l'intérêt d'écrire le
-programme en bash. Le chiffre qu'il cite, dix à quinze millisecondes par
-appel, date de son article ; mille appels mesurés pour ce livre ont donné
-2,3 millisecondes chacun. L'ordre de grandeur a baissé, l'argument tient
-toujours : trente appels par image, c'est déjà un dixième de seconde. Son
-choix est d'émettre directement les séquences VT100 standard, en pariant
-qu'elles sont universellement comprises.
+ajoute une dépendance à ncurses, ce qui annule l'intérêt d'écrire le programme
+en bash. Le chiffre qu'il cite, dix à quinze millisecondes par appel, date de
+son article ; mille appels mesurés pour ce livre ont donné 2,3 millisecondes
+chacun. L'ordre de grandeur a baissé, mais l'argument tient toujours : trente
+appels par image, c'est déjà un dixième de seconde. Araps choisit d'émettre
+directement les séquences VT100 standard, en pariant qu'elles sont
+universellement comprises.
 
-Les deux positions se défendent. `tput` pour un script qui doit tourner
-n'importe où, les séquences en dur pour un programme dont la boucle
-d'affichage compte et qui ne vise que des terminaux modernes.
+Les deux choix se défendent : `tput` pour un script qui doit tourner n'importe
+où, les séquences en dur pour un programme dont la boucle d'affichage compte
+et qui ne vise que des terminaux modernes.
 
 ---
 
@@ -373,8 +363,8 @@ restreindre le défilement, passer sur un écran vierge et le rendre, couper
 l'écho et l'édition pour lire les touches une par une, connaître la taille de
 l'écran et suivre ses changements.
 
-C'est exactement ce qu'il faut pour écrire une interface. Pas une interface
-graphique : une **interface en mode terminal**, ou **TUI**.
+De quoi écrire une **interface en mode terminal**, ou **TUI**, à distinguer
+d'une interface graphique.
 
 Le squelette d'une telle application tient en quelques lignes, et il est le
 même pour `vim`, `top`, `tmux` ou `htop` :
@@ -414,13 +404,12 @@ while IFS= read -rsn1 touche; do
 done
 ```
 
-Quatre choses à remarquer dans ce squelette, car elles reviennent dans tous
-les programmes du genre.
+Quatre éléments de ce squelette reviennent dans tous les programmes du genre.
 
 D'abord, le `trap restaurer EXIT`. Un programme qui change le régime du
 terminal **doit** le rendre, sur toutes les sorties, y compris les sorties en
-erreur. C'est la règle d'idempotence du nettoyage vue à la section *Étape 8 —
-Signaux et nettoyage*, appliquée à une ressource qui n'appartient pas au
+erreur. C'est la règle d'idempotence du nettoyage vue à la section *Étape 8 : les
+signaux et le nettoyage*, appliquée à une ressource qui n'appartient pas au
 processus.
 
 Ensuite, l'écran alternatif. L'application ne détruit jamais ce qui était
@@ -429,22 +418,22 @@ affiché : elle travaille à côté, et rend la place en partant.
 Puis la boucle de lecture, `read -rsn1`, un caractère à la fois. En mode brut,
 une flèche arrive en trois octets (`ESC`, `[`, `A`) : un programme sérieux
 doit donc reconnaître les séquences en entrée, avec la même grammaire qu'en
-sortie. C'est la symétrie des codes de contrôle, vécue depuis le code.
+sortie. On retrouve la symétrie des codes de contrôle, côté programme.
 
-Enfin le `trap … WINCH`, qui rend l'interface responsive au sens strict : elle
-se recompose quand la fenêtre change de taille.
+Enfin, le `trap … WINCH` recompose l'interface quand la fenêtre change de
+taille.
 
 ### Les contraintes et ce qu'elles donnent
 
 Une TUI est plus contrainte qu'une interface graphique. La grille de
 caractères est son unité indivisible : pas de demi-colonne, pas de pixel. Les
-attributs sont fixes — un texte en gras reste un texte en gras, on ne peut pas
-redéfinir son apparence comme on le ferait avec une feuille de style. Les
-codes du terminal sont l'équivalent, douze ans plus tôt, des balises HTML, à
-ceci près qu'il n'existe pas de CSS pour les reprendre.
+attributs sont fixes : un texte en gras reste un texte en gras, sans qu'on
+puisse redéfinir son apparence comme avec une feuille de style. Les codes du
+terminal sont l'équivalent, douze ans plus tôt, des balises HTML, à ceci près
+qu'il n'existe pas de CSS pour les reprendre.
 
-En échange, trois propriétés que peu d'interfaces graphiques peuvent
-revendiquer :
+En échange, elle a trois propriétés que peu d'interfaces graphiques
+partagent :
 
 - **l'ubiquité** : l'interface s'affiche sur n'importe quel terminal
   compatible, local, série ou distant, sans portage ;
@@ -456,12 +445,34 @@ Et une quatrième, moins souvent dite : la contrainte force à ne montrer que
 l'essentiel.
 
 Historiquement, les fenêtres des applications textuelles étaient dessinées
-avec les glyphes de la table *Box Drawing* d'Unicode — `─ │ ┌ ┐ └ ┘ ├ ┤` — ou,
+avec les glyphes de la table *Box Drawing* d'Unicode (`─ │ ┌ ┐ └ ┘ ├ ┤`) ou,
 avant Unicode, avec le jeu semi-graphique DEC qu'on activait par `ESC ( 0`.
 Les terminaux récents vont bien au-delà : polices à ligatures, jeux de glyphes
 techniques comme *Caskaydia*, émojis en couleur, et accélération matérielle
-pour le rendu du texte. Le vieux cadre s'est considérablement élargi sans
-changer de nature.
+pour le rendu du texte. Le cadre s'est considérablement élargi sans changer de
+nature.
+
+La grille garde pourtant une limite de structure : elle suppose qu'un
+caractère occupe une case, ou deux pour les idéogrammes et les émojis. Cette
+hypothèse convient à l'alphabet latin, mais pas aux écritures dites complexes,
+comme le devanagari, l'arabe, le bengali ou le thaï, où la forme et la
+position d'un signe dépendent de ses voisins. En devanagari, une voyelle
+s'écrit avant la consonne qu'elle suit dans le texte, et deux consonnes
+peuvent fusionner en une seule ligature ; en arabe, une lettre change de forme
+selon sa place dans le mot. Le programme calcule la largeur de chaque
+caractère avec `wcwidth`, l'émulateur dessine de son côté, et les deux ne
+s'entendent plus sur la position du curseur.
+
+Ankur Sethi a essayé de taper de l'hindoustani dans la plupart des émulateurs
+actuels. Ptyxis, Konsole, Ghostty, le terminal de VS Code et ceux de macOS
+déforment tous le même vers, perdent le curseur, ou laissent des caractères
+qu'on ne peut plus effacer ; seul ConEmu, sous Windows, s'en approche. Le
+« mode 2027 », proposé par l'auteur du terminal Contour, permet à un programme
+de demander au terminal un découpage correct en graphèmes, mais seuls Ghostty,
+Contour et Foot le reconnaissent, et il ne suffit pas pour le devanagari.
+Emacs, qui dessine lui-même son texte au lieu de le confier à une grille de
+terminal, affiche ces écritures correctement, y compris dans son terminal
+intégré (voir le chapitre *Emacs : tout faire dans un seul programme*).
 
 ### Le prompt, TUI minimal
 
@@ -470,18 +481,18 @@ partie a montré comment la composer avec `PS1` ; avec les séquences SGR, elle
 devient un afficheur d'état : couleur selon le code de retour de la commande
 précédente, branche Git courante, heure, répertoire tronqué.
 
-C'est un bon exercice, et le rappel utile que la frontière entre « ligne de
-commande » et « interface texte » est une pente continue, non une marche.
+C'est un bon exercice, qui montre qu'on passe de la ligne de commande à
+l'interface texte progressivement, sans rupture.
 
 ### Le paysage logiciel
 
-Le multiplexeur de terminaux est l'outil de base de ce monde : `tmux` (licence
-BSD) et `screen` (projet GNU) permettent d'afficher plusieurs environnements
-shell dans une seule fenêtre, côte à côte — un éditeur, une exécution, une
-surveillance. On a vu à la section *Les trois familles de terminaux* comment
-ils fonctionnent, et pourquoi la session
-survit à la déconnexion. Leur vocabulaire — *session*, *window*, *pane* — et
-leurs raccourcis sont un sujet en soi.
+Le multiplexeur de terminaux est l'outil de base de ce domaine : `tmux`
+(licence BSD) et `screen` (projet GNU) affichent plusieurs environnements
+shell dans une seule fenêtre, côte à côte : un éditeur, une exécution, une
+surveillance. La section *Les trois familles de terminaux* explique comment
+ils fonctionnent, et pourquoi la session survit à la déconnexion. Leur
+vocabulaire (*session*, *window*, *pane*) et leurs raccourcis sont un sujet en
+soi.
 
 Les bibliothèques ont suivi la même trajectoire. `ncurses`, l'historique,
 abstrait terminfo et gère le rafraîchissement différentiel. Les alternatives
@@ -491,24 +502,22 @@ abouti, avec un rendu qui se rapproche réellement d'une interface complète.
 
 Quant aux applications, elles couvrent à peu près tous les usages : `weechat`
 pour l'IRC, `mutt` pour le courriel, `htop` pour les processus, `ncdu` pour
-l'espace disque, `lazygit` pour Git. Les listes communautaires —
-*awesome-tuis* — en recensent des centaines. Et il existe même des tentatives
-d'environnement de bureau complet en mode texte, comme `twin` : plus
-démonstration que outil quotidien, mais la démonstration est éloquente.
+l'espace disque, `lazygit` pour Git. Les listes communautaires, comme
+*awesome-tuis*, en recensent des centaines. Il existe même des tentatives
+d'environnement de bureau complet en mode texte, comme `twin`, qui tient plus
+de la démonstration que de l'outil quotidien.
 
-Un dernier point, qui justifie le sujet dans ce livre. Ces outils sont
-pilotables par programme. `tmux` a une bibliothèque Python (`libtmux`), `vim`
-s'utilise en client-serveur, `textual` compose des interfaces. On peut donc
-assembler des outils sur mesure à partir de briques existantes — ce qui est
-exactement le propos de la première partie, transposé de la ligne de commande
-à
-l'écran.
+Ces outils sont aussi pilotables par programme : `tmux` a une bibliothèque
+Python (`libtmux`), `vim` s'utilise en client-serveur, `textual` compose des
+interfaces. On peut donc assembler des outils sur mesure à partir de briques
+existantes, comme dans la première partie, mais à l'écran plutôt qu'à la ligne
+de commande.
 
 ---
 
 ## 9.3 Première étude de cas : `vi`
 
-### Pourquoi `vi`, et pas un autre
+### Pourquoi `vi`
 
 `vi` est le programme à étudier pour trois raisons.
 
@@ -523,47 +532,46 @@ C'est ensuite un programme **façonné par les contraintes de ce chapitre**. Il
 a été conçu avec, pour référence, le clavier du terminal ADM-3A. Sur ce
 clavier, les touches `h`, `j`, `k` et `l` portent les flèches imprimées ; la
 touche `Échap` est là où se trouve aujourd'hui la tabulation ; le tilde `~`
-partage sa place avec `Home` — ce qui explique le `~` de `vi` pour désigner le
-répertoire personnel, et les `~` qui marquent les lignes vides en fin de
-tampon. Les choix de touches ne sont pas arbitraires : c'est de l'ergonomie
-pour un clavier qui n'existe plus.
+partage sa touche avec `Home`, ce qui explique le `~` qui désigne le
+répertoire personnel dans le shell. Le choix des touches de `vi` correspond à
+l'ergonomie d'un clavier qui n'existe plus.
 
-C'est enfin un programme fait pour une liaison lente. Bill Joy a raconté
-avoir écrit l'essentiel de `vi` sur une liaison à 300 bauds, soit une
-trentaine de caractères par seconde — plus lent qu'un dactylographe rapide.
-Une commande devait donc tenir en très peu de frappes. D'où une règle de
-conception qui est restée : limiter le nombre de touches pour atteindre son
-but, limiter les mouvements des doigts, et
-s'appuyer sur des moyens mnémotechniques anglophones — `d` pour *delete*, `y`
-pour *yank*, `c` pour *change*, `w` pour *word*.
+![Le clavier de l'ADM-3A, d'après le schéma de Wikimedia Commons : en gris, les touches qui ont fixé celles de `vi`](assets/clavier-adm3a.png)
 
-### Les modes, ou la vraie raison de la confusion
+C'est enfin un programme fait pour une liaison lente. Bill Joy a raconté avoir
+écrit l'essentiel de `vi` sur une liaison à 300 bauds, soit une trentaine de
+caractères par seconde, moins qu'un dactylographe rapide. Une commande devait
+donc tenir en très peu de frappes. D'où une règle de conception qui est
+restée : limiter le nombre de touches pour atteindre son but, limiter les
+mouvements des doigts, et s'appuyer sur des moyens mnémotechniques
+anglophones : `d` pour *delete*, `y` pour *yank*, `c` pour *change*, `w` pour
+*word*.
+
+### Les modes
 
 `vi` est **modal**. En mode normal, les touches sont des commandes ; en mode
 insertion, elles produisent du texte. `h` déplace le curseur d'un caractère à
 gauche en mode normal, et insère la lettre « h » en mode insertion.
 
-C'est le point de blocage de tout débutant, et c'est pourtant la seule
-décision qui rend le reste possible. Un éditeur non modal doit réserver des
-combinaisons avec `Ctrl` ou `Alt` pour ses commandes, et il n'y en a pas
-assez. Un éditeur modal a **tout l'alphabet** disponible, deux fois, en
-minuscules et en capitales.
+Les modes déroutent tous les débutants, mais ce sont eux qui rendent le reste
+possible. Un éditeur non modal doit réserver des combinaisons avec `Ctrl` ou
+`Alt` pour ses commandes, et il n'y en a pas assez. Un éditeur modal a **tout
+l'alphabet** disponible, deux fois, en minuscules et en capitales.
 
 Les modes de `vi` historique sont trois : normal, insertion, et le mode `ex`
-(la ligne de commande, introduite par `:`). Vim en ajoute — visuel, visuel
-par blocs, remplacement, terminal — mais les trois premiers suffisent à tout.
+(la ligne de commande, introduite par `:`). Vim en ajoute (visuel, visuel par
+blocs, remplacement, terminal), mais les trois premiers suffisent à tout.
 
-### Une langue, pas une liste de raccourcis
+### Une grammaire de commandes
 
-Voici l'idée qui fait la différence entre connaître `vi` et savoir s'en
-servir, et la meilleure formulation en est celle d'un fameux message de
-StackOverflow intitulé « Votre problème avec Vim, c'est que vous ne comprenez
-pas vi » :
+La différence entre connaître `vi` et savoir s'en servir tient à une idée,
+bien formulée dans un message célèbre de StackOverflow intitulé « Votre
+problème avec Vim, c'est que vous ne comprenez pas vi » :
 
 > Le « Zen » de `vi`, c'est que vous parlez une langue.
 
-Les commandes ne sont pas une liste à mémoriser, c'est une grammaire à
-combiner. Elle a des verbes, des sujets, des objets, des adjectifs.
+Les commandes forment une grammaire à combiner, plutôt qu'une liste à
+mémoriser. Elle a des verbes, des sujets, des objets, des adjectifs.
 
 Les **verbes** sont les opérateurs : `d` supprimer, `y` copier, `c` changer,
 `>` indenter, `!` filtrer.
@@ -590,14 +598,13 @@ Le modèle général de la commande est donc :
 [registre] [compte] VERBE [compte] SUJET
 ```
 
-Et le doublement d'un verbe signifie « sur la ligne entière » : `dd` supprime
-la ligne, `yy` la copie, `cc` la change. `yy` n'est pas une commande à part :
-c'est un synonyme commode de `y_`.
+Le doublement d'un verbe signifie « sur la ligne entière » : `dd` supprime la
+ligne, `yy` la copie, `cc` la change. `yy` est un synonyme commode de `y_`.
 
-Une fois cette grammaire comprise, on n'apprend plus des raccourcis. On
-apprend des mots, et les combinaisons viennent seules. C'est, très exactement,
-ce que bash fait avec les commandes : un petit vocabulaire, une règle de
-composition, et une expressivité qui dépasse la somme des parties.
+Une fois cette grammaire comprise, on apprend des mots, et les combinaisons
+viennent seules. Bash fonctionne de la même façon avec les commandes : un
+petit vocabulaire, une règle de composition, et une expressivité qui dépasse
+la somme des parties.
 
 ### Les commandes du mode normal
 
@@ -634,10 +641,10 @@ besoins : se déplacer, insérer, supprimer, modifier, déplacer du texte.
 | `z<CR>` / `z.` / `z-` | amener la ligne courante en haut / au milieu / en bas |
 | `zt` / `zz` / `zb` | idem, mais sans déplacer le curseur dans sa colonne |
 
-`Ctrl-L` n'est pas une commodité : sur une liaison bruitée, un caractère perdu
-désynchronisait l'écran, et il fallait tout redemander. La commande a survécu
-à la raison qui l'a fait naître — et reste utile le jour où un programme
-d'arrière-plan écrit par-dessus votre écran.
+`Ctrl-L` vient des liaisons bruitées : un caractère perdu désynchronisait
+l'écran, et il fallait tout redemander. La commande a survécu à cette raison,
+et reste utile le jour où un programme d'arrière-plan écrit par-dessus
+l'écran.
 
 **Chercher**
 
@@ -711,8 +718,8 @@ lignes. Leur modèle est :
 :adresse COMMANDE OPTIONS
 ```
 
-L'**adresse** est une ligne ou un intervalle de lignes. C'est la moitié de la
-puissance de `ex`, et elle est systématique :
+L'**adresse** est une ligne ou un intervalle de lignes, et toutes les
+commandes l'acceptent :
 
 | Adresse | Désigne |
 |---|---|
@@ -733,7 +740,7 @@ Les commandes utiles, ensuite, sont peu nombreuses :
 | `:r fichier` | insérer le contenu d'un fichier |
 | `:q` / `:q!` / `:wq` / `:x` | quitter / forcer / enregistrer et quitter |
 | `:e!` | relire le fichier en perdant les modifications |
-| `:s/motif/remplacement/cgp` | substituer — `c` confirmer, `g` global, `p` afficher |
+| `:s/motif/remplacement/cgp` | substituer : `c` confirmer, `g` global, `p` afficher |
 | `:&` / `:~` | répéter la substitution |
 | `:d` / `:m` / `:co` ou `:t` / `:j` | supprimer / déplacer / copier / joindre des lignes |
 | `:g/motif/cmd` | appliquer `cmd` à **toutes** les lignes correspondant au motif |
@@ -744,8 +751,8 @@ Les commandes utiles, ensuite, sont peu nombreuses :
 | `:!commande` | exécuter une commande du système |
 | `:n` / `:args` / `:e fichier` | tampon suivant / liste / ouvrir |
 
-Les deux commandes à retenir absolument sont `:g` et `:v`. Elles appliquent
-une commande à toutes les lignes qui satisfont — ou ne satisfont pas — une
+Les deux commandes les plus utiles sont `:g` et `:v`. Elles appliquent une
+commande à toutes les lignes qui satisfont (ou ne satisfont pas) une
 expression régulière. Le `v` vient de *conVerse*.
 
 ```vim
@@ -756,24 +763,22 @@ expression régulière. Le `v` vient de *conVerse*.
 :%g/foo/s/bar/zzz/g     " sur les lignes contenant « foo », remplacer bar par zzz
 ```
 
-La dernière mérite un instant d'attention : séparer la **sélection** de la
-**transformation** évite les expressions régulières à captures et
-rétro-références qui ne fonctionnent qu'à moitié. C'est exactement la logique
-d'un pipeline — un outil sélectionne, un autre transforme.
+La dernière montre l'intérêt de séparer la **sélection** de la
+**transformation** : on évite les expressions régulières à captures et à
+rétro-références, qui ne fonctionnent qu'à moitié. C'est la logique d'un
+pipeline : un outil sélectionne, un autre transforme.
 
 > **Note.** `grep` doit son nom à l'une de ces commandes. Dans `ed` et `ex`,
 > `:g/re/p` signifiait « globalement, pour les lignes correspondant à cette
 > *regular expression*, afficher ». L'utilitaire autonome qui fait la même
 > chose en a pris le nom. De même, `sed` est l'éditeur `ed` transformé en
 > filtre de flux. Les outils de la deuxième partie sortent, littéralement, de
-> cet
-> éditeur.
+> cet éditeur.
 
-### L'éditeur n'est pas un silo
+### L'éditeur dans le pipeline
 
-Voici le point qui, dans un livre sur l'environnement texte, justifie la place
-de `vi`. L'éditeur n'est pas une application fermée sur elle-même : c'est un
-**nœud dans le pipeline**.
+C'est ce qui justifie la place de `vi` dans ce livre : l'éditeur fonctionne
+comme un **nœud dans le pipeline**.
 
 La forme générale est :
 
@@ -781,8 +786,8 @@ La forme générale est :
 :intervalle ! commande
 ```
 
-Elle fait passer les lignes de l'intervalle à travers la commande, et les
-remplace par sa sortie. N'importe quelle commande. Y compris un pipeline.
+Elle fait passer les lignes de l'intervalle à travers la commande, quelle
+qu'elle soit, pipeline compris, et les remplace par sa sortie.
 
 ```vim
 :%!sort                        " trier tout le fichier
@@ -793,45 +798,41 @@ remplace par sa sortie. N'importe quelle commande. Y compris un pipeline.
 :r !date                       " insérer la date
 ```
 
-Tout ce que la deuxième partie a présenté — `sort`, `uniq`, `fmt`, `awk`,
-`sed`,
-`column`, `jq` — devient une commande d'édition disponible depuis `vi`, sans
-qu'aucune ligne de code n'ait été écrite pour cela dans l'éditeur. La
+Tout ce que la deuxième partie a présenté (`sort`, `uniq`, `fmt`, `awk`,
+`sed`, `column`, `jq`) devient une commande d'édition disponible depuis `vi`,
+sans qu'aucune ligne de code n'ait été écrite pour cela dans l'éditeur. La
 convention « lire sur l'entrée standard, écrire sur la sortie standard »
 suffit.
 
-C'est la même propriété que dans la première partie, exprimée autrement : la
-richesse ne vient pas de la taille du programme, elle vient de la
-**composition**. Bash n'est riche que des outils installés ; `vi` n'est riche
-que des filtres disponibles. Et dans les deux cas, la liste s'allonge sans que
-le programme change.
+On retrouve la propriété décrite dans la première partie : les possibilités
+viennent de la **composition** plus que de la taille du programme. Bash
+dispose des outils installés, `vi` des filtres disponibles, et dans les deux
+cas la liste s'allonge sans que le programme change.
 
 ### Forces et limites
 
-Puisque ce chapitre est une étude de cas, il faut dire aussi ce que `vi` ne
-fait pas.
+Une étude de cas doit aussi dire ce que `vi` ne fait pas.
 
 Ce qu'il fait remarquablement bien : une grammaire d'édition dense et
 composable, une personnalisation profonde par programmation, et une interface
 claire, entièrement centrée sur le texte.
 
 Ce qu'il ne fait pas : il ne traite pas les images, et il n'offre aucune
-personnalisation graphique au-delà du choix de la police et des couleurs — la
-grille de caractères est une limite dure. Et sa syntaxe de configuration, le
-`vimscript`, est reconnue comme obscure, y compris par ceux qui l'écrivent.
+personnalisation graphique au-delà du choix de la police et des couleurs, car
+la grille de caractères est une limite dure. Et sa syntaxe de configuration,
+le `vimscript`, est reconnue comme obscure, y compris par ceux qui l'écrivent.
 
-Ces limites ne sont pas des défauts d'exécution : ce sont les conditions de ce
-qui précède. Un éditeur qui raisonnerait en pixels ne pourrait pas se
-contenter de vingt-six commandes à une lettre, ni tourner inchangé sur une
-liaison série.
+Ces limites sont la contrepartie de ce qui précède : un éditeur qui
+raisonnerait en pixels ne pourrait pas se contenter de vingt-six commandes à
+une lettre, ni tourner inchangé sur une liaison série.
 
 ---
 
 ## 9.4 Ce que le terminal nous apprend
 
-Trois constats pour fermer le chapitre.
+Trois constats se dégagent de ce chapitre.
 
-**La frontière tracée par nécessité tient toujours.** Le noyau s'occupe de la
+**Le partage fait par nécessité tient toujours.** Le noyau s'occupe de la
 ligne, l'application s'occupe de l'écran. Ce partage, décidé parce que les
 téléimprimeurs du marché étaient incompatibles, a produit une architecture où
 la discipline de ligne, les sessions et les signaux sont communs à toutes les
@@ -839,35 +840,30 @@ applications, et où l'affichage reste libre. Un éditeur plein écran n'a jamai
 eu à réimplémenter le contrôle des tâches, et le noyau n'a jamais eu à savoir
 ce qu'est une fenêtre.
 
-Le passage des consoles à `kmscon` en est la démonstration la plus récente, et
-la plus nette. On remplace l'émulateur de terminal du noyau par un programme
-ordinaire, et rien au-dessus ne bouge : ni `termios`, ni la discipline de
-ligne, ni les sessions, ni les signaux. Ce qui peut être retiré d'une couche
-sans que les couches supérieures s'en aperçoivent n'avait pas sa place dans
-cette couche. Une bonne frontière se reconnaît à ce qu'on peut déménager d'un
-côté sans prévenir l'autre.
+Le passage des consoles à `kmscon` le montre encore : on remplace l'émulateur
+de terminal du noyau par un programme ordinaire, et rien au-dessus ne bouge,
+ni `termios`, ni la discipline de ligne, ni les sessions, ni les signaux.
+L'émulation pouvait sortir du noyau sans que les couches supérieures s'en
+aperçoivent.
 
-**Une grammaire minimale a plus de portée qu'un protocole riche.** `ESC`, un
-crochet, des nombres, une lettre : cet alphabet minimal commande l'affichage
-*et* décrit l'entrée, dans les deux sens, depuis près de cinquante ans. Ni
-l'émetteur ni le récepteur n'ont eu besoin d'une convention préalable, d'une
-négociation de version, ou d'un catalogue d'interfaces. Chacun produit et
-consomme le même texte minimal. C'est la même économie que les flux d'octets
-de la première partie — et c'est la raison pour laquelle on peut encore écrire
-une interface complète en bash, avec `printf` pour seul moteur graphique.
+**Une grammaire minimale porte loin.** `ESC`, un crochet, des nombres, une
+lettre : cet alphabet minimal commande l'affichage *et* décrit l'entrée, dans
+les deux sens, depuis près de cinquante ans. Ni l'émetteur ni le récepteur
+n'ont eu besoin d'une convention préalable, d'une négociation de version ou
+d'un catalogue d'interfaces. C'est la même économie que celle des flux
+d'octets de la première partie, et c'est pourquoi on peut encore écrire une
+interface complète en bash, avec `printf` pour seul moteur graphique.
 
-**La robustesse est le prix d'entrée dans le commun.** L'automate du terminal
-n'a aucune sortie « erreur ». L'inconnu est ignoré, le malformé abandonné,
-l'octet invalide remplacé. Ce n'est pas de la négligence : c'est ce qu'exige
-une interface publique, sans version et sans contrat, où l'émetteur peut être
-un programme de 1979 ou de l'an prochain. Les systèmes qui refusent la
-surprise ne durent pas sur de telles interfaces.
+**L'automate tolère tout.** L'automate du terminal n'a aucune sortie
+« erreur » : l'inconnu est ignoré, le malformé abandonné, l'octet invalide
+remplacé. Une interface publique, sans version, dont l'émetteur peut être un
+programme de 1979 ou de l'an prochain, l'exige.
 
-Les trois constats disent la même chose sous trois angles. L'environnement
-texte sous Linux n'est pas riche parce que ses programmes sont puissants ; il
-est riche parce que ses **interfaces sont minimales**, stables et partagées. Le
-chapitre suivant regarde ce qu'il en reste dans Emacs, un éditeur qui fait
-entrer ces outils dans un seul programme.
+Ces qualités ont une contrepartie : la grille conçue pour l'alphabet latin n'a
+jamais su afficher les écritures complexes, et la compatibilité qui assure sa
+durée empêche de la changer. L'environnement texte sous Linux tient sa
+richesse de ses **interfaces minimales**, stables et partagées, plus que de la
+puissance de ses programmes, et ses limites viennent du même endroit.
 
 ---
 
@@ -894,7 +890,7 @@ discussion associée, <https://discussion.fedoraproject.org/t/172602>, donne
 les objections et les cas limites. Le projet lui-même est sur
 <https://github.com/dvdhrm/kmscon>, avec `libtsm`, son automate d'émulation
 VT100 à VT520, extrait en bibliothèque séparée. Et `kmscon(1)` pour les
-options — `--vt`, `--login`, `--sb-size`, `--font-engine`, `--xkb-layout` —
+options (`--vt`, `--login`, `--sb-size`, `--font-engine`, `--xkb-layout`),
 ainsi que `kmscon.conf(5)` pour la configuration persistante.
 
 **Séquences d'échappement.** La norme ECMA-48, 5ᵉ édition, pour le cadre
@@ -912,23 +908,26 @@ référence complet des séquences d'usage courant.
 pour l'approche moderne. La liste *awesome-tuis*
 (<https://github.com/rothgar/awesome-tuis>) recense les applications.
 
+**Les écritures complexes.** Ankur Sethi, « I can't type Hindustani into my
+terminal emulator, and that makes me very sad »,
+<https://ankursethi.com/blog/terminal-emulators-complex-scripts/>
+(décembre 2026), avec des captures de la plupart des émulateurs actuels.
+
 **`vi` et `ex`.** « Your problem with Vim is that you don't grok vi », sur
-StackOverflow — la meilleure présentation de la grammaire de `vi` jamais
-écrite. <https://vimregex.com/> pour les expressions régulières de `vi`. Et,
+StackOverflow, une très bonne présentation de la grammaire de `vi`. <https://vimregex.com/> pour les expressions régulières de `vi`. Et,
 pour le clavier qui a tout décidé, les pages de Xah Lee sur le terminal
 ADM-3A : <http://xahlee.info/kbd/history_of_vi_keys.html>.
 
 ---
 
-> **Note de production.** Les deux illustrations de ce chapitre sont dessinées
-> en `pic` dans `chapitres/03-terminal/assets/` : `symetrie-sequences.pic` et
-> `automate-terminal.pic`, avec un aperçu `.png` pour le brouillon Markdown.
-> Au passage en `.mom`, elles s'insèrent avec `.so` et passent par `pic` comme
-> le reste du document. Les anciens SVG restent dans `tty/` comme archive.
-> Une troisième illustration serait utile à la section
-> *Première étude de cas : `vi`* : la disposition du clavier ADM-3A,
-> disponible en PNG dans `parking_lot/vim/adm-3d-keyboard-layout.png`, à
-> convertir en EPS avec `magick`.
+> **Note de production.** Les trois illustrations de ce chapitre sont dessinées
+> en `pic` dans `chapitres/03-terminal/assets/` : `symetrie-sequences.pic`,
+> `automate-terminal.pic` et `clavier-adm3a.pic`, avec un aperçu `.png` pour
+> le brouillon Markdown. Au passage en `.mom`, elles s'insèrent avec `.so` et
+> passent par `pic` comme le reste du document. Les anciens SVG restent dans
+> `tty/` comme archive. Le clavier est redessiné d'après le schéma
+> `KB_Terminal_ADM3A.svg` de Wikimedia Commons, dont la licence est à
+> vérifier et à créditer avant publication.
 >
 > Un piège pour la conversion : la table des déplacements de `vi` porte la
 > commande `n\|`, où l'antislash n'est que l'échappement Markdown du tube
@@ -936,7 +935,7 @@ ADM-3A : <http://xahlee.info/kbd/history_of_vi_keys.html>.
 > à retirer en passant au `.mom`, où le tube ne gêne pas.
 >
 > À vérifier avant publication : les années de première publication des
-> émulateurs cités dans l'ouverture de la partie — Alacritty, kitty, WezTerm,
+> émulateurs cités dans l'ouverture de la partie : Alacritty, kitty, WezTerm,
 > foot, Ghostty. Elles proviennent de sources secondaires et doivent être
 > confirmées sur l'historique de chaque projet, car l'argument tient à leur
 > concentration dans la dernière décennie.

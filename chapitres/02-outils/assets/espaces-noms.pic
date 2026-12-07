@@ -1,0 +1,26 @@
+.\" Ce qu'un conteneur partage avec l'hôte et ce qu'il cloisonne (chapitre 7).
+.PS
+K: box rad 0.08 wid 6.3 ht 0.5 fill 0.08 "\f[B]Un seul noyau, celui de l'hôte\f[R] : ordonnanceur, mémoire, pilotes, \f[CR]/proc\f[R], \f[CR]/sys\f[R]" at (0, 0)
+H: box rad 0.08 wid 1.7 ht 2.0 at (-2.3, 1.7)
+"\f[B]Hôte\f[R]" at (H.x, H.n.y - 0.25)
+"\s-1processus ordinaires\s+1" at (H.x, H.y + 0.1)
+"\s-1\f[CR]systemd sshd bash\f[R]\s+1" at (H.x, H.y - 0.12)
+"\s-1espaces de noms initiaux\s+1" at (H.x, H.y - 0.45)
+C: box rad 0.08 dashed wid 4.3 ht 2.0 at (1.0, 1.7)
+"\f[B]Conteneur\f[R] : ses propres espaces de noms" at (C.x, C.n.y - 0.25)
+boxwid = 0.95; boxht = 0.38
+define ns { box "\s-1\f[CR]$1\f[R]\s+1" "\s-3$2\s+3" at $3 }
+ns(mount, fichiers, (C.x - 1.53, 2.0))
+ns(pid, processus, (C.x - 0.51, 2.0))
+ns(net, réseau, (C.x + 0.51, 2.0))
+ns(uts, nom d'hôte, (C.x + 1.53, 2.0))
+ns(ipc, messages, (C.x - 1.53, 1.52))
+ns(user, identifiants, (C.x - 0.51, 1.52))
+ns(cgroup, hiérarchie, (C.x + 0.51, 1.52))
+ns(time, horloge, (C.x + 1.53, 1.52))
+box wid 4.0 ht 0.4 "\s-1\f[B]cgroups\f[R] : limites de processeur, mémoire, E/S, nombre de processus\s+1" at (C.x, 0.98)
+arrow from H.s to (H.x, K.n.y)
+arrow from C.s to (C.x, K.n.y)
+"\s-2appels système\s+2" ljust at (H.x + 0.08, 0.47)
+"\s-2appels système\s+2" ljust at (C.x + 0.08, 0.47)
+.PE

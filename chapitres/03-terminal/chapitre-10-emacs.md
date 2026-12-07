@@ -103,8 +103,8 @@ polices proportionnelles.
 
 Cet émulateur respecte le mécanisme jusqu'au bout. Un programme lancé dans ce
 terminal interroge `terminfo` pour connaître les capacités de son terminal,
-selon la procédure décrite dans la section consacrée aux bases de données de
-capacités. Emacs lui répond :
+selon la procédure décrite à la section *Le catalogue des dialectes :
+`terminfo`*. Emacs lui répond :
 
 ```bash
 emacs -Q --batch \
@@ -127,6 +127,13 @@ sans savoir qu'ils communiquent avec du Lisp. On retrouve l'absence d'accès
 réservé de la section *D-Bus et l'idée du chapitre*, dans l'autre sens :
 cette fois, c'est le nouveau venu qui se rend interrogeable par les anciens
 programmes.
+
+Ce montage a un effet que les émulateurs ordinaires n'ont pas. Le contenu
+d'un tampon `term` n'est pas dessiné dans une grille de cases, mais par le
+moteur d'affichage d'Emacs, qui sait mettre en forme les écritures complexes :
+un texte en devanagari ou en arabe s'y affiche correctement, alors que la
+plupart des émulateurs le déforment (voir la section *Les contraintes et ce
+qu'elles donnent*).
 
 La boucle est ainsi bouclée. L'environnement texte (terminal, shell, ligne de
 commande, interfaces en mode caractère) a produit une application qui traite

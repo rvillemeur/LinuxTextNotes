@@ -1,0 +1,20 @@
+.\" Les couches du son sous Linux et leurs clients en ligne de commande (chapitre 7).
+.PS
+boxwid = 2.8; boxht = 0.6
+A: box rad 0.08 "\f[B]Applications\f[R]" "\s-1navigateur, lecteur, visioconférence\s+1" at (0, 0)
+P: box rad 0.08 "\f[B]PipeWire\f[R] et WirePlumber" "\s-1espace utilisateur : mélange et routage\s+1" at (0, -1.0)
+K: box rad 0.08 "\f[B]ALSA\f[R]" "\s-1dans le noyau : pilote de la carte\s+1" at (0, -2.0)
+M: box rad 0.08 fill 0.08 "carte son" at (0, -3.0)
+arrow from A.s to P.n
+arrow from P.s to K.n
+arrow from K.s to M.n
+"\s-1\f[I]clients en ligne de commande\f[R]\s+1" ljust at (1.9, 0.6)
+"\f[CR]ffmpeg  ffprobe  sox\f[R]" ljust at (1.9, 0)
+"\f[CR]wpctl  pw-link  pw-top\f[R]" ljust at (1.9, -0.9)
+"\f[CR]pactl\f[R] \s-1(compatibilité PulseAudio)\s+1" ljust at (1.9, -1.12)
+"\f[CR]amixer  aplay  speaker-test\f[R]" ljust at (1.9, -2.0)
+line dotted from A.e to (1.8, 0)
+line dotted from P.e to (1.8, -1.0)
+line dotted from K.e to (1.8, -2.0)
+box invis wid 0.05 ht 0.05 at (4.9, -2.0)
+.PE
