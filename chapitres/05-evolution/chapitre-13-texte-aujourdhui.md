@@ -411,10 +411,7 @@ où il donne un résultat faux sans message d'erreur : personne ne sait où
 chercher.
 
 Ce livre a été rédigé avec l'aide d'un modèle de langage, à partir de notes et
-de discussions, et sa mise en page a été programmée de la même façon. Les
-exemples marqués comme vérifiés ont été exécutés ; les autres sont signalés
-comme documentés et non testés dans la note de production de chaque
-chapitre.
+de discussions, et sa mise en page a été programmée de la même façon.
 
 ---
 

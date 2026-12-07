@@ -130,22 +130,6 @@ langage de dessin de 1984. Aucun maillon de la chaîne n'a d'interface
 graphique. Le chapitre *Composer avec groff* détaille la fabrication, y
 compris les difficultés rencontrées.
 
-## Exemples vérifiés et exemples documentés
-
-Chaque chapitre se termine par une **note de production** qui distingue les
-commandes que j'ai exécutées pendant la rédaction, avec leur sortie réelle, de
-celles qui reposent sur la documentation, parce que mon environnement de
-rédaction ne permettait pas de les tester. Un exemple non exécuté n'est pas
-forcément faux ; il n'a simplement pas été vérifié.
-
-L'environnement de référence est une Fedora 44, noyau Linux 7.3, bash 5.3.9,
-GNU grep 3.12, GNU sed 4.9, GNU awk 5.3.2 et groff 1.23.0. La plupart des
-exemples ont été exécutés dans un conteneur, sans `systemd` comme processus 1
-ni environnement de bureau : les sections qui portent sur ces sujets
-s'appuient donc sur la documentation, et leur note de production l'indique.
-Les différences notables avec d'autres distributions sont signalées dans le
-texte.
-
 ## Conventions
 
 Les commandes, les noms de programmes, les chemins et les sorties de commandes
@@ -177,14 +161,20 @@ Les noms de fichiers de ce livre sont écrits sous la forme
 dans les exemples appartiennent aux plages réservées à la documentation (RFC
 5737) et ne désignent aucune machine réelle.
 
+Les exemples sont donnés à titre d'illustration, sans garantie. Ils ont été
+écrits sur Fedora 44, avec bash 5.3, les outils GNU et groff 1.23 ; sur un
+autre système ou avec d'autres versions, les options et les sorties peuvent
+différer. Avant de lancer une commande qui modifie ou supprime des fichiers,
+mieux vaut la lire et l'essayer sur une copie.
+
 Bonne lecture.
 
 ---
 
 ## Note de production
 
-**Vérifié pendant la rédaction.** Les versions annoncées dans la section
-*Exemples vérifiés et exemples documentés* ont été relevées sur la machine de
+**Vérifié pendant la rédaction.** Les versions citées à la fin de la section
+*Conventions* ont été relevées sur la machine de
 rédaction (`bash --version`, `groff -v`, `/usr/bin/grep --version`,
 `sed --version`, `awk -W version`, `cat /etc/fedora-release`, `uname -r`). Le
 compte de lignes de l'exemple de la section *Conventions* est à recalculer
