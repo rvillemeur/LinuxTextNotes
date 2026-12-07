@@ -11,9 +11,10 @@ n'imaginaient pas, et c'est ce que ce livre a voulu montrer.
 
 ---
 
-## Les cicatrices
+## Les failles de conception
 
-Cette longévité a un prix, et les chapitres précédents ne l'ont pas caché.
+Cette longévité a un prix. Avec le temps, des failles de conception sont
+apparues, et les chapitres précédents ne les ont pas cachées.
 Le séparateur fait partie des données, si bien qu'un espace dans un nom de
 fichier casse un script naïf, et il faut `find -print0` et des guillemets
 autour de chaque variable pour s'en protéger. Un pipeline renvoie par défaut le code de retour de sa
