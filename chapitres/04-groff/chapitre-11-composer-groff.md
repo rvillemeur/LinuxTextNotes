@@ -93,8 +93,8 @@ qui le place derrière TeX sur les paragraphes difficiles. Ses messages
 d'erreur sont laconiques, l'installation d'une police demande un script, et sa
 documentation, très complète, suppose qu'on connaisse déjà le vocabulaire.
 
-La section *Les limites, et le paysage de 2026* revient sur chacun de ces
-points. groff n'est pas le meilleur outil de composition de 2026. Mais il
+La section *Les limites de groff et les autres outils* revient sur chacun de
+ces points. groff n'est pas le meilleur outil de composition de 2026. Mais il
 montre que du texte brut, transformé par quelques programmes, suffit pour
 produire un livre, et il le fait depuis cinquante ans.
 
@@ -261,9 +261,9 @@ méthode des *petits langages*. Plutôt que d'ajouter des fonctions à un gros
 programme, on écrit un petit langage consacré à un seul domaine, dont le
 compilateur produit l'entrée du gros programme.
 
-La section *Les préprocesseurs, ou l'art des petits langages* détaille ces
-outils. Retenons ici la date : `eqn` est de 1974, un an après les tubes, et la
-méthode est donc contemporaine du mécanisme qui la rend possible. Il faudra en
+La section *Les préprocesseurs et les petits langages* détaille ces outils.
+Retenons ici la date : `eqn` est de 1974, un an après les tubes, et la méthode
+est donc contemporaine du mécanisme qui la rend possible. Il faudra en
 revanche douze ans pour que les « petits langages » fassent l'objet d'un
 article : Jon Bentley leur consacre sa chronique *Programming Pearls* d'août
 1986 dans les *Communications of the ACM*, avec `pic` pour exemple.

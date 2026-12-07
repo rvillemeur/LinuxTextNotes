@@ -3,33 +3,34 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Le capot ouvert. groff n'est pas seulement un formateur : c'est une petite
-machine, avec des registres, un flux, des tampons nommés, des interruptions de
-position et des procédures. Ce chapitre la décrit, enchaîne sur les
-préprocesseurs — la même idée que les tubes, appliquée à la typographie — puis
-remet groff dans sa chaîne d'outils réelle et dans le paysage de 2026.
+Le chapitre précédent montrait comment se servir de groff. Celui-ci regarde
+comment il fonctionne : groff est une petite machine, avec des registres, un
+flux, des tampons nommés, des déclenchements liés à la position sur la page,
+et des procédures. Nous verrons ensuite les préprocesseurs, qui appliquent à
+la typographie l'idée des tubes, puis la chaîne d'outils qui produit ce livre,
+et enfin la place de groff parmi les outils de composition de 2026.
 
 ---
 
 ## 12.1 Sous le capot : la machine à mettre en page
 
-Les sections précédentes suffisent à écrire un livre. Celle-ci explique
-pourquoi ça marche, et c'est le cœur architectural du chapitre.
+Le chapitre précédent suffit pour écrire un livre. Cette section explique
+comment cela fonctionne.
 
-Le problème à résoudre est le suivant. Une note de bas de page doit se placer
-en bas de la page où se trouve son appel. Mais au moment où l'auteur écrit
-l'appel, on ne sait pas encore sur quelle page il tombera, ni combien de place
-la note occupera, ni si une autre note la précède, ni si elle va déborder. La
-mise en page n'est donc pas une traduction ligne par ligne : c'est un
-processus qui doit mesurer, décider, et parfois revenir en arrière.
+Prenons un problème concret. Une note de bas de page doit se placer en bas de
+la page où se trouve son appel. Mais au moment où l'auteur écrit l'appel, on
+ne sait pas encore sur quelle page il tombera, ni combien de place prendra la
+note, ni si une autre note la précède, ni si elle débordera. La mise en page
+ne se fait donc pas ligne à ligne : il faut mesurer, décider, et parfois
+revenir en arrière.
 
-groff résout ce problème avec quatre mécanismes, et quatre seulement.
+groff s'appuie pour cela sur quatre mécanismes.
 
 ### Les environnements : des piles d'état typographique
 
-Un *environnement* est un jeu complet d'état typographique : police, corps,
-interligne, longueur de ligne, retrait, alignement, centrage, mode
-remplissage, tabulations — **et le tampon de ligne partiellement rempli**.
+Un *environnement* est un ensemble complet d'état typographique : police,
+corps, interligne, longueur de ligne, retrait, alignement, centrage, mode
+remplissage, tabulations, **et la ligne en cours de composition**.
 
 ```
 .ev notes          bascule dans l'environnement « notes »
@@ -37,49 +38,46 @@ remplissage, tabulations — **et le tampon de ligne partiellement rempli**.
 .evc source        copie l'état de « source » dans l'environnement courant
 ```
 
-Les environnements forment une pile. `.ev nom` empile, `.ev` sans argument
-dépile. On peut en créer autant qu'on veut, par simple mention d'un nom neuf.
+Les environnements forment une pile : `.ev nom` empile, `.ev` sans argument
+dépile. On en crée autant qu'on veut, simplement en utilisant un nom nouveau.
 
-Ce qui est *dans* l'environnement : tout ce qui concerne la fabrication des
-lignes. Ce qui n'y est **pas** : les registres, les chaînes, les macros, le
-numéro de page et la position verticale. Ceux-là restent globaux. La
-distinction est exactement celle qu'il faut pour le travail à faire : on veut
-composer une note de bas de page en corps 9 sur une longueur réduite sans
-perturber le paragraphe en cours, et on veut que le compteur de notes, lui,
-soit partagé.
+L'environnement contient tout ce qui sert à fabriquer les lignes. Il ne
+contient **pas** les registres, les chaînes, les macros, le numéro de page ni
+la position verticale, qui restent globaux. Cette répartition correspond au
+besoin : on veut composer une note de bas de page en corps 9 sur une longueur
+réduite sans perturber le paragraphe en cours, mais on veut que le compteur de
+notes soit partagé.
 
-`-ms` déclare six environnements, dont les noms disent l'usage : `0` pour le
-corps du texte, `h` pour les titres, `fn` pour les notes, `k` pour les blocs
-insécables, `nf` pour le texte non rempli.
+`-ms` déclare plusieurs environnements dont le nom indique l'usage : `0` pour
+le corps du texte, `h` pour les titres, `fn` pour les notes, `k` pour les
+blocs insécables, `nf` pour le texte non rempli.
 
-Le piège classique mérite d'être isolé, parce qu'il produit un symptôme
-incompréhensible. Le tampon de ligne en cours appartient à l'environnement. Si
-on bascule au milieu d'une ligne, ce tampon n'est pas vidé : il est
-*suspendu*. Au retour dans l'environnement, les mots laissés en suspens
-reprennent leur place et se mélangent avec ce qui a été écrit entre-temps.
-D'où le `.br` qui précède presque chaque `.ev` dans `s.tmac`. Règle : rompre
-avant de basculer.
+Un piège classique produit un symptôme incompréhensible. La ligne en cours
+appartient à l'environnement : si on change d'environnement au milieu d'une
+ligne, elle n'est pas vidée, mais *suspendue*. Au retour, les mots laissés en
+suspens reprennent leur place et se mélangent avec ce qui a été écrit
+entre-temps. C'est pourquoi presque chaque `.ev` de `s.tmac` est précédé d'un
+`.br` : il faut couper la ligne avant de changer d'environnement.
 
-L'idiome avancé, qu'on trouve dans `s.tmac` et qui surprend la première fois,
-utilise le nom de l'environnement courant comme clé d'espace de noms. Le
-registre `\n[.ev]` contient ce nom, et on peut construire un nom de registre
-avec :
+Une construction plus avancée de `s.tmac` surprend la première fois : elle se
+sert du nom de l'environnement courant comme espace de noms. Le registre
+`\n[.ev]` contient ce nom, et on peut construire un nom de registre avec :
 
 ```
 .nr \n[.ev]:il 0
 ```
 
-Dans l'environnement `fn`, cela pose le registre `fn:il` ; dans `h`, `h:il`.
-Un seul code source gère un registre distinct par environnement. La requête
-`.aln`, qui crée un alias de registre, complète le dispositif : `.aln
-\n[.ev]:PS PS` fait que le nom public `PS` résout vers le registre privé de
-l'environnement courant. C'est, à la main, l'équivalent d'une variable à
-portée locale — et cela dit assez clairement ce que le langage n'a pas.
+Dans l'environnement `fn`, cela définit le registre `fn:il` ; dans `h`,
+`h:il`. Le même code gère ainsi un registre distinct par environnement. La
+requête `.aln`, qui crée un alias de registre, complète le dispositif : `.aln
+\n[.ev]:PS PS` fait que le nom public `PS` désigne le registre privé de
+l'environnement courant. On obtient à la main l'équivalent d'une variable
+locale, ce qui montre bien que le langage n'en a pas.
 
 ### Les diversions : capturer pour mesurer
 
-Une *diversion* est un tampon nommé qui reçoit du texte **déjà formaté** au
-lieu de la page.
+Une *diversion* est un tampon nommé qui reçoit du texte **déjà mis en forme**,
+au lieu de l'envoyer sur la page.
 
 ```
 .di NOM        détourne la sortie vers NOM, en écrasant
@@ -90,23 +88,23 @@ lieu de la page.
 .rn A B        renomme
 ```
 
-La propriété décisive est qu'à la fermeture, groff renseigne deux registres :
+Son intérêt tient à ceci : à la fermeture, groff renseigne deux registres :
 
 ```
 \n[dn]         hauteur de ce qui vient d'être capturé
 \n[dl]         largeur maximale rencontrée
 ```
 
-Et `\n[.z]` donne le nom de la diversion en cours d'écriture, ou la chaîne
-vide si on écrit sur la page.
+`\n[.z]` donne le nom de la diversion en cours d'écriture, ou la chaîne vide
+si l'on écrit sur la page.
 
-Le cycle est toujours le même, et il n'y en a pas d'autre :
+Le principe est toujours le même :
 
 ```
 capturer  →  mesurer  →  décider  →  rejouer  →  libérer
 ```
 
-En code, pour un bloc qu'on veut garder entier :
+Par exemple, pour un bloc qu'on veut garder entier :
 
 ```
 .de BLOC_INSECABLE
@@ -125,37 +123,36 @@ En code, pour un bloc qu'on veut garder entier :
 ..
 ```
 
-Traduction : capture le bloc, mesure sa hauteur, compare-la à la place
-restante sur la page, et si ça ne tient pas, change de page avant de le
-rejouer. C'est, en huit lignes, tout l'algorithme des blocs insécables.
+Autrement dit : capturer le bloc, mesurer sa hauteur, la comparer à la place
+restante sur la page, et si le bloc ne tient pas, changer de page avant de le
+rejouer. Ces quatorze lignes contiennent tout l'algorithme des blocs
+insécables.
 
-`-ms` utilise des diversions pour trois choses, et les trois valent d'être
-regardées parce qu'elles illustrent trois usages différents du même mécanisme.
+`-ms` utilise des diversions de trois façons différentes.
 
 *La page de titre.* `.TL` et `.AU` ne composent rien tout de suite : ils
 capturent le titre dans `cov*tl-div` et chaque auteur dans `cov*au-div!N`.
-Quand le document démarre, le paquet connaît la hauteur totale, peut centrer
-verticalement l'ensemble, et rejoue.
+Quand le document commence, le paquet connaît la hauteur totale, peut centrer
+verticalement l'ensemble, puis le rejoue.
 
 *Les notes de bas de page.* `.FS` ouvre `fn@div`, `.FE` la ferme. Le paquet
-connaît alors `\n[dn]`, la hauteur de la note. Il déplace la trappe de bas de
-page vers le haut, exactement de cette hauteur, et la note se compose dans
-l'espace ainsi réservé. C'est le mécanisme qu'on cherchait en ouvrant la
-section.
+connaît alors `\n[dn]`, la hauteur de la note. Il remonte la trappe de bas de
+page d'autant, et la note se compose dans l'espace ainsi réservé. C'est la
+réponse au problème posé au début de la section.
 
-*Les blocs flottants.* `.KF` capture dans `kp@fdiv`, qui est ensuite *renommé*
-dans une file d'attente : `kp@div!0`, `kp@div!1`, avec leurs hauteurs dans
-`kp*ht!N`, et deux registres `kp@head` et `kp@tail` pour les bornes. À chaque
-nouvelle page, le paquet regarde si le premier flottant de la file tient, et
-le place le cas échéant. Une diversion renommée devient un élément de
-structure de données : il n'y a pas de tableaux en groff, il y a des noms
-construits.
+*Les blocs flottants.* `.KF` capture le bloc dans `kp@fdiv`, qui est ensuite
+*renommé* pour entrer dans une file d'attente : `kp@div!0`, `kp@div!1`, avec
+leurs hauteurs dans `kp*ht!N` et deux registres, `kp@head` et `kp@tail`, pour
+le début et la fin de la file. À chaque nouvelle page, le paquet regarde si le
+premier flottant de la file tient, et le place si c'est le cas. groff n'a pas
+de tableaux, mais une diversion renommée, avec des noms construits, en tient
+lieu.
 
-Une subtilité utile : `\!` en tête de ligne, dans une diversion, rend la ligne
+Détail utile : `\!` en tête de ligne, dans une diversion, rend la ligne
 *transparente*. Elle n'est pas interprétée au moment de la capture, mais
-transmise telle quelle pour être interprétée au moment du rejeu. C'est ainsi
-qu'on fait survivre une requête à une couche de diversion, et c'est nécessaire
-dès qu'une diversion en contient une autre.
+transmise telle quelle et interprétée au rejeu. C'est ainsi qu'une requête
+traverse une diversion, ce qui devient nécessaire dès qu'une diversion en
+contient une autre.
 
 ### Les trappes : la position déclenche le code
 
@@ -171,23 +168,22 @@ atteint cette position, groff appelle la macro.
 .em MACRO              macro à appeler à la toute fin de l'entrée
 ```
 
-C'est le mécanisme de pagination. Rien d'autre ne décide où une page s'arrête.
-Et le registre qui gouverne toutes les décisions est :
+C'est le mécanisme de pagination : rien d'autre ne décide où une page
+s'arrête. Le registre qui commande toutes les décisions est :
 
 ```
 \n[.t]         distance d'ici à la prochaine trappe
 ```
 
-Dès qu'on écrit une macro qui doit se demander « est-ce que ça tient ? », la
-réponse s'obtient par une comparaison avec `\n[.t]`. La forme canonique, déjà
-vue :
+Dès qu'une macro doit se demander « est-ce que ça tient ? », la réponse
+s'obtient en comparant avec `\n[.t]`. La forme habituelle, déjà vue :
 
 ```
 .ie \n[.t]>\n[dn] . rejouer_ici
 .el . remettre_a_plus_tard
 ```
 
-La chorégraphie de `-ms` tient en trois trappes :
+Dans `-ms`, tout repose sur trois trappes :
 
 ```
 .wh 0            pg@top        en-tête, numéro de page, initialisation
@@ -195,7 +191,7 @@ La chorégraphie de `-ms` tient en trois trappes :
 .wh -\n[FM]u/2u  pg*footer     centre du pied de page
 ```
 
-Et les trois cas particuliers s'y greffent par déplacement de trappe.
+Les trois cas particuliers s'y ajoutent en déplaçant des trappes.
 
 Les notes de bas de page déplacent `pg@bottom` vers le haut après avoir mesuré
 leur diversion : `.nr fn*page-bottom-pos -\n[dn]` puis `.ch pg@bottom
@@ -205,22 +201,23 @@ Le débordement d'une note trop longue est attrapé par une trappe temporaire,
 qui ouvre `fn@overflow-div` : le reste de la note est capturé et sera rejoué
 sur la page suivante.
 
-La page de titre, elle, doit n'avoir ni en-tête ni pied. Et là, une limite du
-langage apparaît : il n'existe pas de requête pour *retirer* une trappe de
-page sans en poser une autre. La solution de `-ms` est de déplacer les trappes
-gênantes hors d'atteinte, à `\n[.p]u*2u`, deux fois la hauteur de page, puis
-de les remettre en place ensuite. C'est un contournement, il est dans le code
-depuis des décennies, et il fonctionne.
+La page de titre, elle, ne doit avoir ni en-tête ni pied de page. Une limite
+du langage apparaît alors : aucune requête ne permet de *retirer* une trappe
+de page sans en poser une autre. `-ms` contourne le problème en déplaçant les
+trappes gênantes hors d'atteinte, à `\n[.p]u*2u`, soit deux fois la hauteur de
+page, puis en les remettant en place. Ce contournement est dans le code depuis
+des décennies, et il fonctionne.
 
-Enfin `.em pg@end-text` installe la macro de fin d'entrée, qui appelle
-`pg@super-eject` : une boucle `.bp` tant qu'il reste un flottant dans la file
-ou une note en attente. Sans elle, le dernier flottant d'un document serait
+Enfin, `.em pg@end-text` installe la macro de fin d'entrée, qui appelle
+`pg@super-eject` : une boucle de `.bp` tant qu'il reste un flottant dans la
+file ou une note en attente. Sans elle, le dernier flottant du document serait
 perdu.
 
-### Les registres d'état : ce que la machine sait d'elle-même
+### Les registres d'état
 
-groff expose son état interne en lecture seule. Ces registres sont ce qui rend
-les macros capables de décider, et il y en a six familles.
+groff expose son état interne en lecture seule. Ce sont ces registres qui
+permettent aux macros de prendre des décisions. On peut les classer en six
+familles.
 
 **Position verticale**
 
@@ -294,12 +291,12 @@ les macros capables de décider, et il y en a six familles.
 ..
 ```
 
-`.tm` écrit sur la sortie d'erreur, au format `fichier:ligne: message` — donc
-exploitable par les mêmes outils que les erreurs de groff lui-même. C'est la
-technique de débogage principale quand une macro se comporte mal :
-instrumenter avec `.tm`, compiler, lire le journal.
+`.tm` écrit sur la sortie d'erreur, au format `fichier:ligne: message`, que
+les mêmes outils savent lire que pour les erreurs de groff. C'est la
+principale technique de débogage quand une macro se comporte mal : ajouter des
+`.tm`, compiler, lire le journal.
 
-### L'architecture, en une phrase
+### Vue d'ensemble
 
 Les quatre mécanismes s'enchaînent en boucle :
 
@@ -308,24 +305,35 @@ Les quatre mécanismes s'enchaînent en boucle :
 > dans des **diversions**, dont la position de rejeu déclenche des **trappes**,
 > qui rappellent des **macros**.
 
-C'est un flux avec rétroaction. La pagination n'est pas un calcul effectué une
-fois : c'est une boucle qui mesure sa propre sortie et ajuste. Un formateur
-qui irait en ligne droite ne saurait pas placer une note de bas de page.
+![Relations entre registres d'état, macros, environnements, diversions,
+page et trappes](assets/boucle-machine.png)
 
-Cette architecture date de 1973 et n'a pas changé de forme. Elle a une
-propriété que la section *Les limites, et le paysage de 2026* oppose à celle
-de TeX : elle est entièrement *locale* et *impérative*. Chaque décision se
-prend avec l'état du moment, sans vue d'ensemble du document. Cela la rend
-prévisible, traçable et déboguable — et typographiquement moins bonne qu'un
-algorithme global.
+La figure ci-dessus représente ces relations. Les registres d'état sont lus
+par les macros et les requêtes, qui composent dans un environnement. Le texte
+va directement sur la page, ou il est capturé dans une diversion, qui sera
+rejouée sur la page plus tard. Quand la composition atteint la position d'une
+trappe, la trappe appelle une macro. À la fermeture d'une diversion, groff
+range sa hauteur et sa largeur dans `dn` et `dl` : c'est ce retour qui permet
+de mesurer avant de décider.
+
+La pagination n'est donc pas un calcul fait une fois pour toutes, mais une
+boucle qui mesure sa propre sortie et s'ajuste. Sans ce retour, un formateur
+ne saurait pas placer une note de bas de page.
+
+Cette architecture date de 1973 et n'a pas changé. Comme on le verra dans la
+section *Les limites de groff et les autres outils*, elle diffère de celle de
+TeX sur un point : elle est entièrement *locale* et *impérative*. Chaque
+décision se prend avec l'état du moment, sans vue d'ensemble du document. Elle
+est donc prévisible et facile à suivre et à déboguer, mais typographiquement
+moins bonne qu'un algorithme global.
 
 ---
 
-## 12.2 Les préprocesseurs, ou l'art des petits langages
+## 12.2 Les préprocesseurs et les petits langages
 
-On revient à la ligne de commande, et à ce qui relie ce chapitre au reste du
-livre. Les préprocesseurs de groff sont la mise en œuvre, en typographie, de
-l'idée de la première partie : un programme par tâche, enchaînés par tube.
+Revenons à la ligne de commande. Les préprocesseurs de groff appliquent à la
+typographie l'idée vue dans la première partie : un programme par tâche,
+reliés par des tubes.
 
 ### La chaîne
 
@@ -333,17 +341,15 @@ l'idée de la première partie : un programme par tâche, enchaînés par tube.
 pic figures.ms | tbl | eqn | groff -ms -Tpdf > figures.pdf
 ```
 
-Chaque programme lit du texte, en traduit une partie, et laisse passer le
-reste sans y toucher. `pic` ne traite que ce qui est entre `.PS` et `.PE`.
-`tbl` ne traite que ce qui est entre `.TS` et `.TE`. `eqn` ne traite que ce
-qui est entre `.EQ` et `.EN`. Chacun ignore les autres, et aucun ne sait
-mettre en page.
+Chaque programme lit du texte, en traduit une partie et laisse passer le reste
+sans y toucher. `pic` ne traite que ce qui se trouve entre `.PS` et `.PE`,
+`tbl` entre `.TS` et `.TE`, `eqn` entre `.EQ` et `.EN`. Aucun ne connaît les
+autres, et aucun ne sait mettre en page.
 
-### Ce qu'ils produisent réellement
+### Ce que produit un préprocesseur
 
-Voici la démonstration la plus parlante de tout le chapitre, et elle tient en
-une commande. Le fichier `pic1.pic` du répertoire de notes décrit le schéma
-d'une chaîne de compilation :
+Une seule commande suffit pour le voir. Le fichier `pic1.pic` du répertoire de
+notes décrit le schéma d'une chaîne de compilation :
 
 ```
 .PS
@@ -359,11 +365,11 @@ ellipse "PostScript"
 .PE
 ```
 
-Neuf lignes, aucune coordonnée. On dit « une ellipse, puis une flèche, puis
-une boîte » et `pic` place les objets les uns après les autres, dimensionne
-les boîtes selon leur texte, et raccorde les flèches.
+Neuf lignes, sans aucune coordonnée. On écrit « une ellipse, puis une flèche,
+puis une boîte », et `pic` place les objets les uns après les autres,
+dimensionne les boîtes selon leur texte et raccorde les flèches.
 
-Maintenant regardons sa sortie :
+Voici sa sortie :
 
 ```bash
 pic pic1.pic | grep -E '\\D|\\h' | head
@@ -383,23 +389,22 @@ pic pic1.pic | grep -E '\\D|\\h' | head
 \h'2.000i'\v'0.500i'\D'p 0.000i -0.500i -0.750i 0.000i 0.000i 0.500i'
 ```
 
-`pic` a compilé son langage de contraintes en séquences d'échappement groff.
-Le mot `ellipse` est devenu `\D'e 0.750i 0.500i'`. La boîte est devenue un
-polygone `\D'p`. La pointe de flèche est devenue deux passes — un polygone
-rempli `\D'P`, puis le même contour tracé `\D'p` — parce que groff ne sait pas
-remplir et border en un seul appel. Et l'étiquette est centrée par un calcul
-de largeur fait à la compilation : `\h'0.375i-(\w'document'u/2u)'`.
+`pic` a traduit son langage en séquences d'échappement groff. Le mot `ellipse`
+est devenu `\D'e 0.750i 0.500i'`, la boîte un polygone `\D'p`. La pointe de
+flèche est tracée en deux fois, un polygone rempli `\D'P` puis le même contour
+`\D'p`, parce que groff ne sait pas remplir et border en un seul appel.
+L'étiquette est centrée par un calcul de largeur fait à la compilation :
+`\h'0.375i-(\w'document'u/2u)'`.
 
-C'est la relation entre un compilateur et un assembleur. `pic` est le langage
-de haut niveau, les escapes `\D` sont le jeu d'instructions, et troff est la
-machine. La remarque est dans les notes du projet, et elle est exacte au sens
-littéral : certains de ces programmes sont d'ailleurs des scripts qui émettent
-du code groff, sans plus de magie que cela.
+C'est la relation entre un compilateur et un assembleur : `pic` est le langage
+de haut niveau, les séquences `\D` le jeu d'instructions, et troff la machine.
+Certains de ces programmes ne sont d'ailleurs que des scripts qui produisent
+du code groff.
 
-### `tbl` — les tableaux
+### Les tableaux : `tbl`
 
-Format : une ligne d'options, puis les spécifications de colonnes terminées
-par un point, puis les données.
+Un tableau `tbl` se compose d'une ligne d'options, puis des spécifications de
+colonnes terminées par un point, puis des données.
 
 ```
 .TS
@@ -431,16 +436,17 @@ groff -k -t -Tutf8 table.tr
 
 Les lettres de spécification : `l` aligné à gauche, `r` à droite, `c` centré,
 `n` aligné sur la virgule décimale, `a` alphabétique, `s` fusion avec la
-colonne précédente, `^` fusion avec la ligne précédente. Les suffixes
+colonne précédente, `^` fusion avec la ligne précédente. Des suffixes les
 complètent : `b` gras, `i` italique, `W15` largeur imposée, `x` colonne
 extensible. Les options globales les plus utiles sont `allbox` (tous les
 filets), `box`, `center`, `expand`, `tab(;)` pour choisir le séparateur, et
 `nospaces`.
 
-Un bloc de texte long dans une cellule s'encadre par `T{` et `T}`, et il est
-alors rempli et justifié normalement. C'est ce qui permet le gabarit de CV du
-répertoire de notes, `template.ms`, qui construit une mise en page à deux
-colonnes — dates à gauche, descriptions à droite — entièrement avec `tbl` :
+Un texte long dans une cellule s'encadre par `T{` et `T}` ; il est alors
+rempli et justifié normalement. C'est ce qui permet au gabarit de CV du
+répertoire de notes, `template.ms`, de construire une mise en page sur deux
+colonnes, les dates à gauche et les descriptions à droite, uniquement avec
+`tbl` :
 
 ```
 .TS
@@ -455,16 +461,16 @@ T}
 .TE
 ```
 
-`rW15|lx` se lit : première colonne alignée à droite de largeur 15, un filet
-vertical, deuxième colonne alignée à gauche et extensible. Détourner un outil
-de tableaux pour faire une grille de mise en page est une pratique ancienne,
-et parfaitement valable.
+`rW15|lx` se lit : première colonne alignée à droite, de largeur 15, un filet
+vertical, puis une deuxième colonne alignée à gauche et extensible. Se servir
+d'un outil de tableaux pour construire une grille de mise en page est une
+pratique ancienne, et tout à fait valable.
 
-### `eqn` — les formules
+### Les formules : `eqn`
 
-`eqn` traduit une notation linéaire proche de la lecture à voix haute. C'est,
-chronologiquement, le premier des petits langages, et son article de 1975 est
-dans le répertoire de références.
+`eqn` traduit une notation linéaire proche de la lecture à voix haute. C'est
+le plus ancien des petits langages, et son article de 1975 se trouve dans le
+répertoire de références.
 
 ```
 .EQ
@@ -483,7 +489,7 @@ fractions, `sqrt`, `sum`, `int`, `prod`, `from` et `to` pour les bornes,
 `bar`, `hat`, `tilde`, `vec` pour les accents, les accolades pour grouper. Les
 lettres grecques s'écrivent par leur nom : `alpha`, `phi`, `Omega`.
 
-Deux facilités indispensables. `define` crée une abréviation :
+Deux fonctions sont indispensables. `define` crée une abréviation :
 
 ```
 .EQ
@@ -492,7 +498,7 @@ x = {-b +- sqrt disc} over 2a
 .EN
 ```
 
-Et `delim` ouvre les formules en ligne :
+`delim` permet d'écrire des formules dans le texte :
 
 ```
 .EQ
@@ -503,7 +509,7 @@ On a donc $3 alpha + 10 beta = 4p$ dans le corps du texte.
 ```
 
 `eqn` et le formateur doivent viser le même périphérique. Appelé seul, `eqn`
-ne dit rien ; l'avertissement vient de troff, par un `.tm` qu'`eqn` glisse
+ne dit rien ; l'avertissement vient de troff, par un `.tm` qu'`eqn` insère
 dans son flux, et seulement quand les deux périphériques diffèrent :
 
 ```bash
@@ -511,12 +517,13 @@ eqn formules.tr | groff -Tutf8
 # warning: eqn should have been given a '-Tutf8' option
 ```
 
-L'option `-e` de groff s'en charge ; en tube explicite, écrire `eqn -Tpdf`.
+L'option `-e` de groff s'en charge ; dans un tube écrit à la main, il faut
+écrire `eqn -Tpdf`.
 
-### `pic` — les schémas
+### Les schémas : `pic`
 
 `pic` est un vrai langage, avec variables, expressions, fonctions
-trigonométriques, conditionnelles, boucles et macros. On l'a vu produire du
+trigonométriques, conditions, boucles et macros. Nous l'avons vu produire du
 `\D` ; voyons ce qu'on écrit en entrée.
 
 Les primitives et leur placement relatif :
@@ -543,15 +550,15 @@ line ljust "texte à gauche du trait";
 .PE
 ```
 
-Les directions — `right`, `left`, `up`, `down` — orientent la suite du dessin.
-`then` chaîne les segments. `at`, `with`, `from`, `to` placent par rapport à
-un objet existant, et les objets ont des points nommés : `.n`, `.s`, `.e`,
-`.w`, `.nw`, `.center`, plus `last box`, `2nd last []`, ou une étiquette posée
-par `Nom:`.
+Les directions `right`, `left`, `up` et `down` orientent la suite du dessin.
+`then` enchaîne les segments. `at`, `with`, `from` et `to` placent un objet
+par rapport à un objet existant, et les objets ont des points nommés : `.n`,
+`.s`, `.e`, `.w`, `.nw`, `.center`, ainsi que `last box`, `2nd last []`, ou
+une étiquette posée avec `Nom:`.
 
-Et la partie qui fait de `pic` un langage, et pas un format : les macros et
-les boucles. Le fichier `jumper.pic` du répertoire de notes dessine un bloc de
-cavaliers de carte électronique, et vaut d'être lu en entier :
+Ce sont les macros et les boucles qui font de `pic` un langage, et pas
+seulement un format. Le fichier `jumper.pic` du répertoire de notes dessine un
+bloc de cavaliers de carte électronique, et vaut d'être lu en entier :
 
 ```
 .PS
@@ -587,62 +594,61 @@ for i = 0 to 2 * pi by 0.1 do {
 .PE
 ```
 
-Il y a là une macro paramétrée, une macro qui en appelle une autre six fois,
+On y trouve une macro paramétrée, une macro qui en appelle une autre six fois,
 des blocs composites entre crochets avec leur propre espace de noms, un
-remplissage calculé depuis un argument — `box fill (!$1)` —, des accolades
+remplissage calculé à partir d'un argument (`box fill (!$1)`), des accolades
 pour dessiner sans déplacer le curseur, et une boucle `for` qui trace deux
-sinusoïdes avec des caractères. En 1982.
+sinusoïdes avec des caractères. Le tout en 1982.
 
-### Les autres, et leur statut
+### Les autres préprocesseurs
 
 `refer` gère les bibliographies à partir d'une base de données texte. Il est
 livré avec groff mais pas toujours installé.
 
 `grap`, de Jon Bentley et Brian Kernighan, décrit des graphes de données et
-produit du `pic`. Un préprocesseur dont la sortie est l'entrée d'un autre
-préprocesseur : la composition fonctionne à tous les étages. `grap` n'est pas
-dans groff, il s'installe à part, et son article est dans le répertoire de
-références.
+produit du `pic` : la sortie d'un préprocesseur sert d'entrée à un autre.
+`grap` ne fait pas partie de groff et s'installe à part ; son article se
+trouve dans le répertoire de références.
 
-`chem` dessine des formules chimiques et produit également du `pic`. `dformat`
-dessine des formats de données binaires. `ideal` décrit des figures par
-contraintes résolues numériquement. Ces outils sont d'un autre temps, mais ils
-témoignent de la fécondité du principe : dès qu'on a un langage de sortie
-commun, ajouter un domaine ne demande pas de toucher au formateur.
+`chem` dessine des formules chimiques et produit lui aussi du `pic`. `dformat`
+dessine des formats de données binaires, et `ideal` décrit des figures par des
+contraintes résolues numériquement. Ces outils sont anciens, mais ils montrent
+qu'avec un langage de sortie commun, on peut ajouter un domaine sans toucher
+au formateur.
 
-### Pourquoi l'ordre importe, une dernière fois
+### L'ordre de la chaîne
 
-`pic` avant `tbl` parce qu'un schéma peut se trouver dans une cellule de
-tableau. Et `soelim` au plus tôt, parce que n'importe lequel de ces blocs peut
-arriver par une inclusion.
+`pic` passe avant `tbl` parce qu'un schéma peut se trouver dans une cellule de
+tableau, et `soelim` le plus tôt possible, parce que n'importe lequel de ces
+blocs peut venir d'une inclusion.
 
-L'ordre exact n'est pas à deviner, et il n'est écrit nulle part en toutes
-lettres : `groff -V` l'imprime, en montrant le tube qu'il aurait exécuté.
+L'ordre exact n'est écrit nulle part en toutes lettres, mais `groff -V`
+l'affiche, en montrant le tube qu'il aurait exécuté.
 
 ```bash
 groff -V -s -k -t -e -p -R -mom -Tpdf fichier.mom
 # preconv | soelim | refer | pic | tbl | eqn -Tpdf | troff -mom -Tpdf | gropdf
 ```
 
-Une surprise dans cette ligne : `preconv` passe **avant** `soelim`. C'est ce
-que dit groff(1) — « A preprocessor unique to GNU roff is preconv(1) […] When
-used, it is run before any other preprocessors. » Conséquence directe, et
-coûteuse à découvrir soi-même : les fichiers inclus par `.so` n'atteignent
-jamais la conversion d'encodage. C'est exactement pour cela que le Makefile de
-ce livre appelle `soelim` lui-même, en premier, et ne passe à `preconv` qu'un
-flux déjà aplati.
+Cette ligne réserve une surprise : `preconv` passe **avant** `soelim`. C'est
+ce qu'indique groff(1) : « A preprocessor unique to GNU roff is preconv(1) […]
+When used, it is run before any other preprocessors. » Conséquence directe, et
+pénible à découvrir soi-même : les fichiers inclus par `.so` ne passent jamais
+par la conversion d'encodage. C'est pourquoi le Makefile de ce livre appelle
+lui-même `soelim` en premier, et ne transmet à `preconv` qu'un flux déjà
+aplati.
 
 ---
 
 ## 12.3 Dessiner : les escapes `\D`
 
-groff dessine. Pas beaucoup, mais nativement, et c'est ce que `pic` utilise.
+groff sait dessiner, peu, mais directement, et c'est ce que `pic` utilise.
 
-Onze commandes, toutes de la forme `\D'<lettre> <arguments>'` : neuf tracés et
-deux réglages. Le crayon part de la position courante et y reste à la fin du
-tracé. Les unités par défaut sont `m` (cadratin) horizontalement et `v`
-(interligne) verticalement, ce qui est déroutant tant qu'on n'y pense pas : il
-vaut mieux suffixer explicitement.
+Il y a onze commandes, toutes de la forme `\D'<lettre> <arguments>'` : neuf
+tracés et deux réglages. Le crayon part de la position courante et y reste à
+la fin du tracé. Les unités par défaut sont `m` (cadratin) à l'horizontale et
+`v` (interligne) à la verticale, ce qui surprend tant qu'on n'y pense pas :
+mieux vaut indiquer l'unité explicitement.
 
 | Commande | Effet |
 |---|---|
@@ -658,11 +664,11 @@ vaut mieux suffixer explicitement.
 | `\D't N'` | épaisseur du trait, `-1` = proportionnelle au corps |
 | `\D'F…'` | couleur de remplissage |
 
-Pour les cercles et ellipses, le point courant est le point **le plus à
-gauche** de la figure, et non son centre. C'est la convention de troff, elle
-se retrouve dans la sortie de `pic`, et elle surprend systématiquement.
+Pour les cercles et les ellipses, le point courant est le point **le plus à
+gauche** de la figure, et non son centre. C'est la convention de troff, on la
+retrouve dans la sortie de `pic`, et elle surprend à chaque fois.
 
-La couleur se règle de deux façons, qu'il faut distinguer :
+La couleur se règle de deux façons, à ne pas confondre :
 
 ```
 \M[blue]       couleur de remplissage
@@ -674,11 +680,10 @@ La couleur se règle de deux façons, qu'il faut distinguer :
 \D'Fd'         retour à la couleur de remplissage par défaut
 ```
 
-Et une séquence précieuse, `\Z'…'`, exécute ce qu'elle contient **sans
-déplacer le crayon**. C'est elle qui permet de superposer plusieurs tracés au
-même endroit.
+La séquence `\Z'…'` exécute ce qu'elle contient **sans déplacer le crayon**.
+C'est elle qui permet de superposer plusieurs tracés au même endroit.
 
-L'exemple canonique, tiré du manuel groff, encadre un texte en mesurant sa
+L'exemple classique, tiré du manuel de groff, encadre un texte en mesurant sa
 largeur :
 
 ```
@@ -691,65 +696,59 @@ largeur :
 ..
 ```
 
-Les ingrédients : `\w'…'` mesure la largeur du texte, `\n[rst]` et `\n[rsb]`
-en donnent la hauteur et la profondeur après cette mesure, `\Z` dessine le
-cadre sans bouger, et le texte est ensuite émis par-dessus. Cinq lignes qui
-expliquent, mieux qu'un paragraphe, pourquoi `pic` existe : personne ne veut
-écrire ses figures comme cela.
+`\w'…'` mesure la largeur du texte, `\n[rst]` et `\n[rsb]` donnent sa hauteur
+et sa profondeur après cette mesure, `\Z` dessine le cadre sans bouger, puis
+le texte est écrit par-dessus. Ces cinq lignes montrent pourquoi `pic`
+existe : personne ne veut dessiner ses figures de cette façon.
 
-### Les deux limites réelles
+### Deux limites
 
-**Pas de Bézier cubique exacte.** `\D'~'` est une B-spline, qui passe près des
-points de contrôle et non par eux. C'est un objet différent. `grops` la
-traduit en `rcurveto` PostScript, donc en Béziers, mais les points qu'on écrit
-ne sont pas ceux de la courbe. Pour une Bézier exacte, il faut injecter du
-PostScript :
+**Pas de courbe de Bézier cubique exacte.** `\D'~'` trace une B-spline, qui
+passe près des points de contrôle et non par eux : c'est un autre objet.
+`grops` la traduit en `rcurveto` PostScript, donc en courbes de Bézier, mais
+les points qu'on écrit ne sont pas ceux de la courbe. Pour une Bézier exacte,
+il faut injecter du PostScript :
 
 ```
 \X'ps: exec 100 200 moveto 150 300 250 300 300 200 curveto stroke'
 ```
 
-Et cela ne fonctionne qu'avec `-Tps`. La sortie PDF ignore ces injections.
+Cela ne fonctionne qu'avec `-Tps` : la sortie PDF ignore ces injections.
 
-**Pas de dégradés.** Il n'existe aucun mécanisme natif. Deux contournements,
-et un seul est recommandable.
+**Pas de dégradés.** Il n'existe aucun mécanisme natif. On peut contourner le
+problème de deux façons, dont une seule est recommandable.
 
-Le premier est l'injection PostScript d'un *shading dictionary*, avec les
+La première consiste à injecter un *shading dictionary* PostScript, avec des
 coordonnées en points PostScript, ce qui oblige à calculer la position absolue
-sur la page. C'est fragile, et c'est `-Tps` seulement.
+sur la page. C'est fragile, et limité à `-Tps`.
 
-Le second est l'image externe : un script — Cairo, Python, Inkscape, peu
-importe — produit un PDF contenant le dégradé, et le document l'inclut :
+La seconde passe par une image externe : un script, avec Cairo, Python ou
+Inkscape, produit un PDF contenant le dégradé, que le document inclut :
 
 ```
 .ILLUSTRATION chapitres/04-groff/assets/degrade.pdf "Dégradé calculé" 120
 ```
 
-C'est la bonne route, pour trois raisons. Elle fonctionne avec `-Tpdf`. Elle
-ne dépend pas de la position de l'image dans la page. Et elle reste dans la
-logique du chapitre : quand groff ne sait pas faire, un autre programme le
-fait, et le résultat entre dans la chaîne comme un fichier.
+C'est la meilleure solution, pour trois raisons : elle fonctionne avec
+`-Tpdf`, elle ne dépend pas de la position de l'image dans la page, et elle
+reste dans la logique du chapitre. Quand groff ne sait pas faire quelque
+chose, un autre programme s'en charge, et le résultat entre dans la chaîne
+sous forme de fichier.
 
-Ce qui est une limite technique devient alors un cas particulier du principe
-général. Le document n'est pas produit par groff : il est produit par une
-chaîne d'outils dont groff est le dernier maillon.
+Le document n'est donc pas produit par groff seul, mais par une chaîne
+d'outils dont groff est le dernier maillon.
 
 ---
 
 ## 12.4 Tout piloter depuis la ligne de commande
 
-Cette section est celle qui rattache le chapitre aux trois autres. Elle
-n'apporte aucune fonction nouvelle de groff : elle montre que la production
-d'un livre est un travail d'ordonnancement de commandes, exactement comme
-celui décrit dans la première partie.
+Cette section n'apporte aucune nouvelle fonction de groff. Elle montre que
+produire un livre revient à enchaîner des commandes, comme dans la première
+partie, en prenant pour exemple la fabrication de ce livre.
 
-La deuxième partie, consacrée aux utilitaires en ligne de commande, développe
-cet argument sur tous les domaines. Ici, on le vérifie sur un cas unique et
-complet : la fabrication du document que vous lisez.
+### Les outils de la chaîne
 
-### L'inventaire de la chaîne
-
-Pour produire le PDF, la chaîne mobilise :
+Pour produire le PDF, la chaîne utilise :
 
 | Outil | Rôle dans la chaîne |
 |---|---|
@@ -767,10 +766,10 @@ Pour produire le PDF, la chaîne mobilise :
 | `m4` | génération de source, si nécessaire |
 
 Aucun de ces programmes ne connaît les autres. Chacun lit des fichiers ou un
-flux, écrit des fichiers ou un flux, et rend un code de retour. C'est tout ce
-qu'il faut pour les composer.
+flux, écrit des fichiers ou un flux, et renvoie un code de retour : il n'en
+faut pas plus pour les combiner.
 
-### Le `Makefile`, en entier
+### Le `Makefile`
 
 ```make
 PDF    = document.pdf
@@ -794,39 +793,35 @@ clean:
 .PHONY: all watch clean
 ```
 
-Quatorze lignes, et elles méritent chacune un mot parce qu'elles concentrent
-beaucoup de ce que le livre raconte.
+Ces quatorze lignes méritent qu'on s'y arrête.
 
 La liste des sources est construite par `$(wildcard)` : ajouter un chapitre ne
 demande pas de modifier le `Makefile`. Les figures sont une dépendance au même
-titre que le texte, via `$(ASSETS)` : remplacer un schéma recompile le
+titre que le texte, par `$(ASSETS)` : remplacer un schéma recompile le
 document.
 
-La recette est la ligne de commande vue à la section *Les commandes de base*,
-sans modification. Le
-`Makefile` n'enveloppe pas la commande, il la *cite*. C'est une propriété qui
-compte à l'usage : quand la compilation échoue, on peut copier la ligne et la
-relancer à la main, étage par étage, avec `-Z` ou un `head` intercalé.
+La recette est la ligne de commande vue dans la section *Les commandes de
+base*, sans modification : le `Makefile` ne cache pas la commande, il la
+reprend telle quelle. C'est utile quand la compilation échoue : on peut copier
+la ligne et la relancer à la main, étage par étage, avec `-Z` ou un `head`
+intercalé.
 
-Le test `[ -s groff.log ]` affiche le journal seulement s'il n'est pas vide.
-C'est la convention Unix du silence en cas de succès, appliquée à sa propre
-chaîne.
+Le test `[ -s groff.log ]` n'affiche le journal que s'il n'est pas vide :
+c'est la convention Unix du silence en cas de succès.
 
-La cible `watch` est une boucle `while` sur `inotifywait`, c'est-à-dire
-exactement le motif de la première partie : un programme qui bloque jusqu'à
-un
-événement, et une boucle shell qui réagit. Pas de démon, pas de configuration,
-pas de service. Trois mots de shell.
+La cible `watch` est une boucle `while` sur `inotifywait`, le même schéma que
+dans la première partie : un programme qui attend un événement, et une boucle
+shell qui réagit. Il n'y a ni démon, ni configuration, ni service.
 
-### Les figures : convertir à l'entrée de la chaîne
+### Convertir les figures
 
-groff accepte deux formats d'image pour une sortie PDF : EPS et PDF. Ni SVG,
-ni PNG, ni JPEG. Ce n'est pas une lacune mais une conséquence de
-l'architecture : `gropdf` incorpore l'image telle quelle, et ne contient pas
-de décodeur.
+Pour une sortie PDF, groff accepte deux formats d'image : EPS et PDF. Ni SVG,
+ni PNG, ni JPEG. Ce n'est pas un oubli, mais une conséquence de
+l'architecture : `gropdf` incorpore l'image telle quelle, et ne contient aucun
+décodeur.
 
-La conséquence pratique est qu'il faut une étape de conversion, et elle se
-fait en ligne de commande comme le reste :
+Il faut donc une étape de conversion, qui se fait en ligne de commande comme
+le reste :
 
 ```bash
 # SVG vers PDF, pour les schémas vectoriels
@@ -842,27 +837,26 @@ for f in chapitres/*/*.svg; do
 done
 ```
 
-`magick`, et non `convert` : la commande `convert` existe toujours dans
-ImageMagick 7, mais elle est dépréciée et affiche un avertissement sur la
+On utilise `magick` et non `convert` : la commande `convert` existe toujours
+dans ImageMagick 7, mais elle est obsolète et affiche un avertissement sur la
 sortie d'erreur à chaque appel.
 
-Ces trois lignes ont naturellement leur place comme règle de `make` :
+Ces conversions trouvent naturellement leur place dans une règle de `make` :
 
 ```make
 %.pdf: %.svg
 	rsvg-convert -f pdf -o $@ $<
 ```
 
-Et la dépendance des figures dans la cible principale fait le reste.
+La dépendance des figures dans la cible principale fait le reste.
 
-### Les polices : un script, et c'est réglé
+### Installer une police
 
-Installer une police TrueType ou OpenType pour groff demande de générer les
-tables de largeurs dont le formateur a besoin — c'est ce fichier de
-description qui date de 1973 et qui rend la mise en page indépendante du
-périphérique. Peter Schaffter, l'auteur de `-mom`, distribue pour cela un
-script shell, `install-font.sh`, présent dans le répertoire de notes de ce
-chapitre.
+Pour installer une police TrueType ou OpenType, il faut générer les tables de
+largeurs dont le formateur a besoin : c'est le fichier de description, hérité
+de 1973, qui rend la mise en page indépendante du périphérique. Peter
+Schaffter, l'auteur de `-mom`, distribue pour cela un script shell,
+`install-font.sh`, présent dans le répertoire de notes de ce chapitre.
 
 ```bash
 ./install-font.sh -F Libertinus LibertinusSerif-Regular.otf
@@ -872,17 +866,15 @@ Le script appelle `fontforge` pour convertir en Type42 et Type1, génère la
 police groff, la range dans `site-font/devps/`, l'inscrit dans le fichier
 `download`, et la rend disponible à `gropdf`.
 
-Il y a là un fait qui mérite d'être relevé. L'installation d'une police, dans
-un système de composition réputé archaïque, est un script bash de sept cents
-lignes qui enchaîne des programmes existants. Pas un format de plugin, pas une
-API, pas un service. Le script est lisible, modifiable, et on peut comprendre
-ce qu'il fait en le lisant.
+Dans ce système de composition qu'on dit archaïque, l'installation d'une
+police est donc un script bash de sept cents lignes qui enchaîne des
+programmes existants, sans format d'extension, sans API, sans service. On peut
+le lire, le modifier, et comprendre ce qu'il fait.
 
 ### Générer du contenu depuis le shell
 
-Puisqu'un document groff est du texte, n'importe quel programme peut en
-produire. C'est l'inverse exact d'un format binaire, et cela ouvre une
-catégorie entière d'usages.
+Comme un document groff est du texte, n'importe quel programme peut en
+produire, ce qui ouvre beaucoup de possibilités.
 
 Un tableau construit depuis un fichier de données :
 
@@ -911,16 +903,16 @@ Puis, dans le document :
 .so revisions.tr
 ```
 
-La source du livre reste du texte écrit à la main pour ce qui relève de la
-rédaction, et devient générée pour ce qui relève des données. La frontière est
-celle que l'auteur décide, pas celle que l'outil impose.
+La source du livre reste écrite à la main pour la rédaction, et devient
+générée pour les données. C'est l'auteur qui choisit où passe la limite, pas
+l'outil.
 
-### `m4`, le préprocesseur oublié
+### Le préprocesseur `m4`
 
-Il existe un préprocesseur de plus, qui n'est pas spécifique à groff et dont
-l'association avec lui est ancienne : `m4`, décrit par Kernighan et Ritchie en
-1977. C'est un macro-expanseur généraliste, antérieur au C preprocessor dans
-l'esprit et plus puissant.
+Il existe un autre préprocesseur, qui n'est pas propre à groff mais qu'on lui
+associe depuis longtemps : `m4`, décrit par Kernighan et Ritchie en 1977.
+C'est un processeur de macros généraliste, plus puissant que le préprocesseur
+du C.
 
 La chaîne devient :
 
@@ -938,24 +930,24 @@ source.ms.m4  →  m4  →  source.ms  →  groff  →  document.pdf
 | Inclusion avec expansion | `.so` n'expanse pas | `include()` expanse |
 | Variantes de format | registres partout | une option de ligne de commande |
 
-Le point d'attention vient en premier, parce qu'il bloque tout si on l'ignore.
-Le caractère de citation fermante par défaut de `m4` est l'apostrophe simple,
-qui est aussi le préfixe de requête non interruptive de groff et le caractère
-d'élision du français. Il faut le changer dès la première ligne :
+Il faut d'abord régler un point qui bloque tout si on l'ignore. Le caractère
+de citation fermante par défaut de `m4` est l'apostrophe, qui sert aussi de
+préfixe aux requêtes sans rupture de groff, et d'élision en français. Il faut
+le changer dès la première ligne :
 
 ```m4
 changequote([[, ]])dnl
 ```
 
-Les citations `m4` sont désormais `[[` et `]]`, et les apostrophes du texte
-français passent sans encombre. Doublées, et non simples, parce que groff se
-sert du crochet simple dans ses propres séquences d'échappement — `\X[…]`,
-`\f[CB]`, `\[oq]`. Avec `changequote([, ])`, `m4` prend ces crochets pour des
-citations et les mange : `\X[pdf: …]` ressort en `\Xpdf: …`, qui ne veut plus
-rien dire pour groff. Avec des citations de deux caractères, un crochet seul
-passe littéralement. `dnl` — *discard to newline* — supprime le reste de la
-ligne, y compris le saut de ligne : sans lui, chaque définition laisse une
-ligne vide dans la sortie, et groff la traduit en blanc dans la page.
+Les citations `m4` s'écrivent désormais `[[` et `]]`, et les apostrophes du
+texte français passent sans problème. Les crochets sont doublés parce que
+groff utilise le crochet simple dans ses propres séquences d'échappement
+(`\X[…]`, `\f[CB]`, `\[oq]`). Avec `changequote([, ])`, `m4` prendrait ces
+crochets pour des citations et les supprimerait : `\X[pdf: …]` deviendrait
+`\Xpdf: …`, que groff ne comprend plus. Avec des citations de deux caractères,
+un crochet seul passe tel quel. `dnl` (*discard to newline*) supprime le reste
+de la ligne, saut de ligne compris : sans lui, chaque définition laisserait
+une ligne vide dans la sortie, que groff traduirait par un blanc dans la page.
 
 Les constantes :
 
@@ -967,7 +959,7 @@ define([[DATE_PUB]], [[décembre 2026]])dnl
 Ce document décrit la version VERSION, publiée en DATE_PUB.
 ```
 
-L'inclusion conditionnelle, qui est l'usage le plus rentable :
+L'inclusion conditionnelle est l'usage le plus utile :
 
 ```m4
 changequote([[, ]])dnl
@@ -985,8 +977,8 @@ m4 -DBROUILLON livre.mom.m4 | groff -mom -Tpdf > brouillon.pdf
 m4            livre.mom.m4 | groff -mom -Tpdf > final.pdf
 ```
 
-Deux éditions, une source, un drapeau de ligne de commande. Le même mécanisme
-sert aux variantes de sortie :
+On obtient deux éditions à partir d'une seule source, avec une option sur la
+ligne de commande. Le même mécanisme sert aux variantes de sortie :
 
 ```m4
 define([[LIEN]], [[ifdef([[FORMAT_WEB]],
@@ -1008,72 +1000,65 @@ La chaîne vide s'y écrit `[[]]`, et non `[]` : avec des citations de deux
 caractères, `[]` est une paire de crochets littéraux, que `m4` recopie dans
 la sortie.
 
-Trois pièges, qu'il vaut mieux connaître d'avance.
+Trois pièges sont à connaître.
 
-L'ordre d'expansion n'est pas intuitif : `m4` expanse les arguments avant la
-macro, sauf s'ils sont cités. Une macro qui en contient une autre doit citer
-son corps.
+L'ordre d'expansion n'est pas intuitif : `m4` développe les arguments avant la
+macro, sauf s'ils sont cités. Une macro qui en contient une autre doit donc
+citer son corps.
 
 Un `$1` dans un exemple de shell sera pris pour un argument de macro `m4` s'il
-apparaît dans un corps de macro. Il faut le citer ou l'échapper.
+apparaît dans le corps d'une macro. Il faut le citer ou l'échapper.
 
-Et `include()` n'est pas `.so`. `include()` expanse les macros `m4` du fichier
-inclus, `.so` se contente de l'insérer pour groff. Les deux coexistent dans
-une même chaîne, et il faut choisir lequel on veut à chaque inclusion.
+Enfin, `include()` n'est pas `.so` : `include()` développe les macros `m4` du
+fichier inclus, alors que `.so` se contente de l'insérer pour groff. Les deux
+peuvent coexister dans une même chaîne, et il faut choisir à chaque inclusion.
 
-Faut-il utiliser `m4` ? Pour ce livre, non : `.so` et `-mom` suffisent, et une
-couche de plus est une couche de plus à déboguer. Mais la question mérite
-d'être posée dès qu'un document doit sortir en plusieurs éditions à partir
-d'une seule source, ou qu'une partie de son contenu est répétitive et
-structurée. `m4` est installé sur toute machine Unix, il n'a pas de
-dépendance, et il ne sait rien de groff — ce qui est précisément ce qui le
-rend utilisable avec lui.
+Ce livre n'utilise pas `m4` : `.so` et `-mom` suffisent, et chaque couche
+supplémentaire est une couche de plus à déboguer. Mais la question se pose dès
+qu'un document doit exister en plusieurs éditions à partir d'une seule source,
+ou qu'une partie de son contenu est répétitive et structurée. `m4` est
+installé sur toutes les machines Unix, n'a aucune dépendance, et ne sait rien
+de groff, ce qui permet justement de l'utiliser avec lui.
 
-### Ce que l'inventaire démontre
+### Pas d'application de publication
 
-Reprenons le tableau du début de section. Douze programmes, dont aucun n'a été
-écrit pour ce livre, dont aucun ne connaît les onze autres, et dont
-l'assemblage produit un ouvrage composé.
+Reprenons le tableau du début de la section : douze programmes, dont aucun n'a
+été écrit pour ce livre ni ne connaît les onze autres, produisent ensemble un
+ouvrage composé.
 
-Il n'y a aucune application de publication dans cette liste. Il n'y a pas de
+Aucune application de publication ne figure dans cette liste. Il n'y a pas de
 projet, pas de base de données de document, pas de format de sauvegarde, pas
-de version de fichier à migrer. Il y a des fichiers texte, un `Makefile` de
-quatorze lignes, et des programmes qui lisent et écrivent des flux.
-
-C'est l'idée du livre entier, vérifiée sur le cas le plus exigeant qu'on
-puisse lui soumettre : non pas administrer une machine ou traiter des
-journaux, mais produire un livre.
+de version de fichier à migrer : seulement des fichiers texte, un `Makefile`
+de quatorze lignes, et des programmes qui lisent et écrivent des flux.
 
 ---
 
-## 12.5 Les limites, et le paysage de 2026
+## 12.5 Les limites de groff et les autres outils
 
-Un chapitre qui ne dirait que du bien serait inutilisable. Voici où groff
-cède, et face à quoi.
+groff a des limites, et d'autres outils les traitent mieux.
 
-### groff et TeX : deux réponses, deux problèmes
+### groff et TeX
 
-La comparaison est inévitable, et elle est souvent mal posée. Ce ne sont pas
-deux implémentations de la même idée : ce sont deux idées différentes.
+On compare souvent les deux, mais la comparaison est souvent mal posée : il ne
+s'agit pas de deux mises en œuvre d'une même idée, mais de deux idées
+différentes.
 
 **groff remplit ligne par ligne.** Il accumule des mots jusqu'à ce que la
-ligne soit pleine, puis il coupe, puis il passe à la suivante. La décision est
-locale et définitive. C'est un transducteur : une passe, un état courant, pas
-de retour en arrière.
+ligne soit pleine, la coupe, puis passe à la suivante. La décision est locale
+et définitive : une seule passe, un état courant, pas de retour en arrière.
 
-**TeX traite le paragraphe comme une unité.** Donald Knuth, en 1978, pose le
-problème autrement : parmi toutes les façons de découper ce paragraphe en
-lignes, trouver celle qui minimise une mesure globale de laideur — espaces
-trop étirés, césures trop nombreuses, césures sur deux lignes consécutives.
-C'est un problème d'optimisation, résolu par programmation dynamique. C'est un
-solveur.
+**TeX traite le paragraphe comme un tout.** Donald Knuth, en 1978, pose le
+problème autrement : parmi toutes les façons de découper un paragraphe en
+lignes, trouver celle qui minimise une mesure globale de laideur (espaces trop
+étirés, césures trop nombreuses, césures sur deux lignes consécutives). C'est
+un problème d'optimisation, résolu par programmation dynamique.
 
-La conséquence est visible à l'œil sur un paragraphe difficile : TeX produit
-un gris typographique plus régulier, parce qu'il accepte de dégrader une ligne
-pour en sauver trois. groff ne peut pas : quand il arrive à la ligne
-difficile, les précédentes sont déjà composées.
+La différence se voit sur un paragraphe difficile : TeX produit un gris
+typographique plus régulier, parce qu'il accepte de dégrader une ligne pour en
+améliorer trois. groff ne le peut pas : quand il arrive à la ligne difficile,
+les précédentes sont déjà composées.
 
-Les autres différences découlent de contextes, pas de qualité intrinsèque.
+Les autres différences tiennent au contexte plus qu'à la qualité.
 
 | | groff | TeX / LaTeX |
 |---|---|---|
@@ -1088,138 +1073,128 @@ Les autres différences découlent de contextes, pas de qualité intrinsèque.
 | Communauté 2026 | petite, stable | très grande |
 | Attente des éditeurs | aucune | LaTeX exigé par les revues |
 
-La formule qui résume le mieux la différence d'esprit : TeX est
-Turing-complet *en lui-même*, et absorbe la complexité à l'intérieur du
-programme ; groff externalise la programmation vers les préprocesseurs et le
-shell, et la *distribue*. L'un est un monde, l'autre est un maillon.
+TeX est un langage complet *en lui-même*, qui garde la complexité à
+l'intérieur du programme ; groff confie la programmation aux préprocesseurs et
+au shell. TeX forme un environnement à lui seul, groff est un maillon d'une
+chaîne.
 
-Knuth, du reste, n'a pas écrit qu'un moteur de composition : il a aussi écrit
-METAFONT, pour dessiner les caractères. L'ambition n'était pas la même.
+Knuth a d'ailleurs aussi écrit METAFONT, pour dessiner les caractères : son
+ambition était plus large.
 
-Et donc : la supériorité d'un outil est inséparable du problème qu'il a été
-conçu pour résoudre. Pour une thèse de mathématiques, LaTeX, sans hésiter.
-Pour une page de manuel, groff, puisque c'est son métier. Pour un livre
-technique qu'on veut composer avec la chaîne d'outils du système, sans
-installer huit gigaoctets, groff tient parfaitement.
+Chaque outil répond mieux au problème pour lequel il a été conçu. Pour une
+thèse de mathématiques, LaTeX s'impose. Pour une page de manuel, c'est groff,
+puisque c'est sa fonction première. Pour un livre technique qu'on veut
+composer avec les outils du système, sans installer sept gigaoctets, groff
+convient très bien.
 
-### Les successeurs : Typst et Quarkdown
+### Typst et Quarkdown
 
-Deux projets récents méritent d'être connus, parce qu'ils disent ce que
-l'époque reproche aux outils établis.
+Deux projets récents sont intéressants, parce qu'ils montrent ce qu'on
+reproche aujourd'hui aux outils établis.
 
 **Typst**, publié en logiciel libre en mars 2023 et issu de deux mémoires de
-master, est écrit en Rust. Son apport est l'ergonomie. La syntaxe est légère,
-à mi-chemin entre Markdown et un langage de script. Le
-modèle d'extension repose sur deux notions claires : les *set rules*, qui
-fixent des valeurs par défaut, et les *show rules*, qui réécrivent la mise en
-forme d'un type d'élément — sur un arbre de document typé, et non sur un flux
-de jetons. La compilation est incrémentale, par mémoïsation : une modification
-ne recompose que ce qui en dépend, ce qui rend l'aperçu quasi instantané. Et
-les messages d'erreur désignent une ligne et une cause, ce qui, après trente
-ans de TeX, est en soi un argument.
+master, est écrit en Rust. Il mise sur la facilité d'usage. Sa syntaxe est
+légère, entre Markdown et un langage de script. On l'étend avec deux notions
+simples : les *set rules*, qui fixent des valeurs par défaut, et les *show
+rules*, qui redéfinissent la mise en forme d'un type d'élément, sur un arbre
+de document typé et non sur un flux de jetons. La compilation est
+incrémentale, par mémoïsation : une modification ne recompose que ce qui en
+dépend, si bien que l'aperçu est presque instantané. Et ses messages d'erreur
+indiquent une ligne et une cause, ce qui, après trente ans de TeX, compte
+beaucoup.
 
-Ses faiblesses actuelles : les graphiques avancés, où il reste loin de `pic`
-et de TikZ ; l'absence d'un algorithme de paragraphe au niveau de celui de
-TeX ; et surtout l'écosystème éditorial, les revues et arXiv continuant de
-demander du LaTeX.
+Ses points faibles actuels : les graphiques avancés, où il reste loin de `pic`
+et de TikZ ; l'absence d'un algorithme de paragraphe du niveau de celui de
+TeX ; et surtout le monde de l'édition, puisque les revues et arXiv demandent
+toujours du LaTeX.
 
-**Quarkdown**, né d'un mémoire universitaire de 2024 et publié à partir de
-2025, part d'un autre constat : le problème n'est plus la typographie, c'est
-la fragmentation des formats de sortie. Écrit en
-Kotlin, c'est un langage de mise en page de forme markdownienne,
-Turing-complet, qui produit depuis une source unique du HTML continu, du HTML
-paginé, des diapositives reveal.js et du PDF. On déclare `.doctype {paged}` et
-le même document devient un livre.
+**Quarkdown**, né d'un mémoire universitaire en 2024 et publié à partir de
+2025, part d'un autre constat : le problème n'est plus la typographie, mais la
+multiplication des formats de sortie. Écrit en Kotlin, c'est un langage de
+mise en page proche de Markdown, Turing-complet, qui produit à partir d'une
+seule source du HTML continu, du HTML paginé, des diapositives reveal.js et du
+PDF. Il suffit de déclarer `.doctype {paged}` pour que le même document
+devienne un livre.
 
-Sa limite est dans sa chaîne : le PDF est produit par un navigateur sans
-interface, Puppeteer. La typographie fine est donc celle de CSS — c'est-à-dire
-bien meilleure qu'il y a dix ans, et toujours en dessous d'un moteur dédié.
+Sa limite tient à sa chaîne : le PDF est produit par un navigateur sans
+interface, Puppeteer. La typographie fine est donc celle de CSS, bien
+meilleure qu'il y a dix ans, mais toujours en dessous d'un moteur dédié.
 
-### Quatre générations, quatre problèmes
+### Quatre générations d'outils
 
-Le tableau qui éclaire le mieux ce paysage n'est pas celui des fonctions, mais
-celui des problèmes que chaque outil a pris pour cible.
+Le plus éclairant n'est pas de comparer les fonctions, mais les problèmes que
+chaque outil a voulu résoudre.
 
 | Génération | Outil | Problème résolu |
 |---|---|---|
-| 1970 | troff / groff | organiser un flux de texte en pages |
+| 1973 | troff / groff | organiser un flux de texte en pages |
 | 1978 / 1984 | TeX / LaTeX | optimiser la qualité typographique |
 | 2023 | Typst | rendre l'écriture et le débogage supportables |
 | 2025 | Quarkdown | produire tous les formats depuis une source |
 
-Chacun a eu raison sur son problème, et chacun garde les faiblesses de ne pas
-avoir traité les autres. Ce n'est pas une ligne de progrès où le dernier
-remplacerait les précédents : c'est une suite de réponses à des questions
-différentes, posées à cinquante ans d'écart.
+Chacun a résolu son problème, et garde les faiblesses de ne pas avoir traité
+les autres. Le plus récent ne remplace pas les précédents : ce sont des
+réponses à des questions différentes, posées à cinquante ans d'écart.
 
-### Quand choisir groff
+### Dans quels cas utiliser groff
 
-Les critères, sans détour.
-
-**Choisir groff** si le document doit se composer avec les outils déjà
-présents sur n'importe quel Unix ; s'il s'agit d'une page de manuel, où il n'y
-a pas d'alternative ; si la chaîne doit rester lisible et déboguable de bout
-en bout ; si la source doit survivre trente ans ; ou si l'on veut comprendre
-comment un formateur fonctionne, parce que celui-ci est petit et que son code
+groff convient si le document doit se composer avec les outils déjà présents
+sur n'importe quel Unix ; s'il s'agit d'une page de manuel, où il n'a pas
+d'équivalent ; si la chaîne doit rester lisible et déboguable de bout en
+bout ; si la source doit rester exploitable dans trente ans ; ou si l'on veut
+comprendre comment fonctionne un formateur, car celui-ci est petit et son code
 se lit.
 
-**Choisir autre chose** si le document contient beaucoup de mathématiques ;
-s'il doit être soumis à une revue ; s'il doit être rédigé par plusieurs
-personnes dont certaines n'écriront pas de macros ; si la qualité du
-paragraphe est le critère premier ; ou si l'aperçu instantané est
-indispensable au confort de rédaction.
+Un autre outil conviendra mieux si le document contient beaucoup de
+mathématiques, s'il doit être soumis à une revue, s'il est rédigé à plusieurs
+par des personnes qui n'écriront pas de macros, si la qualité du paragraphe
+passe avant tout, ou si l'aperçu instantané est indispensable.
 
-Pour ce livre, groff a été choisi pour une raison supplémentaire, qui ne
-figure dans aucune grille comparative : le sujet du livre est l'environnement
-texte sous Linux, et il serait malvenu de le composer avec autre chose.
+Pour ce livre, une raison de plus a compté : il parle de l'environnement texte
+sous Linux, et il aurait été étrange de le composer avec autre chose.
 
 ---
 
 ## 12.6 Ce que groff nous apprend
 
-La première partie montrait bash comme un langage d'ordonnancement de
-commandes. La partie *Le terminal* montrait le terminal comme un empilement de
-couches dont chacune
-ignore les autres. groff referme la série, et ce qu'il ajoute tient en cinq
+La première partie présentait bash comme un langage pour enchaîner des
+commandes, et la partie *Le terminal* le terminal comme un empilement de
+couches qui s'ignorent. groff complète cette série, et il en ressort cinq
 observations.
 
-**Le texte brut est un format d'archive.** Les sources de ce livre sont des
-fichiers que n'importe quel éditeur ouvre, que `diff` compare, que `git`
-versionne, que `grep` fouille et qu'un humain lit sans outil. Elles seront
-lisibles dans trente ans parce qu'il n'y a rien à décoder. Aucun des formats
-de traitement de texte des années quatre-vingt-dix n'a cette propriété, et les
-documents écrits avec eux sont, pour une part, déjà perdus.
+**Le texte brut se conserve.** Les sources de ce livre sont des fichiers que
+n'importe quel éditeur ouvre, que `diff` compare, que `git` versionne, que
+`grep` fouille et qu'on lit sans outil. Elles seront encore lisibles dans
+trente ans, puisqu'il n'y a rien à décoder. Ce n'est pas le cas des formats de
+traitement de texte des années quatre-vingt-dix, et une partie des documents
+écrits avec eux est déjà perdue.
 
-**Séparer le contenu du rendu est une décision qui paye longtemps.** Elle
-coûte un peu au début : il faut nommer ses intentions, écrire un fichier de
-style, résister à l'envie de mettre un `\f[B]` dans le texte. Elle rapporte à
-chaque changement de maquette, à chaque nouveau format de sortie, et à chaque
-fois qu'on reprend le document après six mois.
+**Séparer le contenu du rendu demande un effort au départ** : nommer ses
+intentions, écrire un fichier de style, s'abstenir de mettre un `\f[B]` dans
+le texte. Cet effort est récompensé à chaque changement de maquette, à chaque
+nouveau format de sortie, et chaque fois qu'on reprend le document après six
+mois.
 
 **Une architecture claire survit à son matériel.** La boucle registres,
 environnements, diversions, trappes a été conçue pour une photocomposeuse de
-1973 qui n'existe plus. Elle fonctionne encore, et pas par hasard : les quatre
-mécanismes sont orthogonaux, et chacun répond à une question précise. Mesurer
-avant de décider. Isoler l'état typographique. Déclencher du code sur une
-position. Exposer l'état interne en lecture. C'est une bonne conception, et
-une bonne conception se transporte.
+1973 qui n'existe plus, et elle fonctionne toujours. Chacun des quatre
+mécanismes répond à une question précise et indépendante des autres : mesurer
+avant de décider, isoler l'état typographique, déclencher du code à une
+position donnée, exposer l'état interne en lecture.
 
-**Composer de petits outils passe à l'échelle.** On peut ajouter un domaine
-entier à groff — des formules, des tableaux, des schémas, des graphes, des
-molécules — sans toucher une ligne du formateur. Il suffit d'écrire un
-programme qui produit son langage. La chaîne `grap | pic | tbl | eqn | groff`
-a quatre étages de traduction, et aucun des quatre ne connaît les trois
-autres. C'est la même propriété que les tubes de la première partie, à un
-autre niveau d'abstraction.
+**L'assemblage de petits outils s'étend facilement.** On peut ajouter à groff
+un domaine entier, formules, tableaux, schémas, graphes ou molécules, sans
+toucher une ligne du formateur : il suffit d'écrire un programme qui produit
+son langage. La chaîne `grap | pic | tbl | eqn | groff` compte quatre étages
+de traduction, dont aucun ne connaît les autres, exactement comme les tubes de
+la première partie.
 
-**Et un outil se juge sur son problème.** groff n'est pas « TeX en moins
-bien ». C'est la réponse à une autre question, posée cinq ans plus tôt, et il
-y
-répond mieux que TeX ne le ferait. La question était : comment organiser un
-flux de texte en pages, sur une machine lente, avec une sortie
-interchangeable, en restant composable avec le reste du système ? La réponse
-tient en quelques mégaoctets, elle est installée partout, et elle vient de
-mettre en page ce chapitre.
+**groff répond à sa propre question.** Ce n'est pas un TeX de moindre qualité,
+mais la réponse à une autre question, posée cinq ans plus tôt : comment
+organiser un flux de texte en pages, sur une machine lente, avec une sortie
+interchangeable, tout en restant combinable avec le reste du système ? Pour
+cette question, il reste la meilleure réponse, et elle tient en quelques
+mégaoctets, installés partout.
 
 ---
 
@@ -1279,12 +1254,12 @@ filtrer avant de les donner à `less`.
 
 ### La documentation de `-mom`
 
-C'est la meilleure documentation de tout l'écosystème, et elle est de l'auteur
-du paquet.
+C'est la documentation la plus complète de l'écosystème groff, rédigée par
+l'auteur du paquet lui-même.
 
-- `https://www.schaffter.ca/mom/momdoc/toc.html` — manuel HTML, par thème
-- `https://www.schaffter.ca/mom/mom-pdf.pdf` — le même en PDF, plusieurs
-  centaines de pages
+- `https://www.schaffter.ca/mom/momdoc/toc.html` : le manuel HTML, par thème ;
+- `https://www.schaffter.ca/mom/mom-pdf.pdf` : le même en PDF, plusieurs
+  centaines de pages.
 
 ### Les sources, à lire
 
@@ -1311,20 +1286,18 @@ articles fondateurs, et ils se lisent encore :
 | `grap.pdf` | l'article de `grap`, par Bentley et Kernighan |
 | `utp-1.0.pdf` | *Unix Text Processing*, Dougherty et O'Reilly |
 
-*Unix Text Processing* mérite une mention particulière. C'est un livre entier
+*Unix Text Processing* mérite une mention particulière. Ce livre entier est
 consacré à la chaîne `vi`, `nroff`, `troff`, `tbl`, `eqn`, `sed` et `awk`,
-c'est-à-dire au sujet du présent ouvrage, écrit en 1987 par les fondateurs de
-la maison d'édition dont on suit le style. Sa version 1.0 est librement
-distribuable.
+c'est-à-dire au sujet du présent ouvrage. Il a été écrit en 1987 par Dale
+Dougherty et Tim O'Reilly, et sa version 1.0 est librement distribuable.
 
-Son compagnon pour l'autre moitié du livre est *The Unix Programming
-Environment*, de Brian Kernighan et Rob Pike (Prentice Hall, 1984). Son
-chapitre 9 compose un document complet avec troff, `tbl` et `eqn`, en partant
-du principe qui gouverne toute cette partie : le formateur est un programme de
-plus dans un tube, et la mise en page se fait par composition de petits
-langages. Les huit chapitres qui le précèdent sont, eux, la référence de la
-première partie du présent livre. Il n'est pas dans le répertoire de notes —
-il n'est pas librement distribuable — mais il se trouve encore.
+*The Unix Programming Environment*, de Brian Kernighan et Rob Pike (Prentice
+Hall, 1984), le complète. Son chapitre 9 compose un document complet avec
+troff, `tbl` et `eqn`, en partant du principe qui guide toute cette partie :
+le formateur est un programme de plus dans un tube, et la mise en page se fait
+en combinant de petits langages. Ses huit premiers chapitres sont la référence
+de la première partie de ce livre. Il ne figure pas dans le répertoire de
+notes, car il n'est pas librement distribuable, mais on le trouve encore.
 
 Et les échantillons du même répertoire sont faits pour être compilés :
 `groffTutorial.ms` est un aide-mémoire `-ms` qui se compile en une commande,
@@ -1337,23 +1310,21 @@ installe une police.
 
 ## Note de production
 
-Ce chapitre n'a, pour l'instant, aucune illustration. Le répertoire
-`chapitres/04-groff/assets/` ne contient que son `.gitkeep`. Quatre figures
-sont à produire, et toutes peuvent l'être avec `pic`, ce qui est de
-circonstance :
+Quatre figures sont prévues, toutes dessinées avec `pic`. Une seule est
+faite pour l'instant, la troisième :
 
-1. **La chaîne de compilation** — `soelim`, `preconv`, `groff`, `gropdf`, avec
-   les préprocesseurs en dérivation. Le fichier `pic1.pic` du répertoire de notes
-   en est déjà la version anglaise, et peut servir de point de départ.
-2. **La généalogie** — RUNOFF 1964, roff, nroff 1971, troff 1973, ditroff 1979,
-   groff 1990, groff 1.23 en 2023, avec les préprocesseurs branchés à leurs
-   dates.
-3. **La boucle de rétroaction** — registres, environnements, diversions,
-   trappes, macros, et les flèches qui ferment le cycle. C'est la figure
-   centrale de la partie, celle qui porte la section
-   *Sous le capot : la machine à mettre en page*.
-4. **Le placement d'une note de bas de page** — trois états : la trappe de bas de
-   page initiale, la diversion mesurée, la trappe déplacée vers le haut.
+1. **La chaîne de compilation** : `soelim`, `preconv`, `groff`, `gropdf`, avec
+   les préprocesseurs en dérivation. Le fichier `pic1.pic` du répertoire de
+   notes en est déjà la version anglaise, et peut servir de point de départ.
+2. **La généalogie** : RUNOFF 1964, roff, nroff 1971, troff 1973, ditroff
+   1979, groff 1990, groff 1.23 en 2023, avec les préprocesseurs rattachés à
+   leurs dates.
+3. **La boucle de rétroaction** : registres, macros, environnements,
+   diversions, page et trappes. Faite : source `assets/boucle-machine.pic`,
+   aperçu `assets/boucle-machine.png`, appelée dans la section *Vue
+   d'ensemble*.
+4. **Le placement d'une note de bas de page** : trois états, la trappe de bas
+   de page initiale, la diversion mesurée, la trappe remontée.
 
 Production :
 
@@ -1370,7 +1341,7 @@ la relecture, et les exemples du chapitre exécutés : groff 1.23.0 avec
 `rsvg-convert` 2.62.4, qui convertit en PDF les six SVG du chapitre *Codes de
 contrôle et interfaces texte* ; ImageMagick 7.1.2, qui convertit en EPS le
 PNG du clavier ADM-3A ; GNU `m4` 1.4.21, sur lequel les cinq exemples de la
-section *`m4`, le préprocesseur oublié* ont été vérifiés ; `inotifywait`
+section *Le préprocesseur `m4`* ont été vérifiés ; `inotifywait`
 4.23.9, `fontforge` 20251009 et `make` 4.4.1. Les deux corrections qui en
 sortent sont déjà dans le texte : `magick` au lieu de `convert`, et des
 citations `m4` de deux caractères au lieu d'une.
