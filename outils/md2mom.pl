@@ -95,13 +95,13 @@ sub enligne {
     my $res = '';
     for my $morceau (split /(\x{E000}\d+\x{E001}|[\x{E002}-\x{E005}])/, $t) {
         if ($morceau =~ /^\x{E000}(\d+)\x{E001}$/) {
-            $res .= "\\f[CR]\\s[-$ecart]$codes[$1]\\s[+$ecart]\\f[" . $style->(@marques) . ']';
+            $res .= "\\f[CR]\\s[-$ecart]$codes[$1]\\s[+$ecart]\\f[" . ($base eq 'P' ? 'P' : $style->(@marques)) . ']';
         } elsif ($morceau eq "\x{E002}" || $morceau eq "\x{E004}") {
             push @marques, $morceau eq "\x{E002}" ? 'B' : 'I';
-            $res .= '\f[' . $style->(@marques) . ']';
+            $res .= '\f[' . ($base eq 'P' ? $marques[-1] : $style->(@marques)) . ']';
         } elsif ($morceau eq "\x{E003}" || $morceau eq "\x{E005}") {
             pop @marques;
-            $res .= '\f[' . $style->(@marques) . ']';
+            $res .= '\f[' . ($base eq 'P' ? 'P' : $style->(@marques)) . ']';
         } else {
             $res .= $morceau;
         }
@@ -213,6 +213,9 @@ our $DOSSIER = '.';
 # fichier : un nom partagé ferait pointer tous les liens de la table des
 # matières vers le dernier chapitre.
 our $ANCRE = 'ch';
+# Niveau de titre le plus bas qui entre dans la table des matières
+# (--tdm N ; l'avant-propos n'y met que son titre).
+our $TDM_MAX = 2;
 my $titres = 0;
 sub figure {
     my ($legende, $chemin) = @_;
@@ -471,11 +474,14 @@ sub convertit {
         if ($s =~ /^(#{1,3}) (.*)/s) {
             my $niveau = length $1;
             $vide_para->();
-            (my $titre = enligne($2, 'B')) =~ tr/"/'/;
+            # Polices des titres rétablies par \f[P] : dans la table des
+            # matières, le titre est en romain, dans le texte en gras. Pas
+            # de gras dans un titre, déjà gras.
+            (my $titre = enligne($2 =~ s/\*\*//gr, 'P')) =~ tr/"/'/;
             my $nomme = $niveau == 1 ? ' NAMED ' . $ANCRE . ($titres++ ? $titres : '') : '';
-            if ($niveau == 3) {
+            if ($niveau > $TDM_MAX) {
                 push @sortie, '.rn HD_TO_TOC md*vrai', '.als HD_TO_TOC md*pop',
-                              qq{.HEADING 3 "$titre"},
+                              qq{.HEADING $niveau$nomme "$titre"},
                               '.rm HD_TO_TOC', '.rn md*vrai HD_TO_TOC';
             } else {
                 push @sortie, qq{.HEADING $niveau$nomme "$titre"};
@@ -523,6 +529,10 @@ if (@ARGV && $ARGV[0] eq '--index') {
     shift @ARGV;
     (my $outils = $0) =~ s{[^/]*$}{};
     charge_index($outils . 'index.txt');
+}
+if (@ARGV >= 2 && $ARGV[0] eq '--tdm') {
+    shift @ARGV;
+    $TDM_MAX = shift @ARGV;
 }
 if (@ARGV < 1 || @ARGV > 2) {
     print STDERR "usage : $0 [--index] entrée.md [sortie.mom]\n";

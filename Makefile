@@ -61,7 +61,7 @@ livre.pdf: $(LIVRE_MD) outils/md2mom.pl outils/index.pl outils/index.txt \
 	  | groff -F polices -Tpdf -P-pa4 > .livre/quatrieme.pdf
 	@n=0; for md in $(LIVRE_MD); do \
 	  if [ $$n = 0 ]; then \
-	    outils/md2mom.pl --index $$md | sed 's/^\.START$$/.DOC_COVER_IMAGE .livre\/couverture.pdf 595p 842p\n.DOC_COVER DOC_COVER_IMAGE\n.PAGENUM_STYLE roman\n.NO_TOC_ENTRY\n&/'; \
+	    outils/md2mom.pl --index --tdm 1 $$md | sed 's/^\.START$$/.DOC_COVER_IMAGE .livre\/couverture.pdf 595p 842p\n.DOC_COVER DOC_COVER_IMAGE\n.PAGENUM_STYLE roman\n.NO_TOC_ENTRY\n&/'; \
 	    printf '.special DJS\n.rchar \\[br]\n.TOC_AFTER_HERE\n'; \
 	  else echo .NEWPAGE; \
 	    if [ $$n = 1 ]; then printf '.PAGENUM_STYLE DIGIT\n.PAGENUMBER 1\n'; fi; \
