@@ -3,19 +3,17 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Cinquième étape du parcours de bash.
-
-Les expansions ont produit la commande définitive. Avant de la lancer, bash
-branche ses entrées et ses sorties.
+Une fois la ligne développée, il reste à bash une chose à faire avant de
+lancer la commande : brancher ses entrées et ses sorties. C'est la cinquième
+étape du parcours décrit dans *Le shell et la session*.
 
 ---
 
 ## 2.1 Le modèle : les descripteurs de fichiers
 
 Un **descripteur de fichier** (*file descriptor*, FD) est un entier par lequel
-un processus désigne un fichier ouvert — ou toute ressource qui se comporte
-comme un fichier : tube, terminal, périphérique, socket. C'est une sorte de
-pointeur vers une source ou une destination de données.
+un processus désigne un fichier ouvert, ou toute ressource qui se comporte
+comme un fichier : tube, terminal, périphérique, socket.
 
 Tout nouveau processus démarre avec trois descripteurs ouverts :
 
@@ -33,29 +31,20 @@ troisième table, celle des inœuds, qui décrit les fichiers réels. Le process
 n'accède jamais directement à ces tables : il passe le descripteur au noyau
 par un appel système, et le noyau agit en son nom.
 
-```txt
-Processus individuels          Réserve partagée
-          +------+            +------------------+
-Processus A | fd 1 | ----+---> | pointe /dev/tty |
-          +------+     |      +------------------+
-Processus B | fd 1 | ----+
-          +------+            +------------------+
-Processus C | fd 1 | --------> | pointe un fichier |
-          +------+            +------------------+
-```
+![Chaque processus a ses propres descripteurs ; plusieurs peuvent désigner le même fichier ouvert](assets/descripteurs-partages.png)
 
-Chaque processus a donc ses propres descripteurs, mais plusieurs peuvent
-désigner le même fichier de destination — ce qui est exactement ce que fait un
-terminal partagé par plusieurs commandes.
+Chaque processus a donc ses propres descripteurs, mais plusieurs descripteurs
+peuvent désigner le même fichier. C'est ce qui se passe quand plusieurs
+commandes écrivent sur le même terminal.
 
-La distinction entre `stdout` et `stderr` est une **convention**, pas une
-contrainte technique : les deux sont branchés sur le terminal par défaut, donc
-les deux s'affichent. L'intérêt est de pouvoir les séparer *ensuite* : filtrer
-la sortie utile, journaliser les erreurs, ou taire l'une sans taire l'autre.
+La distinction entre `stdout` et `stderr` est une simple **convention** : par
+défaut, les deux sont branchés sur le terminal, et les deux s'affichent. Elle
+permet de les séparer *ensuite* : filtrer la sortie utile, journaliser les
+erreurs, ou faire taire l'une sans l'autre.
 
-> **Bonne pratique.** Envoyez vos propres messages d'erreur sur `stderr`. C'est
-> une convention, et elle est très commode quand les applications la
-> respectent — alors respectez-la.
+> **Note.** Les messages d'erreur d'un script vont sur `stderr`, comme ceux
+> des autres programmes. Ils restent ainsi visibles quand la sortie standard
+> est redirigée vers un fichier ou un tube.
 >
 > ```bash
 > echo "Erreur : fichier introuvable" >&2
@@ -98,22 +87,21 @@ for rep in /home/*; do
 done 2> erreurs
 ```
 
-Le `2>` est sur le `done`, pas sur le `rm`. Bash ouvre `erreurs` et y branche
-`stderr` avant le début de la boucle, le referme à la fin, et chaque commande
-exécutée dans la boucle hérite du descripteur déjà ouvert. Une seule
-ouverture, un seul fichier, toutes les erreurs de la boucle.
+Le `2>` porte sur le `done`, pas sur le `rm`. Bash ouvre `erreurs` et y
+branche `stderr` avant le début de la boucle, le referme à la fin, et chaque
+commande exécutée dans la boucle hérite du descripteur déjà ouvert : le
+fichier n'est ouvert qu'une fois.
 
-`/dev/null` est un fichier spécial toujours vide, quoi qu'on y écrive : un
-périphérique virtuel, parfois appelé le « seau à bits ». Y rediriger une
-sortie la fait disparaître.
+`/dev/null` est un périphérique virtuel toujours vide, quoi qu'on y écrive. Y
+rediriger une sortie la fait disparaître.
 
 > **Note.** Rediriger vers `/dev/null` ne coûte rien : le noyau court-circuite
 > l'écriture dès qu'il reconnaît ce périphérique.
 
-## 2.3 Dupliquer un descripteur, et pourquoi l'ordre compte
+## 2.3 Dupliquer un descripteur : l'ordre des redirections
 
-Comment taire complètement une commande — sortie **et** erreurs ? La réponse
-naïve est fausse :
+Comment faire taire complètement une commande, sortie **et** erreurs ? La
+réponse naïve est fausse :
 
 ```bash
 # Incorrect
@@ -132,13 +120,13 @@ grep: pas un fichier: Aucun fichier ou dossier de ce nom
 e mots, rien que pour vous.
 ```
 
-`grep` a écrit la phrase via le FD 1, positionné au début du fichier ; puis le
-message d'erreur via le FD 2, positionné *lui aussi* au début. La seconde
+`grep` a écrit la phrase par le FD 1, positionné au début du fichier, puis le
+message d'erreur par le FD 2, positionné *lui aussi* au début. La seconde
 écriture a écrasé le début de la première. Comme deux fichiers sont donnés à
 `grep`, la phrase était préfixée de `fichier2:`, et c'est ce préfixe qui a
-disparu le premier. Ne cherchez pas à reproduire la coupure au caractère
-près : elle tombe là où s'arrête le message d'erreur, dont la longueur dépend
-de la langue du système et de la version de la bibliothèque C.
+disparu le premier. La coupure exacte varie d'une machine à l'autre : elle
+tombe là où s'arrête le message d'erreur, dont la longueur dépend de la langue
+du système et de la version de la bibliothèque C.
 
 La solution est de **dupliquer** un descripteur plutôt que d'en ouvrir un
 second :
@@ -147,11 +135,10 @@ second :
 grep motif fichier 'pas un fichier' > journal 2>&1
 ```
 
-**Lisez les redirections de gauche à droite** — c'est l'ordre dans lequel bash
-les traite. D'abord `stdout` est branché sur `journal`. Ensuite `2>&1`
-*duplique* le FD 1 et place la copie dans le FD 2. Les deux descripteurs
-partagent dès lors la même position d'écriture ; les écritures de l'un et de
-l'autre s'enchaînent proprement.
+**Bash traite les redirections de gauche à droite.** D'abord, `stdout` est
+branché sur `journal`. Ensuite, `2>&1` *duplique* le FD 1 et place la copie
+dans le FD 2. Les deux descripteurs partagent alors la même position
+d'écriture, et leurs écritures s'enchaînent proprement.
 
 Inverser l'ordre change tout :
 
@@ -172,10 +159,11 @@ commande &>> journal       # en ajout
 commande > journal 2>&1    # la forme portable, à préférer dans les scripts
 ```
 
-`&>` n'existe pas dans le shell Bourne ; reconnaissez-le quand vous le lisez,
-préférez la forme explicite quand vous l'écrivez.
+`&>` n'existe pas dans le shell Bourne : un script destiné à `sh` doit
+utiliser la forme explicite.
 
-Le cas inverse — envoyer `stdout` sur `stderr` — sert à journaliser :
+Le cas inverse, envoyer `stdout` sur `stderr`, sert aux messages de
+diagnostic :
 
 ```bash
 echo "message de diagnostic" >&2
@@ -217,15 +205,14 @@ exec {fd}<&-
 
 ## 2.5 Les documents en place (*here-documents*)
 
-Parfois, stocker des données dans un fichier est disproportionné. On n'en a
-qu'un peu — assez peu pour tenir commodément dans le script lui-même. Le
-*here-document* répond à ce besoin : il fournit à une commande, sur son entrée
-standard, un bloc de texte écrit sur place. C'est une redirection, pas une
-syntaxe à part, et elle sert principalement à quatre choses :
+Quand un script a besoin d'un peu de données, trop peu pour justifier un
+fichier, le *here-document* les fournit sur place : un bloc de texte écrit
+dans le script devient l'entrée standard d'une commande. C'est une redirection
+comme les autres, et elle sert surtout à quatre choses :
 
 - produire un fichier de configuration ;
 - transmettre une suite de commandes à une machine distante par `ssh` ;
-- piloter une commande interactive — `bc`, `sqlite3`, `mysql`, `ftp`, `mail` ;
+- piloter une commande interactive (`bc`, `sqlite3`, `mysql`, `ftp`, `mail`) ;
 - écrire dans un script une chaîne multiligne lisible.
 
 ```bash
@@ -250,20 +237,18 @@ commande <<[-] [']DÉLIMITEUR[']
 DÉLIMITEUR
 ```
 
-On choisit un mot qui sert de **sentinelle**. Ce peut être n'importe quel
-mot ; `EOF`, `FIN` et `END` sont les usages. Choisissez-en un qui ne peut pas
-apparaître dans vos données. Toutes les lignes qui suivent la première
-occurrence de la sentinelle, jusqu'à la seconde, deviennent l'entrée standard
-de la commande. La seconde occurrence doit être **seule sur sa ligne**, sans
-espace ni avant, ni après — la seule exception étant les tabulations de tête
-quand on emploie `<<-`.
+On choisit un mot qui sert de **sentinelle**. N'importe quel mot convient, à
+condition qu'il n'apparaisse pas dans les données ; `EOF`, `FIN` et `END` sont
+les plus courants. Toutes les lignes qui suivent la première occurrence de la
+sentinelle, jusqu'à la seconde, deviennent l'entrée standard de la commande.
+La seconde occurrence doit être **seule sur sa ligne**, sans espace avant ni
+après. Seule exception : les tabulations de tête, avec `<<-`.
 
 #### Les expansions ont lieu dans le corps
 
 Par défaut, bash développe le corps du document : variables, substitutions de
 commande, arithmétique. Il n'y applique en revanche **ni découpage en mots, ni
-globbing** — le texte garde sa forme, seules les expansions de valeurs
-opèrent.
+globbing** : le texte garde sa forme, seules les valeurs sont remplacées.
 
 ```bash
 $ nom="Alice"
@@ -275,11 +260,10 @@ Bonjour Alice, nous sommes le mardi.
 Dans deux ans : 2028.
 ```
 
-#### Protéger le délimiteur pour tout prendre au pied de la lettre
+#### Citer le délimiteur pour désactiver les expansions
 
-Si le mot délimiteur est **cité** — `'FIN'`, `"FIN"` ou `\FIN` — bash
-n'effectue **aucune** expansion dans le corps. Essayez l'exemple avec et sans
-les guillemets pour voir la différence :
+Si le délimiteur est **cité** (`'FIN'`, `"FIN"` ou `\FIN`), bash n'effectue
+**aucune** expansion dans le corps, qui est transmis tel quel :
 
 ```bash
 $ cat <<'XYZ'
@@ -290,16 +274,16 @@ Mon répertoire personnel est $HOME
 Le coût est de $12, et $(date) n'est pas exécuté.
 ```
 
-C'est la forme à employer dès que le corps contient du code destiné à être lu
-par quelqu'un d'autre — un script à écrire sur le disque, une configuration,
-un programme `awk`, une commande à exécuter à distance. Le délimiteur cité est
-la règle, le délimiteur nu l'exception.
+Cette forme convient dès que le corps contient du code destiné à un autre
+programme : un script à écrire sur le disque, une configuration, un programme
+`awk`, une commande à exécuter à distance. En pratique, c'est le cas le plus
+fréquent.
 
-#### `<<-` : indenter sans polluer les données
+#### Indenter le corps avec `<<-`
 
-Normalement, un *here-document* ne s'indente pas. Les espaces que vous mettez
-pour aligner votre code apparaissent dans l'entrée standard de la commande, et
-le délimiteur de fin doit être collé en début de ligne.
+Normalement, un *here-document* ne s'indente pas. Les espaces ajoutées pour
+aligner le code se retrouvent dans l'entrée standard de la commande, et le
+délimiteur de fin doit être collé en début de ligne.
 
 ```bash
 echo "Testons abc :"
@@ -317,11 +301,11 @@ Testons abc :
         abc semble commencer par un a !
 ```
 
-L'indentation du corps est passée telle quelle. On peut évidemment désindenter
-le bloc, mais cela ruine l'alignement du script. L'opérateur `<<-` existe pour
-cela : bash **retire les tabulations en tête** de chaque ligne du corps avant
-de les transmettre à la commande — et il les retire aussi devant le
-délimiteur de fin, qui peut donc être indenté lui aussi.
+L'indentation du corps est transmise telle quelle. On peut désindenter le
+bloc, mais le script devient difficile à lire. `<<-` règle ce problème : bash
+**retire les tabulations en tête** de chaque ligne du corps avant de la
+transmettre à la commande, et aussi devant le délimiteur de fin, qui peut donc
+être indenté.
 
 ```bash
 if [[ abc = a* ]]; then
@@ -332,20 +316,18 @@ if [[ abc = a* ]]; then
 fi
 ```
 
-Un point crucial, et une source d'énervement réelle : **`<<-` ne retire que
-les tabulations, jamais les espaces**. Un éditeur configuré pour convertir les
-tabulations en espaces — ce qui est la configuration par défaut de beaucoup
-d'entre eux — fait silencieusement échouer la construction : le délimiteur
-indenté avec des espaces n'est plus reconnu, et bash lit le reste du script
-comme des données jusqu'à la fin du fichier. L'erreur se présente alors sous
-une forme déroutante : « *warning: here-document delimited by end-of-file* ».
+**`<<-` ne retire que les tabulations, jamais les espaces.** Un éditeur qui
+convertit les tabulations en espaces, ce que beaucoup font par défaut, fait
+échouer la construction sans prévenir : le délimiteur indenté avec des espaces
+n'est plus reconnu, et bash lit le reste du script comme des données jusqu'à
+la fin du fichier. Le message d'erreur est alors déroutant : « *warning:
+here-document delimited by end-of-file* ».
 
-Deuxième point, moins connu : `<<-` retire **toutes** les tabulations de tête,
-pas seulement la première. Une indentation imbriquée faite de tabulations
-disparaît donc entièrement de la sortie. La technique consiste à employer les
-deux caractères pour deux rôles distincts : la **tabulation** pour le niveau
-d'indentation du script, que bash retirera, et les **espaces** pour
-l'indentation du contenu, qu'il conservera.
+`<<-` retire aussi **toutes** les tabulations de tête, pas seulement la
+première. Une indentation imbriquée faite de tabulations disparaît donc
+entièrement de la sortie. On utilise alors les deux caractères pour deux
+rôles : la **tabulation** pour l'indentation du script, que bash retire, et
+les **espaces** pour l'indentation du contenu, qu'il conserve.
 
 ```bash
 generer_page() {
@@ -364,9 +346,9 @@ generer_page() {
 generer_page "Ma page"
 ```
 
-Les lignes `<title>` et `<h1>` sont indentées d'une tabulation — retirée —
-puis de quatre espaces — conservés. La sortie garde la structure du HTML sans
-garder celle du script :
+Les lignes `<title>` et `<h1>` sont indentées d'une tabulation, que bash
+retire, puis de quatre espaces, qu'il conserve. La sortie garde la structure
+du HTML sans garder celle du script :
 
 ```html
 <html>
@@ -381,9 +363,9 @@ garder celle du script :
 
 #### Un *here-document* est une redirection comme les autres
 
-Techniquement, les documents en place et les chaînes en place sont des
-redirections ordinaires. Elles peuvent donc **coexister avec d'autres**
-redirections sur la même ligne, toutes évaluées dans l'ordre habituel.
+Les documents en place et les chaînes en place sont des redirections
+ordinaires. Ils peuvent donc **coexister avec d'autres** redirections sur la
+même ligne, toutes évaluées dans l'ordre habituel.
 
 ```bash
 $ cat <<FIN > fichier
@@ -413,10 +395,9 @@ deux
 FIN
 ```
 
-#### Les usages canoniques
+#### Les usages courants
 
-**Le message d'aide.** L'emploi le plus répandu — vider de la documentation
-vers l'utilisateur :
+**Le message d'aide.** C'est l'emploi le plus répandu :
 
 ```bash
 usage() {
@@ -441,9 +422,9 @@ FIN
 ```
 
 Si le fichier de destination demande les droits du superutilisateur, c'est la
-commande d'écriture qu'il faut élever, pas la redirection — `sudo cat > …`
+commande d'écriture qu'il faut élever, pas la redirection : `sudo cat > …`
 échoue, parce que c'est le shell non privilégié qui ouvre le fichier. `tee`
-est la réponse :
+résout le problème :
 
 ```bash
 sudo tee /etc/monapp.conf <<'FIN' > /dev/null
@@ -452,8 +433,8 @@ FIN
 ```
 
 Il arrive qu'on veuille développer *certaines* variables et pas d'autres. Le
-délimiteur nu, combiné à un `\$` devant celles à préserver, le permet — c'est
-le cas d'une configuration qui contient ses propres variables :
+délimiteur nu, avec un `\$` devant celles à préserver, le permet. C'est le cas
+d'une configuration qui contient ses propres variables :
 
 ```bash
 DOMAINE=exemple.fr
@@ -472,8 +453,8 @@ FIN
 ```
 
 `$DOMAINE` est développé par bash ; `\$uri` est écrit littéralement, et sera
-lu par nginx. Quand le nombre d'échappements commence à dépasser le nombre
-d'expansions voulues, revenez au délimiteur cité et construisez la
+lu par nginx. Quand les échappements deviennent plus nombreux que les
+expansions voulues, mieux vaut revenir au délimiteur cité et faire la
 substitution avec `sed` ou `envsubst`.
 
 **Alimenter un interpréteur.** `bc`, `sqlite3`, `mysql`, `ftp`, `mail`,
@@ -505,8 +486,8 @@ Le délimiteur est cité dans les trois cas : ces instructions contiennent des
 `$`, des guillemets et des points-virgules, et doivent parvenir intactes à
 l'interpréteur.
 
-**Exécuter un bloc de commandes à distance.** C'est ici que le choix du
-délimiteur devient une question de correction, et non de style :
+**Exécuter un bloc de commandes à distance.** Ici, le choix du délimiteur
+détermine sur quelle machine les variables sont développées :
 
 ```bash
 # Le corps est développé LOCALEMENT avant l'envoi
@@ -524,22 +505,22 @@ systemctl restart app
 FIN
 ```
 
-Deux options méritent une explication.
+Deux options demandent une explication.
 
 `bash -s` dit au shell distant de lire ses commandes sur l'entrée standard.
 Sans cet argument, `ssh` démarre un shell de connexion, qui affiche d'abord sa
-bannière d'accueil — le message du jour — au milieu de votre sortie.
+bannière d'accueil (le message du jour) au milieu de la sortie.
 
 `-T` évite l'allocation d'un pseudo-terminal, dont `ssh` n'a pas besoin ici et
 dont l'absence provoque sinon l'avertissement « *Pseudo-terminal will not be
 allocated because stdin is not a terminal* ».
 
-La règle de choix, pour ce cas précis : **délimiteur cité par défaut**,
-puisque les commandes sont destinées à la machine distante ; délimiteur nu
-seulement quand une valeur locale doit effectivement voyager, et alors `\$`
-devant toutes les autres.
+Le délimiteur cité convient donc par défaut, puisque les commandes sont
+destinées à la machine distante. Le délimiteur nu ne sert que si une valeur
+locale doit être transmise, et il faut alors un `\$` devant toutes les autres
+variables.
 
-**Capturer un bloc dans une variable.** Deux formes, qui ne se valent pas :
+**Capturer un bloc dans une variable.** Il existe deux formes :
 
 ```bash
 # Avec une substitution de commande : la parenthèse fermante va sur la ligne
@@ -576,8 +557,8 @@ document. `-r` empêche l'interprétation des contre-obliques.
 
 #### Les erreurs classiques
 
-Cinq fautes reviennent sans cesse. Elles valent d'être connues, parce que les
-messages d'erreur de bash ne désignent pas l'endroit du problème.
+Cinq erreurs reviennent souvent, et les messages de bash n'indiquent pas
+l'endroit du problème.
 
 **Un espace devant ou derrière le délimiteur de fin.** Le délimiteur doit
 occuper la ligne entière. Une seule espace à la suite suffit à le rendre
@@ -601,13 +582,12 @@ echo "cette ligne ne s'exécute jamais"
 ```
 
 Le `echo` n'est pas exécuté, il est affiché. Le même avertissement apparaît
-quand le délimiteur de fin manque, ou qu'il est mal orthographié. Quand vous
-le voyez, allez examiner la ligne du délimiteur, caractère par caractère.
+quand le délimiteur de fin manque, ou qu'il est mal orthographié. Devant ce
+message, il faut examiner la ligne du délimiteur, caractère par caractère.
 
-**Des espaces au lieu de tabulations avec `<<-`.** Déjà dit, et répété ici
-parce que c'est le plus fréquent : `<<-` ne retire que des tabulations.
-Indenté avec des espaces, le délimiteur n'est plus reconnu, et le script
-échoue.
+**Des espaces au lieu de tabulations avec `<<-`.** C'est l'erreur la plus
+fréquente : `<<-` ne retire que des tabulations. Indenté avec des espaces, le
+délimiteur n'est plus reconnu, et le script échoue.
 
 **`echo` à la place de `cat`.** `echo` ne lit pas son entrée standard ; il
 n'affiche que ses arguments. Un *here-document* passé à `echo` est simplement
@@ -619,7 +599,8 @@ Bonjour
 FIN
 ```
 
-Employez `cat` pour afficher, `tee` pour afficher et écrire en même temps.
+Pour afficher le document, il faut `cat`, ou `tee` pour l'afficher et l'écrire
+en même temps.
 
 **Une expansion non voulue.** Le délimiteur nu développe tout ce qui ressemble
 à une variable, y compris ce qui n'en est pas une :
@@ -632,19 +613,19 @@ Le prix est de .00
 ```
 
 Bash a lu `$5` comme le cinquième paramètre positionnel, qui n'est pas défini,
-et l'a remplacé par rien. Deux parades : échapper le dollar (`\$5.00`) ou
-citer le délimiteur (`<<'FIN'`). Dès qu'un corps contient des sommes, des
-expressions régulières ou du code, citez le délimiteur.
+et l'a remplacé par rien. On peut échapper le dollar (`\$5.00`) ou citer le
+délimiteur (`<<'FIN'`). Dès qu'un corps contient des sommes, des expressions
+régulières ou du code, le délimiteur cité évite ce genre de surprise.
 
 **Un délimiteur qui apparaît dans les données.** `EOF` est si répandu qu'il
-finit par figurer dans le texte transmis — un script qui écrit lui-même un
-script, par exemple. Choisissez une sentinelle improbable
-(`FIN_DE_CONFIG_NGINX`) plutôt que de déboguer une troncature silencieuse.
+finit par figurer dans le texte transmis, par exemple quand un script en écrit
+un autre. Avec une sentinelle improbable (`FIN_DE_CONFIG_NGINX`), on évite une
+troncature silencieuse, difficile à trouver.
 
 #### La chaîne en place (*here-string*)
 
-Plus compacte, et souvent plus appropriée : l'opérateur `<<<` fournit sur
-l'entrée standard la chaîne qui le suit, suivie d'un retour à la ligne.
+L'opérateur `<<<` fournit sur l'entrée standard la chaîne qui le suit, suivie
+d'un retour à la ligne.
 
 ```bash
 $ grep fière <<< "Je suis une phrase fière."
@@ -655,14 +636,13 @@ moi siège fièrement dans ma-machine.
 ```
 
 Le mot subit l'expansion du tilde, des paramètres, de l'arithmétique et des
-commandes, puis la suppression des guillemets — mais ni découpage en mots, ni
+commandes, puis la suppression des guillemets, mais ni découpage en mots, ni
 *globbing*.
 
-Les chaînes en place sont plus courtes, moins envahissantes et globalement
-plus commodes que leur encombrant cousin. Surtout, **elles ne créent pas de
-sous-shell**, contrairement au tube. Beaucoup de gens écrivent `echo "$var" |
-commande` pour transmettre le contenu d'une variable ; `<<<` est la bonne
-réponse, plus légère pour le shell comme pour la lecture :
+Une chaîne en place **ne crée pas de sous-shell**, contrairement au tube. Pour
+transmettre le contenu d'une variable à une commande, beaucoup écrivent `echo
+"$var" | commande` ; `<<<` fait la même chose avec un processus de moins, et
+se lit aussi bien :
 
 ```bash
 $ echo 'Replier cette phrase bavarde.' | fmt -t -w 20
@@ -673,8 +653,8 @@ Replier cette
    phrase bavarde.
 ```
 
-C'est aussi la façon correcte d'alimenter une boucle `while read` sans perdre
-les variables qu'elle affecte — nous y revenons avec les tubes.
+C'est aussi la façon d'alimenter une boucle `while read` sans perdre les
+variables qu'elle affecte (voir la section *Chaque étape est un sous-shell*).
 
 #### Récapitulatif
 
@@ -682,12 +662,12 @@ les variables qu'elle affecte — nous y revenons avec les tubes.
 |---|---|---|---|
 | `<<FIN` | oui (`$var`, `$( )`, `$(( ))`) | aucune | POSIX |
 | `<<'FIN'` | aucune | aucune | POSIX |
-| `<<"FIN"` | aucune — identique à `<<'FIN'` | aucune | POSIX |
+| `<<"FIN"` | aucune (identique à `<<'FIN'`) | aucune | POSIX |
 | `<<-FIN` | oui | tabulations retirées | POSIX |
 | `<<-'FIN'` | aucune | tabulations retirées | POSIX |
 | `<<< "chaîne"` | oui, sur une ligne | — | bash, ksh, zsh |
 
-Et les combinaisons à retenir telles quelles :
+Les combinaisons les plus courantes :
 
 | Forme | Usage |
 |---|---|
@@ -698,11 +678,11 @@ Et les combinaisons à retenir telles quelles :
 | `ssh machine 'bash -s' <<'FIN'` | exécuter un bloc à distance |
 | `commande <<< "$var"` | passer une variable à un filtre |
 
-> **Bonne pratique.** Les longs documents en place sont généralement une
-> mauvaise idée : un script doit contenir de la logique, pas des données. Si
-> votre script a besoin d'un gros document, livrez-le dans un fichier à part.
-> Les chaînes en place, en revanche, servent très souvent — surtout pour
-> transmettre le contenu d'une variable à un filtre comme `grep` ou `sed`.
+> **Note.** Un long document en place mélange les données et la logique du
+> script. Au-delà de quelques dizaines de lignes, un fichier à part est plus
+> facile à maintenir. Les chaînes en place servent au contraire très souvent,
+> surtout pour transmettre le contenu d'une variable à un filtre comme `grep`
+> ou `sed`.
 
 > **Note d'implémentation.** Bash matérialise le corps du document avant de
 > lancer la commande. Historiquement dans un fichier temporaire ; depuis
@@ -713,10 +693,9 @@ Et les combinaisons à retenir telles quelles :
 
 ## 2.6 Les tubes
 
-Vous savez désormais brancher un descripteur sur un fichier. Reste à connecter
-directement la sortie d'un programme à l'entrée d'un autre.
-
-Il existe une solution explicite, qui éclaire le mécanisme : le tube nommé.
+Une redirection branche un descripteur sur un fichier. Pour relier directement
+la sortie d'un programme à l'entrée d'un autre, il existe une solution
+explicite, qui montre bien le mécanisme : le tube nommé.
 
 ```bash
 $ mkfifo montube
@@ -733,9 +712,9 @@ et une écriture bloque jusqu'à ce qu'un autre processus y lise. D'où le `&`
 dans l'exemple : `grep` attend, en arrière-plan, et nous pouvons continuer à
 taper.
 
-Ces fichiers temporaires sont une gêne réelle : il faut un répertoire où
-écrire, penser à nettoyer, et s'assurer que les deux extrémités sont bien
-présentes sous peine de blocage. D'où le **tube**, qui fait la même chose sans
+Ces fichiers spéciaux sont pourtant peu pratiques : il faut un répertoire où
+écrire, penser à nettoyer, et s'assurer que les deux extrémités sont
+présentes, sous peine de blocage. Le **tube** fait la même chose sans
 fichier :
 
 ```bash
@@ -760,9 +739,8 @@ commande | tee -a journal.txt | grep ERREUR
 
 #### Chaque étape est un sous-shell
 
-C'est le point à retenir absolument. **L'opérateur de tube crée un sous-shell
-pour chaque commande.** Toute variable que vous modifiez ou créez dans la
-seconde commande reste inchangée en dehors.
+**L'opérateur de tube crée un sous-shell pour chaque commande.** Une variable
+modifiée ou créée dans la seconde commande reste inchangée en dehors.
 
 ```bash
 $ message=Test
@@ -778,8 +756,8 @@ Le message est : Test
 Dès que le pipeline se termine, les sous-shells qu'il a créés meurent, et avec
 eux toutes les modifications qu'ils portaient.
 
-C'est la cause du grand classique « mes variables disparaissent après la
-boucle » :
+C'est la cause d'un problème bien connu, « mes variables disparaissent après
+la boucle » :
 
 ```bash
 # BUG : total vaut 0 après la boucle
@@ -804,7 +782,7 @@ while read -r ligne; do …; done < <(commande)
 ```
 
 `shopt -s lastpipe` fait exécuter la **dernière** étape d'un pipeline dans le
-shell courant, ce qui résout le problème — mais seulement si le contrôle des
+shell courant, ce qui résout le problème, mais seulement si le contrôle des
 tâches est désactivé, donc en pratique seulement dans les scripts.
 
 #### Le code de retour d'un pipeline
@@ -828,17 +806,18 @@ commande1 | commande2 | commande3
 echo "${PIPESTATUS[@]}"      # → par exemple : 0 1 0
 ```
 
-`PIPESTATUS` est écrasé par la commande suivante, `echo` compris. Copiez-le si
-vous devez l'examiner plusieurs fois : `codes=("${PIPESTATUS[@]}")`.
+`PIPESTATUS` est écrasé par la commande suivante, `echo` compris. Pour
+l'examiner plusieurs fois, il faut d'abord le copier :
+`codes=("${PIPESTATUS[@]}")`.
 
 #### La fragilité des pipelines
 
-Le code de retour n'est qu'une des faiblesses d'un pipeline. Les autres
-apparaissent au fil du livre, et il vaut mieux les connaître ensemble.
+Le code de retour n'est qu'une des faiblesses d'un pipeline. Elles sont
+réunies ici, même si plusieurs reviennent dans d'autres chapitres.
 
 **Le séparateur fait partie des données.** Un nom de fichier qui contient un
 espace, un saut de ligne ou un guillemet casse un pipeline naïf : c'est le
-découpage décrit dans la section *Le découpage en mots et `IFS`*. La parade,
+découpage décrit dans la section *Le découpage en mots et `IFS`*. La solution,
 `find -print0 | xargs -0`, présentée dans la section *Fichiers, archives et
 binaires*, ne fonctionne que si les deux extrémités la connaissent. Le CSV,
 avec ses champs entre guillemets, pose le même problème aux expressions
@@ -864,27 +843,23 @@ comme des chaînes, sans le signaler.
 **Il n'y a ni trace ni tests.** Quand un pipeline de six étages donne un
 résultat faux, on n'a ni pile d'appels ni valeur intermédiaire : on insère un
 `tee` entre deux étages pour voir ce qui passe. Et un pipeline tapé dans
-l'historique n'a pas de tests ; s'il doit servir plus d'une fois, il mérite un
-fichier, et quelques entrées d'essai à côté.
+l'historique n'a pas de tests ; s'il doit servir plus d'une fois, mieux vaut
+le mettre dans un fichier, avec quelques entrées d'essai à côté.
 
-> **Bonne pratique.** Les tubes sont un moyen très séduisant de post-traiter la
-> sortie d'un programme ; attention à ne pas en abuser. Si votre pipeline
-> compte trois applications ou plus, demandez-vous si l'une des commandes
-> précédentes n'offre pas déjà la fonctionnalité que vous ajoutez en bout de
-> chaîne. Chaque étage coûte un sous-shell et un chargement de programme, et
-> rend la logique plus difficile à suivre.
+> **Note.** Avant d'ajouter un étage en bout de pipeline, il vaut la peine de
+> vérifier si une commande précédente ne fait pas déjà ce travail : `grep
+> motif | wc -l` s'écrit `grep -c motif`, et `sort | uniq` s'écrit `sort -u`.
+> Chaque étage coûte un processus et rend la logique plus difficile à suivre.
 
 ## 2.7 La substitution de processus
 
-Cousine du tube, la **substitution de processus** existe en deux formes,
-`<(commande)` et `>(commande)`. Elle offre les avantages des fichiers
-temporaires ou des tubes nommés sans qu'il faille les créer soi-même. Chaque
-fois que vous pensez avoir besoin d'un fichier temporaire, c'est peut-être
-qu'une substitution de processus suffit.
+La **substitution de processus** existe en deux formes, `<(commande)` et
+`>(commande)`. Elle rend le même service qu'un tube nommé ou qu'un fichier
+temporaire, sans qu'il faille les créer soi-même.
 
-`<(commande)` exécute la commande et vous rend un **nom de fichier** où lire
-sa sortie. L'avantage sur le tube est décisif : on peut passer ce nom en
-argument à une commande qui exige un fichier.
+`<(commande)` exécute la commande et renvoie un **nom de fichier** où lire sa
+sortie. Contrairement au tube, ce nom peut être passé en argument à une
+commande qui exige un fichier.
 
 ```bash
 # Comparer deux fichiers non triés, sans fichiers temporaires
@@ -903,9 +878,8 @@ $ echo diff -y <(head -n 1 dict) <(tail -n 1 dict)
 diff -y /dev/fd/63 /dev/fd/62
 ```
 
-Les `/dev/fd/NN` sont les descripteurs que bash a ouverts pour vous. Sur
-d'autres systèmes, l'implémentation diffère et un FIFO temporaire apparaît à
-la place :
+Les `/dev/fd/NN` sont les descripteurs que bash a ouverts. Sur d'autres
+systèmes, l'implémentation diffère et un FIFO temporaire apparaît à la place :
 
 ```
 $ echo <(cat /dev/null)
@@ -914,7 +888,8 @@ $ echo <(cat /dev/null)
 
 La forme `>(commande)` fait l'inverse : elle fournit un nom de fichier où
 *écrire*, et ce qui y est écrit alimente l'entrée standard de la commande.
-Elle est plus rare, mais résout élégamment le cas du double traitement :
+Elle sert moins souvent, par exemple pour envoyer la même sortie vers deux
+traitements :
 
 ```bash
 # Journaliser la sortie et la compresser en un seul passage
@@ -922,16 +897,15 @@ commande > >(tee journal.txt) 2> >(tee erreurs.txt >&2)
 producteur | tee >(gzip > archive.gz) | analyse
 ```
 
-> **Bonne pratique.** La substitution de processus donne une façon concise de
-> créer des tubes nommés automatiquement. Elle est moins souple qu'un FIFO créé
-> à la main, mais parfaite pour les commandes courantes comme `diff` qui
-> réclament des noms de fichiers en entrée.
+> **Note.** La substitution de processus crée en fait des tubes nommés
+> automatiquement. Elle est moins souple qu'un FIFO créé à la main, mais
+> suffit pour les commandes comme `diff`, qui attendent des noms de fichiers.
 
 ## 2.8 Le `cat` inutile
 
-Un mot, parce que l'erreur est omniprésente dans les exemples qui circulent.
-`cat` sert à **concaténer** plusieurs fichiers, ou à jeter un œil rapide à un
-contenu depuis l'invite. Il ne sert pas à alimenter une commande.
+Beaucoup d'exemples qui circulent commencent par `cat fichier |`. Or `cat`
+sert à **concaténer** plusieurs fichiers, ou à jeter un œil rapide à un
+contenu depuis l'invite, pas à alimenter une commande.
 
 ```bash
 cat fichier | grep motif        # un processus de trop
@@ -942,10 +916,10 @@ cat fichier | wc -l             # idem
 wc -l < fichier
 ```
 
-Au-delà du processus superflu, le tube **prive la commande de la possibilité
-de se déplacer dans son entrée**, puisqu'un tube n'est pas déplaçable. Une
-application conçue pour lire son entrée standard de façon générale s'appelle
-un **filtre** ; c'est la bonne façon de concevoir un outil, car l'utilisateur
-peut alors lui donner ce qu'il veut par redirection.
+Au-delà du processus superflu, le tube **empêche la commande de se déplacer
+dans son entrée**, puisqu'un tube n'est pas déplaçable, alors qu'une
+redirection `<` lui donne le fichier lui-même. Un programme qui lit son entrée
+standard s'appelle un **filtre** : on peut lui fournir n'importe quelle source
+par redirection, sans passer par `cat`.
 
 ---
