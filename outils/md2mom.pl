@@ -38,6 +38,8 @@ my $ENTETE = <<'FIN';
 .AUTOLEAD 4
 .PRINTSTYLE TYPESET
 .QUOTE_INDENT 1
+.BLOCKQUOTE_AUTOLEAD 3
+.BLOCKQUOTE_QUAD JUSTIFY
 .BLOCKQUOTE_INDENT 1
 .PARA_INDENT 0
 .PARA_SPACE .5v
@@ -73,8 +75,9 @@ sub code {
 # que d'une police, et un code dans un italique laisserait la chasse fixe
 # active pour la suite du paragraphe.
 sub enligne {
-    my ($t, $base) = @_;
+    my ($t, $base, $ecart) = @_;
     $base //= 'R';
+    $ecart //= $CORPS - $CODE;
     $t =~ s/\\/\\e/g;
     $t =~ s/<\/?kbd>//gi;
     # Le code d'abord, mis de côté : un * dans `*.log` n'est pas une emphase.
@@ -92,7 +95,7 @@ sub enligne {
     my $res = '';
     for my $morceau (split /(\x{E000}\d+\x{E001}|[\x{E002}-\x{E005}])/, $t) {
         if ($morceau =~ /^\x{E000}(\d+)\x{E001}$/) {
-            $res .= "\\f[CR]\\s[-1]$codes[$1]\\s[+1]\\f[" . $style->(@marques) . ']';
+            $res .= "\\f[CR]\\s[-$ecart]$codes[$1]\\s[+$ecart]\\f[" . $style->(@marques) . ']';
         } elsif ($morceau eq "\x{E002}" || $morceau eq "\x{E004}") {
             push @marques, $morceau eq "\x{E002}" ? 'B' : 'I';
             $res .= '\f[' . $style->(@marques) . ']';
@@ -148,7 +151,7 @@ sub figure {
                      '.ps 10';
         } elsif (/^\.PE\b/) {
             push @l, '.ps', '.in', '.sp .4v', '.ps 10', '.ft I', '.ad c',
-                     protege(enligne($legende, 'I')), '.br', '.ad b', '.ft',
+                     protege(enligne($legende, 'I', 1)), '.br', '.ad b', '.ft',
                      '.ps', '.sp .5v';
         } else {
             push @l, $_;
@@ -189,7 +192,7 @@ sub tableau {
     # fixe fait déborder les calculs de tbl.
     my $cellule = sub {
         my ($t, $derniere, $base) = @_;
-        $t = protege(enligne($t, $base));
+        $t = protege(enligne($t, $base, $TABLEAU - $CODE));
         return $derniere && length($t) > 30 ? "T{\n$t\nT}" : $t;
     };
     my $rangees = sub {
@@ -226,8 +229,12 @@ sub convertit {
     my @lignes = split /\r\n|[\n\r\x0b\x0c\x1c-\x1e\x85\x{2028}\x{2029}]/, $md, -1;
     # Comme splitlines : une fin de ligne finale ne crée pas de ligne vide.
     pop @lignes if @lignes && $lignes[-1] eq q{};
-    my (@sortie, @para, @tableau);
+    my (@sortie, @para, @tableau, @cite, @item);
     my ($dans_code, $banniere, $note, $citation) = (0, 0, 0, 0);
+    # Liste en cours : '' ou le type d'énumérateur de -mom (BULLET, DIGIT).
+    # Un élément s'étend sur ses lignes de suite ; une ligne blanche suivie
+    # d'un nouvel élément prolonge la liste, toute autre ligne la ferme.
+    my ($liste, $apres_vide) = ('', 0);
 
     my $vide_para = sub {
         if (@para) {
@@ -246,18 +253,46 @@ sub convertit {
     };
     my $ferme_citation = sub {
         if ($citation) {
-            push @sortie, '.BLOCKQUOTE OFF';
+            # Les marques sont résolues sur la note entière, comme pour un
+            # paragraphe : un italique peut enjamber deux lignes.
+            push @sortie, protege(enligne(join ' ', @cite)), '.BLOCKQUOTE OFF';
+            @cite = ();
             $citation = 0;
         }
+    };
+    my $vide_item = sub {
+        if (@item) {
+            push @sortie, '.ITEM', protege(enligne(join ' ', @item));
+            @item = ();
+        }
+    };
+    my $ferme_liste = sub {
+        $vide_item->();
+        if ($liste) {
+            push @sortie, '.LIST OFF';
+            $liste = '';
+        }
+        $apres_vide = 0;
     };
 
     LIGNE: for my $ligne (@lignes) {
         (my $s = $ligne) =~ s/^[\s\x1c-\x1f]+|[\s\x1c-\x1f]+$//g;
         $vide_tableau->() if @tableau && ($dans_code || $s !~ /^\|/);
 
+        # Ligne de suite d'un élément de liste : indentée, ou collée à
+        # l'élément sans ligne blanche.
+        if ($liste && !$dans_code && $s ne '' && $s !~ /^(?:[-*]|\d+[.)]) /) {
+            if (@item && ($ligne =~ /^\s/ || !$apres_vide)) {
+                push @item, $s;
+                next;
+            }
+            $ferme_liste->();
+        }
+
         if ($s =~ /^```/) {
             $dans_code = !$dans_code;
             if ($dans_code) {
+                $ferme_liste->();
                 $vide_para->();
                 $ferme_citation->();
                 push @sortie, '.SP 0.3v', '.QUOTE', '.CODE',
@@ -287,6 +322,10 @@ sub convertit {
                 push @sortie, '.SP 0.5v';
             } else {
                 (my $code = $ligne) =~ s/\\/\\e/g;
+                # Après une fin de phrase (« !! », « cd .. »), troff fond
+                # les espaces suivantes en une espace de phrase, que -mom
+                # met à zéro : un \& devant l'alignement le préserve.
+                $code =~ s/(?<=\S)(  +)/\\&$1/g;
                 push @sortie, '\\&' . code($code);
             }
             next;
@@ -295,16 +334,20 @@ sub convertit {
         if ($s eq '') {
             $vide_para->();
             $ferme_citation->();
+            if ($liste) {
+                $vide_item->();
+                $apres_vide = 1;
+            }
             next;
         }
 
-        if ($s =~ /^> (.*)/s) {
+        if ($s =~ /^>(?: (.*))?$/s) {
             $vide_para->();
             if (!$citation) {
                 push @sortie, '.BLOCKQUOTE';
                 $citation = 1;
             }
-            push @sortie, protege(enligne($1));
+            push @cite, $1 if defined $1 && $1 ne '';
             next;
         }
 
@@ -329,18 +372,26 @@ sub convertit {
             # première ligne qui n'en est plus une.
             $vide_para->();
             push @tableau, $s;
-        } elsif ($s =~ /^[-*] (.*)/s) {
+        } elsif ($s =~ /^(?:([-*])|(\d+)([.)])) (.*)/s) {
             $vide_para->();
-            push @sortie, '.PP', '\[bu]\~' . enligne($1);
-        } elsif ($s =~ /^\d+[.)] /) {
-            $vide_para->();
-            push @sortie, '.PP', enligne($s);
+            $vide_item->();
+            my $type = defined $1 ? 'BULLET' : 'DIGIT';
+            if ($liste ne $type) {
+                $ferme_liste->();
+                push @sortie, '.br', '.sp 0.5v',
+                              $type eq 'BULLET' ? '.LIST BULLET' : ".LIST DIGIT $3";
+                push @sortie, '.RESET_LIST ' . $2 if defined $2 && $2 != 1;
+                $liste = $type;
+            }
+            $apres_vide = 0;
+            @item = ($4);
         } else {
             push @para, $s;    # marques résolues sur le paragraphe entier
         }
     }
 
     $vide_para->();
+    $ferme_liste->();
     $vide_tableau->();
     $ferme_citation->();
     return $ENTETE . join("\n", @sortie) . "\n";

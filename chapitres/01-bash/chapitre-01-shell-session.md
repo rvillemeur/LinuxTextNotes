@@ -490,7 +490,8 @@ La configuration de Readline vit dans `~/.inputrc`, indépendamment de bash :
 # ~/.inputrc
 set completion-ignore-case on
 set show-all-if-ambiguous on
-"\e[A": history-search-backward      # Flèche haut : chercher par préfixe
+# flèches haut et bas : chercher dans l'historique par préfixe
+"\e[A": history-search-backward
 "\e[B": history-search-forward
 ```
 
