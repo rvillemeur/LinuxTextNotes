@@ -27,15 +27,6 @@ fichier d'initialisation. Nous posons à Emacs les questions posées au shell
 dans la première partie : sur quelles conventions reposent ses composants, et
 lesquelles il partage avec le reste du système.
 
-Les mesures de ce chapitre ont été faites avec la version suivante :
-
-```
-GNU Emacs 30.2 (build 1, x86_64-redhat-linux-gnu, GTK+ Version 3.24.52,
-cairo version 1.18.4)
-```
-
-et avec magit `4.2.0`.
-
 ---
 
 ## 10.1 Du terminal à l'application graphique

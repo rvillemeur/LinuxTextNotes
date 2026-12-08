@@ -320,6 +320,14 @@ sub figure {
     };
     my $pic = do { local $/; <$f> };
     close $f;
+    return dessin($pic, $source, $legende);
+}
+
+# Compose une source pic (une figure, ou un exemple du texte montré
+# dessiné), centrée, avec sa légende s'il y en a une.
+sub dessin {
+    my ($pic, $source, $legende) = @_;
+    my $f;
     # Les schémas ont été dessinés pour Courier (KR, KB...) en corps 10 :
     # DejaVu Sans Mono, plus large, déborderait des boîtes.
     $pic =~ s/\\f\[C(R|B|I|BI)\]/\\f[K$1]/g;
@@ -353,14 +361,36 @@ sub figure {
             push @l, '.br', '.sp .5v', ".ne $1+3v", '\\&', '.rs', '.sp -1v', ".in +(\\n[.l]u-$2)/2u",
                      ".ps $corps";
         } elsif (/^\.PE\b/) {
-            push @l, '.ps', '.in', '.sp .4v', '.ps 10', '.ft I', '.ad c',
+            push @l, '.ps', '.in';
+            push @l, '.sp .4v', '.ps 10', '.ft I', '.ad c',
                      protege(enligne($legende, 'I', 1)), '.br', '.ad b', '.ft',
-                     '.ps', '.sp .5v';
+                     '.ps' if defined $legende;
+            push @l, '.sp .5v';
         } else {
             push @l, $_;
         }
     }
     return @l;
+}
+
+# Rendu d'un exemple ```pic ou ```eqn, composé sous sa source. pic passe
+# par dessin() ; eqn tourne ici, sur le seul exemple : appliqué au livre
+# entier, un « delim $$ » ferait des formules de tous les $ du shell. Les
+# lignes de texte d'un exemple eqn sont gardées, sans ses .PP.
+sub rendu {
+    my ($langage, @l) = @_;
+    return dessin(join("\n", @l) . "\n", "un exemple $langage") if $langage eq 'pic';
+    my $eqn = join "\n", grep { !/^\.PP\b/ } @l;
+    $eqn .= "\n.EQ\ndelim off\n.EN" if $eqn =~ /^delim (?!off)/m;
+    require File::Temp;
+    my $tmp = File::Temp->new(SUFFIX => '.eqn');
+    binmode $tmp, ':encoding(UTF-8)';
+    print $tmp "$eqn\n";
+    close $tmp;
+    my @sortie = `preconv -e utf8 $tmp | eqn -Tpdf`;
+    die "$0 : eqn a échoué sur un exemple\n" if $?;
+    chomp @sortie;
+    return '.br', '.sp .3v', grep({ !/^\.lf\b/ } @sortie), '.br', '.sp .5v';
 }
 
 # Une ligne de code plus longue que la ligne de texte est coupée. Un
@@ -499,6 +529,7 @@ sub convertit {
     pop @lignes if @lignes && $lignes[-1] eq q{};
     my (@sortie, @para, @tableau, @cite, @item);
     my ($dans_code, $banniere, $note, $citation, $code_cite) = (0, 0, 0, 0, 0);
+    my ($rendu, @bloc);
     # Liste en cours : '' ou le type d'énumérateur de -mom (BULLET, DIGIT).
     # Un élément s'étend sur ses lignes de suite ; une ligne blanche suivie
     # d'un nouvel élément prolonge la liste, toute autre ligne la ferme.
@@ -593,6 +624,12 @@ sub convertit {
 
         if ($s =~ /^```/) {
             $dans_code = !$dans_code;
+            # Un bloc ```pic ou ```eqn est un exemple : sa source est
+            # suivie de son rendu.
+            if ($dans_code) {
+                ($rendu) = $s =~ /^```(pic|eqn)\s*$/;
+                @bloc = ();
+            }
             if ($dans_code) {
                 $ferme_liste->();
                 $vide_para->();
@@ -602,6 +639,8 @@ sub convertit {
             } else {
                 push @sortie, ".PT_SIZE $CORPS", ".AUTOLEAD $PLOMB",
                               '.CODE OFF', '.QUOTE OFF';
+                push @sortie, rendu($rendu, @bloc) if $rendu;
+                $rendu = undef;
             }
             next;
         }
@@ -619,6 +658,7 @@ sub convertit {
             next;
         }
 
+        push @bloc, $ligne if $dans_code;
         if ($dans_code) {
             if ($s eq '') {
                 push @sortie, '.SP 0.5v';

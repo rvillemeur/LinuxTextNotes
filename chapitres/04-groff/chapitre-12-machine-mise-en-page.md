@@ -351,10 +351,10 @@ autres, et aucun ne sait mettre en page.
 
 ### Ce que produit un préprocesseur
 
-Une seule commande suffit pour le voir. Le fichier `pic1.pic` du répertoire de
-notes décrit le schéma d'une chaîne de compilation :
+Une seule commande suffit pour le voir. Le fichier `pic1.pic` décrit le schéma
+d'une chaîne de compilation, que voici avec son dessin :
 
-```
+```pic
 .PS
 ellipse "document";
 arrow;
@@ -446,8 +446,7 @@ filets), `box`, `center`, `expand`, `tab(;)` pour choisir le séparateur, et
 `nospaces`.
 
 Un texte long dans une cellule s'encadre par `T{` et `T}` ; il est alors
-rempli et justifié normalement. C'est ce qui permet au gabarit de CV du
-répertoire de notes, `template.ms`, de construire une mise en page sur deux
+rempli et justifié normalement. C'est ce qui permet à un gabarit de CV de construire une mise en page sur deux
 colonnes, les dates à gauche et les descriptions à droite, uniquement avec
 `tbl` :
 
@@ -472,18 +471,18 @@ pratique ancienne, et tout à fait valable.
 ### Les formules : `eqn`
 
 `eqn` traduit une notation linéaire proche de la lecture à voix haute. C'est
-le plus ancien des petits langages, et son article de 1975 se trouve dans le
-répertoire de références.
+le plus ancien des petits langages : son article date de 1975. Chaque exemple
+est suivi de sa composition.
 
-```
+```eqn
 .EQ
 pi = int from -1 to 1 dx over sqrt {1 - x sup 2}
 .EN
 ```
 
-```
+```eqn
 .EQ
-y = sqrt { {sum from i=1 to N (x sub i - x bar) sup 2} over {x-1} }
+y = sqrt { {sum from i=1 to N (x sub i - x bar ) sup 2} over {N-1} }
 .EN
 ```
 
@@ -494,7 +493,7 @@ lettres grecques s'écrivent par leur nom : `alpha`, `phi`, `Omega`.
 
 Deux fonctions sont indispensables. `define` crée une abréviation :
 
-```
+```eqn
 .EQ
 define disc 'b sup 2 - 4ac'
 x = {-b +- sqrt disc} over 2a
@@ -503,7 +502,7 @@ x = {-b +- sqrt disc} over 2a
 
 `delim` permet d'écrire des formules dans le texte :
 
-```
+```eqn
 .EQ
 delim $$
 .EN
@@ -531,7 +530,7 @@ trigonométriques, conditions, boucles et macros. Nous l'avons vu produire du
 
 Les primitives et leur placement relatif :
 
-```
+```pic
 .PS
 box "box"; move; line "line" ""; move; arrow "arrow" "";
 move; circle "circle"; move; ellipse "ellipse";
@@ -539,17 +538,24 @@ move; arc; down; move; "arc"
 .PE
 ```
 
-Les attributs, qui se cumulent :
+Les attributs, qui se cumulent. `move to` ramène le crayon sous la première
+boîte pour commencer une nouvelle rangée :
 
-```
+```pic
 .PS
 box width 3 "un texte trop long pour une boîte par défaut";
-box dashed 0.02 "pointillé long";
-box rad 0.25 "coins arrondis";
-circle fill 0.4;
-line thickness 1.5 <-->;
+move;
+circle fill 0.4 rad 0.25;
+move to 1st box.sw + (0, -0.4);
+box dashed 0.05 width 1.2 "pointillé";
+move;
+box rad 0.15 width 1.2 "coins arrondis";
+move to 1st box.sw + (0, -1.3);
+line thickness 1.5 <-> right 1;
+move;
 spline right 1 then down .5 left 1 then right 1;
-line ljust "texte à gauche du trait";
+move;
+line right 1.2 "texte au-dessus du trait" above;
 .PE
 ```
 
@@ -560,10 +566,10 @@ par rapport à un objet existant, et les objets ont des points nommés : `.n`,
 une étiquette posée avec `Nom:`.
 
 Ce sont les macros et les boucles qui font de `pic` un langage, et pas
-seulement un format. Le fichier `jumper.pic` du répertoire de notes dessine un
-bloc de cavaliers de carte électronique, et vaut d'être lu en entier :
+seulement un format. L'exemple suivant dessine un bloc de cavaliers de
+carte électronique, et vaut d'être lu en entier :
 
-```
+```pic
 .PS
 # Un cavalier dans une boîte de $1 par $2, $3 donne l'état
 define jumper { [
@@ -590,9 +596,9 @@ jumperblock(1,0,1,0,1,1);
 
 pi = atan2(0, -1);
 for i = 0 to 2 * pi by 0.1 do {
-    "-" at (i/2, 0);
-    "." at (i/2, sin(i)/2);
-    ":" at (i/2, cos(i)/2);
+    "-" at (i/2, -1.6);
+    "." at (i/2, -1.6 + sin(i)/2);
+    ":" at (i/2, -1.6 + cos(i)/2);
 };
 .PE
 ```
@@ -610,8 +616,7 @@ livré avec groff mais pas toujours installé.
 
 `grap`, de Jon Bentley et Brian Kernighan, décrit des graphes de données et
 produit du `pic` : la sortie d'un préprocesseur sert d'entrée à un autre.
-`grap` ne fait pas partie de groff et s'installe à part ; son article se
-trouve dans le répertoire de références.
+`grap` ne fait pas partie de groff et s'installe à part.
 
 `chem` dessine des formules chimiques et produit lui aussi du `pic`. `dformat`
 dessine des formats de données binaires, et `ideal` décrit des figures par des
@@ -862,7 +867,7 @@ Pour installer une police TrueType ou OpenType, il faut générer les tables de
 largeurs dont le formateur a besoin : c'est le fichier de description, hérité
 de 1973, qui rend la mise en page indépendante du périphérique. Peter
 Schaffter, l'auteur de `-mom`, distribue pour cela un script shell,
-`install-font.sh`, présent dans le répertoire de notes de ce chapitre.
+`install-font.sh`.
 
 ```bash
 ./install-font.sh -F Libertinus LibertinusSerif-Regular.otf
@@ -1277,40 +1282,19 @@ ls   /usr/share/doc/groff/              # le manuel en texte, les sources -ms et
 ls   /usr/share/doc/groff/examples/     # chem, hdtbl, et un jeu complet pour -mom
 ```
 
-### Les documents du répertoire de ce chapitre
+### Deux livres
 
-Le sous-répertoire `chapitres/04-groff/groff/references/` contient les
-articles fondateurs, et ils se lisent encore :
-
-| Fichier | Contenu |
-|---|---|
-| `trofftut.pdf` | le tutoriel troff de Kernighan |
-| `troff user manual.pdf` | le manuel de référence nroff/troff |
-| `pic.pdf` | l'article de `pic`, par Kernighan |
-| `tbl.pdf` | l'article de `tbl`, par Lesk |
-| `eqn.pdf` | l'article de `eqn`, par Kernighan et Cherry |
-| `grap.pdf` | l'article de `grap`, par Bentley et Kernighan |
-| `utp-1.0.pdf` | *Unix Text Processing*, Dougherty et O'Reilly |
-
-*Unix Text Processing* mérite une mention particulière. Ce livre entier est
-consacré à la chaîne `vi`, `nroff`, `troff`, `tbl`, `eqn`, `sed` et `awk`,
-c'est-à-dire au sujet du présent ouvrage. Il a été écrit en 1987 par Dale
-Dougherty et Tim O'Reilly, et sa version 1.0 est librement distribuable.
+*Unix Text Processing*, écrit en 1987 par Dale Dougherty et Tim O'Reilly, est
+entièrement consacré à la chaîne `vi`, `nroff`, `troff`, `tbl`, `eqn`, `sed`
+et `awk`, c'est-à-dire au sujet du présent ouvrage. Sa version 1.0 est
+librement distribuable et se trouve en ligne.
 
 *The Unix Programming Environment*, de Brian Kernighan et Rob Pike (Prentice
 Hall, 1984), le complète. Son chapitre 9 compose un document complet avec
 troff, `tbl` et `eqn`, en partant du principe qui guide toute cette partie :
 le formateur est un programme de plus dans un tube, et la mise en page se fait
 en combinant de petits langages. Ses huit premiers chapitres sont la référence
-de la première partie de ce livre. Il ne figure pas dans le répertoire de
-notes, car il n'est pas librement distribuable, mais on le trouve encore.
-
-Et les échantillons du même répertoire sont faits pour être compilés :
-`groffTutorial.ms` est un aide-mémoire `-ms` qui se compile en une commande,
-`template.ms` est un gabarit de CV construit sur `tbl`, `pic1.pic` à
-`pic5.pic` et `jumper.pic` couvrent les primitives de `pic`, `fonts.tro` et
-`page.tro` tiennent en quelques lignes de requêtes pures, et `install-font.sh`
-installe une police.
+de la première partie de ce livre. On le trouve encore.
 
 ---
 

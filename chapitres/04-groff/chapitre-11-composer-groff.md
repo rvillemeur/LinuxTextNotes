@@ -257,9 +257,8 @@ troff, et se placent en amont dans un tube.
 | 1982 | `pic` | Kernighan | schémas vectoriels |
 | 1984 | `grap` | Bentley, Kernighan | graphes de données |
 
-Les deux articles d'origine, `eqn.pdf` et `pic.pdf`, se trouvent dans le
-répertoire de références de ce chapitre. Ils valent d'être lus au-delà de leur
-contenu technique : ce sont les premiers textes qui décrivent explicitement la
+Les articles d'origine de `eqn` et de `pic`, cités dans la bibliographie,
+valent d'être lus au-delà de leur contenu technique : ce sont les premiers textes qui décrivent explicitement la
 méthode des *petits langages*. Plutôt que d'ajouter des fonctions à un gros
 programme, on écrit un petit langage consacré à un seul domaine, dont le
 compilateur produit l'entrée du gros programme.
@@ -788,8 +787,8 @@ plus riche que `-ms` pour les listes et la numérotation, mais sa documentation
 GNU est incomplète, il n'a presque plus d'utilisateurs, et on trouve peu
 d'exemples. Il n'y a guère de raison de le choisir pour un nouveau projet.
 
-**`-me`** est le paquet de Berkeley, contemporain de `-ms`. Le fichier
-`centered.me` du répertoire de notes en donne un petit exemple :
+**`-me`** est le paquet de Berkeley, contemporain de `-ms`. En voici un petit
+exemple :
 
 ```
 .(c
