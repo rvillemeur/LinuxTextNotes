@@ -87,8 +87,8 @@ commande lancée, et ce que bash fait mal.
 motifs* présente les conventions communes à ces programmes et les expressions
 régulières. *`grep`, `sed` et `awk`* traite des trois outils qui font
 l'essentiel du travail sur le texte. *Fichiers, formats et objets* aborde les
-données qui ne sont pas du texte, et compare le flux d'octets aux objets
-typés de PowerShell. *Piloter le système* montre jusqu'où la ligne de commande
+données qui ne sont pas du texte et les outils qui lisent les formats
+structurés. *Piloter le système* montre jusqu'où la ligne de commande
 permet de commander la machine, et où elle s'arrête.
 
 **Partie III — Le terminal.** *Du télétype au pseudo-terminal* retrace
@@ -107,7 +107,8 @@ composition en 2026.
 **Partie V — Un environnement qui évolue.** *L'environnement texte
 aujourd'hui* montre comment des outils conçus autrement (moteurs
 colonnaires, outils déclaratifs, journal binaire) se branchent sur le tube,
-comment JSON s'est ajouté aux formats de sortie, et pourquoi les agents
+compare le flux d'octets aux objets typés de PowerShell, explique comment JSON
+s'est ajouté aux formats de sortie, et pourquoi les agents
 logiciels pilotent les machines en ligne de commande. *Concevoir des outils
 pour l'environnement texte* rassemble les conventions qui permettent à un
 outil nouveau de trouver sa place à côté des anciens.

@@ -194,8 +194,7 @@ rpm -qa --queryformat '%{LICENSE}\n' | sort | uniq -c | sort -rn | head
 
 Aucune de ces trois questions n'est prévue par `rpm`. Elles sont possibles
 parce que `rpm` sait écrire du texte dans le format qu'on lui demande, et que
-`sort`, `uniq` et `awk` savent lire du texte. On retrouve ce que décrit le
-chapitre *Fichiers, formats et objets* : une interface minimale, qui se
+`sort`, `uniq` et `awk` savent lire du texte. Une interface minimale se
 combine avec des usages que personne n'avait prévus.
 
 ### `dnf` et les dépôts
@@ -699,7 +698,7 @@ busctl --user monitor org.kde.KWin    # observer un service précis
 ```
 
 `busctl introspect` est l'équivalent, pour D-Bus, du `Get-Member` de
-PowerShell cité à la section *Le texte et les objets typés* :
+PowerShell décrit dans la section *Le texte et les objets typés* :
 une interface qui se décrit elle-même, consultable depuis un terminal. La
 différence avec un pipeline d'objets est que l'introspection porte ici sur un
 **service**, pas sur une donnée en transit.
@@ -1097,8 +1096,8 @@ plusieurs points communs.
 ### Cinq constats
 
 **L'interface minimale permet la composition.** Un flux d'octets ne porte ni
-type, ni schéma, ni nom de champ. C'est un défaut, décrit au chapitre
-*Fichiers, formats et objets*. Mais c'est aussi pourquoi `jq`, écrit en 2012,
+type, ni schéma, ni nom de champ. C'est un défaut, décrit dans la section
+*Le texte et les objets typés*. Mais c'est aussi pourquoi `jq`, écrit en 2012,
 se branche derrière `curl`, publié sous ce nom en 1998, sans qu'aucun des deux
 ait eu à connaître l'autre. Une interface riche demande une convention
 préalable ; une interface minimale n'en demande aucune.

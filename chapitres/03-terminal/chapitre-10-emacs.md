@@ -608,8 +608,8 @@ publique et écrite, que des dizaines d'éditeurs différents respectent.
 
 C'est aussi le canal qu'emploient les agents logiciels décrits dans le
 chapitre *L'environnement texte aujourd'hui* : un processus enfant, des tubes,
-des messages structurés. Et c'est la forme que la section *Le texte et les
-objets typés* constatait avec l'arrivée de JSON : quand une structure doit
+des messages structurés. Et c'est la forme que décrit la section *Le texte et
+les objets typés* à propos de JSON : quand une structure doit
 circuler, elle passe par le tube, sous forme de texte. Trois besoins sans
 rapport entre eux (un éditeur qui veut comprendre du code, un outil en ligne
 de commande qui veut transmettre un objet au suivant, un agent qui veut

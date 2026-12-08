@@ -176,7 +176,129 @@ ans.
 
 ---
 
-## 13.3 L'arrivée de JSON
+## 13.3 Le texte et les objets typés
+
+Les objets typés, comme ceux de PowerShell, transportent plus d'information
+qu'un flux de texte. Voyons ce que coûte le texte, et ce que chaque approche
+apporte.
+
+### Ce que coûte le texte
+
+Reprenons un pipeline du chapitre *Le texte, les filtres et les motifs* :
+
+```bash
+awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -10
+```
+
+Combien de fois ces données sont-elles analysées ? `awk` découpe chaque ligne
+en champs, puis produit du texte. `sort` relit ce texte et le découpe à
+nouveau pour comparer. `uniq -c` le relit. `sort -rn` le relit et le convertit
+en nombres. `head` le relit. Cinq analyses, pour des données qui n'ont pas
+changé de nature.
+
+Le temps perdu n'est pas le seul problème. Quatre autres en découlent.
+
+**Les types sont perdus à chaque étage.** `sort` ne sait pas que la troisième
+colonne est un nombre : il faut le lui dire avec `-n`. Si on l'oublie, le tri
+est faux et rien ne le signale. Le `10` placé avant `9` de la section *Trier :
+`sort`* n'est pas une bizarrerie de `sort` : un flux de texte ne porte
+simplement pas de type.
+
+**La structure est une convention, sans garantie.** « Le champ 11 est
+l'adresse IP » reste vrai jusqu'au jour où le format du journal change, où une
+ligne contient un espace de plus, où un nom d'utilisateur contient un espace.
+Rien ne vérifie cette hypothèse, et le pipeline donne simplement un résultat
+faux. Le CSV à guillemets de la section *Ce qu'une expression régulière ne
+peut pas faire* en est l'exemple classique : le texte *ressemble* à une table,
+mais n'en est pas une.
+
+**Les caractères spéciaux cassent les pipelines.** Un nom de fichier contenant
+un espace, un saut de ligne ou un guillemet suffit à casser un pipeline écrit
+sans précaution. C'est pour cela que `find -print0` et `xargs -0` existent, et
+que `IFS` est la variable la plus dangereuse de bash : le séparateur peut
+apparaître dans les données, et rien ne le protège.
+
+**L'encodage n'est pas dans le flux.** Un fichier n'indique pas s'il est en
+UTF-8 ou en Latin-1 ; `file` devine et `iconv` convertit, mais aucun des deux
+ne le *sait*.
+
+### Ce qu'apporte PowerShell
+
+Windows PowerShell, sorti en 2006, a pris le problème à l'inverse : son
+pipeline transporte des **objets .NET**, et non du texte.
+
+```powershell
+Get-Process | Where-Object { $_.CPU -gt 100 } | Sort-Object WorkingSet -Descending
+```
+
+Il n'y a ici aucune analyse de texte. `CPU` est un nombre, `WorkingSet` se
+trie numériquement sans qu'on le demande, et le nom du champ ne dépend pas de
+sa position à l'affichage. Cela apporte quatre avantages concrets :
+
+1. **pas de réanalyse** : les données traversent le pipeline sous leur forme
+   native ;
+2. **les types sont préservés** : un entier reste un entier, une date reste une
+   date, donc le tri et la comparaison sont corrects par défaut ;
+3. **les champs ont des noms** : `$_.CPU` ne se décale pas si l'affichage
+   change, là où `$11` se décale ;
+4. **l'interface est découvrable** : `Get-Member` énumère les propriétés d'un
+   objet, ce qui remplace la lecture d'une page de manuel pour savoir que
+   l'adresse est en colonne 11.
+
+Ce dernier point est sans doute le plus important, et le moins souvent cité.
+Sous Unix, pour savoir quel champ contient quoi, il faut lire la documentation
+de la commande, ou plus souvent regarder sa sortie et compter les colonnes. Un
+objet typé se décrit lui-même.
+
+### Ce qu'apporte le texte
+
+Les avantages du texte sont d'une autre nature : ils se voient moins sur un
+exemple que sur la durée.
+
+**Aucun accord préalable n'est nécessaire.** Pour s'intégrer pleinement à un
+pipeline PowerShell, un outil doit produire des objets .NET, donc être écrit
+pour cet environnement. Pour entrer dans un pipeline Unix, il suffit d'écrire
+sur la sortie standard. C'est pourquoi `jq`, écrit en 2012, se branche
+derrière `curl`, publié sous ce nom en 1998, sans que l'un ou l'autre ait été
+modifié.
+
+**La compatibilité se compte en décennies.** Un script `awk` de 1985
+fonctionne aujourd'hui. Le format `diff` unifié de 1990 est celui de `git`.
+`grep` accepte les mêmes options qu'il y a quarante ans. Comme il n'y a pas
+d'interface typée à faire évoluer, il n'y a rien à casser. Un format d'objets
+a des versions, et les versions ont des incompatibilités.
+
+**Le débogage est simple.** On peut toujours insérer `| tee /tmp/etape3 |` au
+milieu d'un pipeline et regarder ce qui passe avec un éditeur de texte. Un
+pipeline d'objets demande un outil d'inspection.
+
+**N'importe quel langage convient.** Un programme de dix lignes en Python, en
+Rust, en Go ou en bash qui lit l'entrée standard et écrit sur la sortie
+standard s'insère dans un pipeline comme n'importe quelle commande, sans SDK,
+sans déclaration, sans enregistrement.
+
+### Les deux approches
+
+Aucune des deux approches n'a raison contre l'autre : chacune privilégie une
+propriété au détriment d'une autre.
+
+![Pipeline de texte et pipeline d'objets](assets/texte-objets.png)
+
+| | Pipeline de texte | Pipeline d'objets |
+|---|---|---|
+| Entrée d'un nouvel outil | gratuite | demande d'implémenter l'interface |
+| Analyse | répétée à chaque étage | faite une fois |
+| Types | perdus, à redéclarer | conservés |
+| Noms de champs | positionnels, fragiles | nommés, stables |
+| Découvrabilité | documentation à lire | introspection |
+| Compatibilité dans le temps | des décennies | liée à une plateforme |
+| Débogage | lecture directe | outil dédié |
+
+Un pipeline typé est plus sûr pour le travail en vue duquel il a été conçu. Un
+pipeline de texte accepte un travail que personne n'avait prévu, avec un outil
+que personne n'avait écrit.
+
+### L'arrivée de JSON
 
 Pendant quarante ans, chaque programme a inventé son format de sortie, et
 chaque utilisateur a écrit son propre analyseur à coups d'expressions
@@ -185,7 +307,8 @@ json` sont venues tard corriger ce défaut, connu depuis le début.
 
 Le tube n'a pas changé : `jq`, écrit en 2012, et Miller se sont ajoutés aux
 extrémités, et des outils anciens ont reçu une option de plus. On a pu
-compléter le modèle sans le remplacer.
+compléter le modèle sans le remplacer. La section *Lire les formats
+structurés* donne des exemples de ces outils.
 
 ---
 

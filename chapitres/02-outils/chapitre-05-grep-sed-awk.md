@@ -464,7 +464,7 @@ En `awk`, le type d'une comparaison dépend des valeurs, ce qui est pratique
 mais demande de l'attention. `$3 > 40000` compare des nombres si `$3`
 ressemble à un nombre, et des chaînes sinon. Un champ contenant `12 ans`
 vaudra 12 dans un contexte numérique. C'est le revers d'un texte sans types,
-sur lequel revient le chapitre *Fichiers, formats et objets*.
+sur lequel revient la section *Le texte et les objets typés*.
 
 ### Afficher
 
