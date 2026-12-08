@@ -122,8 +122,8 @@ La discipline de ligne assure :
 - la reconnaissance des **caractères de contrôle** qui déclenchent des
   signaux, `Ctrl-C` et `Ctrl-Z` au premier chef.
 
-Åkesson la décrit comme « un `sed(1)` primitif au niveau du noyau ». La
-formule est juste : c'est un filtre, placé entre le périphérique et le
+On peut la voir comme « un `sed(1)` primitif au niveau du noyau » : c'est un
+filtre, placé entre le périphérique et le
 processus, qui transforme le flux dans les deux sens.
 
 Il en découle un fait surprenant : **l'éditeur de ligne du terminal est dans
@@ -188,7 +188,7 @@ octets. Il tient ce qui n'est pas de l'octet : la gestion de **session**, le
 **contrôle des tâches** et la **génération des signaux**. La section *Session,
 groupes de processus, terminal de contrôle* décrit cette couche.
 
-Åkesson insiste sur un point : le pilote tty est un objet **passif**, tout
+Un point est à relever : le pilote tty est un objet **passif**, tout
 comme la discipline de ligne. Aucun des deux ne décide quoi que ce soit : ils
 tiennent un état que quelqu'un d'autre, en pratique le shell, doit mettre à
 jour explicitement. Le noyau ne devine pas quel programme est au premier
@@ -213,8 +213,8 @@ cat /proc/tty/ldiscs   # quelles disciplines de ligne sont disponibles
 ### La configuration : `termios`
 
 Toute cette configuration passe par l'appel système `ioctl(2)`, dont l'API
-spécifique aux tty est documentée dans `tty_ioctl(4)`. Åkesson la juge « non
-portable » et recommande de passer par les enveloppes POSIX décrites dans
+spécifique aux tty est documentée dans `tty_ioctl(4)`. Cette API n'est pas
+portable, et mieux vaut passer par les enveloppes POSIX décrites dans
 `termios(3)` (`tcgetattr()`, `tcsetattr()`). En ligne de commande,
 l'équivalent est `stty(1)`, qui est une interface directe à `termios`.
 
@@ -238,8 +238,7 @@ intr = ^C; quit = ^\; erase = ^?; kill = ^U; eof = ^D; ... susp = ^Z ...
   déclenchent une action au lieu d'être transmis. Ils sont
   **reconfigurables**, un par un.
 
-Åkesson qualifie l'ensemble de « tout mélangé dans un seau pour monsieur ».
-L'appréciation est juste, et quelques expériences le montrent :
+L'ensemble tient du fourre-tout, et quelques expériences le montrent :
 
 ```bash
 stty -F /dev/pts/3 rows 20      # redimensionne un AUTRE terminal
@@ -324,7 +323,7 @@ echo "ceci va dans le fichier" > journal.txt
 echo "ceci va à l'écran" > /dev/tty
 ```
 
-Åkesson juge ce sous-système « plutôt rigide ». Le nombre de consoles est
+Ce sous-système est plutôt rigide. Le nombre de consoles est
 fixé, leur émulation est figée dans le noyau, leurs capacités sont celles que
 le noyau implémente. D'où la troisième famille.
 
@@ -445,8 +444,8 @@ terminal à relayer, et n'en alloue donc pas à l'autre bout.
 
 Enfin, le même mécanisme s'empile. Un multiplexeur comme `tmux` ou `screen`
 tient lui-même les maîtres de plusieurs pseudo-terminaux, et tourne dans un
-pseudo-terminal. Åkesson note sobrement que les choses se compliquent encore
-quand on fait tourner des pseudo-terminaux dans des pseudo-terminaux, à la
+pseudo-terminal. Les choses se compliquent encore quand
+on fait tourner des pseudo-terminaux dans des pseudo-terminaux, à la
 manière de `screen(1)` ou de `ssh(1)`. C'est pourtant ce qui fait l'intérêt de
 `tmux` : la session distante survit à la déconnexion, parce que le pty qui
 porte le shell n'est pas celui que `ssh` a fermé.
@@ -708,11 +707,11 @@ se termine, et `yes`, qui écrit dans un tube désormais sans lecteur, reçoit
 `SIGTTOU` explique le réglage `tostop` essayé plus haut. Par défaut, un job
 d'arrière-plan peut écrire sur le terminal, d'où les sorties qui s'intercalent
 dans l'invite. Avec `stty tostop`, il est suspendu à sa première écriture.
-Åkesson s'interroge d'ailleurs sur l'intérêt de `SIGTTIN` et `SIGTTOU` plutôt
-que d'un blocage d'entrée-sortie ordinaire, et relève l'asymétrie : écrire sur
+On peut d'ailleurs s'interroger sur l'intérêt de `SIGTTIN` et `SIGTTOU` plutôt
+que d'un blocage d'entrée-sortie ordinaire, et relever l'asymétrie : écrire sur
 un terminal **arrêté par le contrôle de flux** bloque le processus, alors
-qu'écrire depuis un job **d'arrière-plan** produit un `SIGTTOU`. Son
-explication est que le pilote tty raisonne sur des jobs entiers, non sur des
+qu'écrire depuis un job **d'arrière-plan** produit un `SIGTTOU`.
+L'explication : le pilote tty raisonne sur des jobs entiers, non sur des
 processus individuels.
 
 Il conclut que les signaux sous Unix ne sont ni propres ni généraux : chaque
@@ -726,7 +725,7 @@ bloquante.
 
 ### Le trajet d'un `Ctrl-Z`, étape par étape
 
-Åkesson développe un exemple qui fait travailler ensemble toutes les pièces.
+Voici un exemple qui fait travailler ensemble toutes les pièces.
 Un éditeur plein écran est ouvert, une longue substitution est en cours, et on
 appuie sur `Ctrl-Z`.
 
