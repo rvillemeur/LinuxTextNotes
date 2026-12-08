@@ -6,6 +6,7 @@ I: box invis wid 2.2 "entrée" "\s-1une ligne à chaque cycle\s+1" at (0, 1.35)
 O: box invis wid 2.2 "sortie standard" at (0, -1.35)
 arrow from I.s to P.n "\s-1\f[CR]n N\f[R]\s+1 " rjust
 arrow from P.s to O.n "\s-1affichage en fin de cycle (sauf \f[CR]-n\f[R])\s+1  " rjust
+box invis wid 2.3 ht .1 with .e at last arrow.c - (0.05, 0)  # place de l'étiquette, pour le cadrage
 arrow from P.e + (0, 0.2) to H.w + (0, 0.2) "\s-1\f[CR]h H\f[R]\s+1" above
 arrow from H.w + (0, -0.2) to P.e + (0, -0.2) "\s-1\f[CR]g G\f[R]\s+1" below
 arrow dashed from (1.55, 0) to P.e + (0.15, 0)

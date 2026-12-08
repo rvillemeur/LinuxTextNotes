@@ -51,12 +51,13 @@ indique ce qui a été vérifié et ce qui reste à vérifier avant publication.
 - `chapitres/STRUCTURE.md` : ordre de lecture et conventions (les renvois se
   font par titre de section, jamais par numéro).
 - `couverture.groff`, `quatrieme-de-couverture.md` : la couverture et la
-  quatrième de couverture.
+  quatrième de couverture (hors du PDF intérieur, voir plus bas).
 - `bibliographie.ref`, `outils/index.txt` : les sources de la bibliographie et
   de l'index.
 - `outils/` : les scripts de composition, en Perl (`md2mom.pl`, `index.pl`,
-  `bibliographie.pl`, `quatrieme.pl`) et la préparation des polices
-  (`polices.sh`).
+  `bibliographie.pl`, `quatrieme.pl`), l'enchaînement (`compose.sh`), les
+  pages de titre et de copyright (`liminaires.mom`) et la préparation des
+  polices (`polices.sh`).
 - `THESE.md`, `RELECTURE.md`, `PROMPT.md` : notes de travail sur le point de
   vue du livre, la relecture et le brief initial.
 
@@ -67,6 +68,12 @@ chaque brouillon Markdown avec `outils/md2mom.pl`, les met bout à bout dans
 l'ordre de lecture et produit `livre.pdf`. Les figures passent par `pic`, les
 tableaux par `tbl`. Une première composition relève les pages de l'index, et
 `pdfmom` compose en deux passes pour placer la table des matières en tête.
+
+Le PDF est l'intérieur du livre, au format de l'impression à la demande :
+17 × 24 cm, marge intérieure de 2,3 cm et extérieure de 1,7 cm, parties,
+chapitres, bibliographie et index en page de droite, toutes les polices
+incorporées. La couverture se fournit à part à l'imprimeur, car la largeur
+du dos dépend du nombre de pages et du papier.
 
 Dépendances (noms de paquets Debian ou Ubuntu) :
 
@@ -90,4 +97,10 @@ PDF joint.
 
 ## Licence
 
-GNU Affero General Public License, version 3 (voir `LICENSE`).
+Le texte du livre, ses figures et sa couverture sont diffusés sous licence
+Creative Commons Attribution – Partage dans les mêmes conditions 4.0
+International (CC BY-SA 4.0, voir `LICENSE`).
+
+Les outils de composition (le dossier `outils/` et le `Makefile`) restent
+sous GNU Affero General Public License, version 3 (voir `outils/LICENSE`) :
+une licence Creative Commons ne convient pas à du logiciel.

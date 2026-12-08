@@ -8,7 +8,7 @@ define page {
     for i = 1 to $1 do { line from P.nw + (0.12, -0.12 - i*0.12) right pw - 0.24 }
   ] with .c at ($2, 0)
 }
-define trap { line dashed from $1.w + (0, $2) right pw; "\s-2\f[CR]pg@bottom\f[]\s+2" at $1.e + (0.05, $2) ljust }
+define trap { line dashed from $1.w + (0, $2) right pw; "\s-2\f[CR]pg@bottom\f[]\s+2" at $1.e + (0.05, $2) ljust; box invis wid .8 ht .05 with .w at $1.e + (0.05, $2) }
 # 1. état initial
 P1: page(11, 0)
 trap(P1, -ph/2 + 0.25)

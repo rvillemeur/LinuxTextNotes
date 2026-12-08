@@ -44,12 +44,32 @@ my $ENTETE = <<'FIN';
 .PARA_INDENT 0
 .PARA_SPACE .5v
 .HEADERS OFF
+.\" Saut vers une nouvelle page ; dans l'édition papier, vers une page de
+.\" droite (impaire), en laissant au besoin une page blanche.
+.de md*recto
+.  NEWPAGE
+..
 .HEADING_STYLE 1 SIZE +5 UNDERSCORE .6 6p SPACE_AFTER
 .\" Titres de niveau 3 hors de la table des matières : HD_TO_TOC est
 .\" remplacé le temps du titre par md*pop, qui ne fait que rendre
 .\" l'environnement que -mom a ouvert pour l'entrée.
 .de md*pop
 .  ev
+..
+.\" Filet sous un titre de niveau 1 sur deux lignes, que -mom ne sait pas
+.\" souligner : il prend la largeur de la plus longue (arguments 1 et 2).
+.de md*filet
+.  ev md*filet
+.  evc 0
+.  in 0
+.  nf
+.  ft B
+.  ps +5
+.  nr md*l \\w"\\$1"
+.  if \\w"\\$2">\\n[md*l] .nr md*l \\w"\\$2"
+\v'-27p'\D't .6p'\D'l \\n[md*l]u 0'
+.  ev
+.  sp -1v
 ..
 .START
 .nr md*hym \n[.hym]
@@ -58,7 +78,7 @@ FIN
 
 my ($CORPS, $PLOMB)      = (11, 4);   # taille et interligne du texte courant
 my ($CODE, $PLOMB_CODE)  = (8, 2);    # taille et interligne des blocs de code
-my $TABLEAU              = 10;        # taille des rangées de tableau
+my $TABLEAU              = 9;         # taille des rangées de tableau
 
 # Dans le code, l'apostrophe et l'accent grave restent droits : groff les
 # rendrait par les glyphes typographiques ’ et ‘ de la police.
@@ -216,6 +236,8 @@ our $ANCRE = 'ch';
 # Niveau de titre le plus bas qui entre dans la table des matières
 # (--tdm N ; l'avant-propos n'y met que son titre).
 our $TDM_MAX = 2;
+# Largeur de la ligne, en pouces : une figure plus large est réduite.
+our $LARGEUR = 15 / 2.54;
 my $titres = 0;
 sub figure {
     my ($legende, $chemin) = @_;
@@ -236,13 +258,28 @@ sub figure {
     close $tmp;
     my @sortie = `preconv -e utf8 $tmp | pic`;
     die "$0 : pic a échoué sur $source\n" if $?;
+    # Trop large : pic réduit le dessin (maxpswid), mais pas le texte, dont
+    # on réduit le corps dans la même proportion.
+    my $corps = 10;
+    # Les étiquettes posées hors des boîtes dépassent du dessin : on garde
+    # un demi-pouce de marge.
+    my $largeur = $LARGEUR - 0.5;
+    my ($l) = map { /^\.PS\s+\S+\s+([\d.]+)/ ? $1 : () } @sortie;
+    if (defined $l && $l > $largeur) {
+        $corps = sprintf '%.1f', 10 * $largeur / $l;
+        open $f, '>:encoding(UTF-8)', $tmp->filename or die;
+        print $f $pic =~ s/^(\.PS.*\n)/$1maxpswid = $largeur\n/mr;
+        close $f;
+        @sortie = `preconv -e utf8 $tmp | pic`;
+        die "$0 : pic a échoué sur $source\n" if $?;
+    }
     chomp @sortie;
     my @l;
     for (@sortie) {
         next if /^\.lf\b/ || /^\.do if !dP/;
         if (/^\.PS\s+(\S+)\s+(\S+)/) {
             push @l, '.br', '.sp .5v', ".ne $1+3v", '\\&', '.rs', '.sp -1v', ".in +(\\n[.l]u-$2)/2u",
-                     '.ps 10';
+                     ".ps $corps";
         } elsif (/^\.PE\b/) {
             push @l, '.ps', '.in', '.sp .4v', '.ps 10', '.ft I', '.ad c',
                      protege(enligne($legende, 'I', 1)), '.br', '.ad b', '.ft',
@@ -252,6 +289,52 @@ sub figure {
         }
     }
     return @l;
+}
+
+# Une ligne de code plus longue que la ligne de texte est coupée. Un
+# commentaire aligné (« commande   # commentaire ») se rapproche de la
+# commande, ou passe à la ligne suivante, à sa colonne si possible ; une
+# commande trop longue se coupe à la dernière espace et continue sur la
+# ligne suivante, en retrait, derrière une flèche ↪.
+sub coupe_code {
+    my ($ligne) = @_;
+    # Chasse de DejaVu Sans Mono : 0,602 cadratin.
+    my $max = int($LARGEUR * 72 / ($CODE * 0.602));
+    return $ligne if length $ligne <= $max;
+    if ($ligne =~ /^(.*?\S)(\s{2,})(# .*)$/) {
+        my ($commande, $blanc, $comm) = ($1, $2, $3);
+        return "$commande  $comm" if length("$commande  $comm") <= $max;
+        if (length $commande <= $max) {
+            my $col = length($commande) + length($blanc);
+            $col = $max - length $comm if $col + length $comm > $max;
+            $col = 0 if $col < 0;
+            return $commande, (' ' x $col) . $comm;
+        }
+    }
+    my ($retrait) = $ligne =~ /^(\s*)/;
+    my @l;
+    while (length $ligne > $max) {
+        my $p = rindex($ligne, ' ', $max);
+        $p = $max if $p <= length($retrait) + 4;
+        push @l, substr($ligne, 0, $p) =~ s/\s+$//r;
+        $ligne = "$retrait  ↪ " . substr($ligne, $p) =~ s/^\s+//r;
+    }
+    return @l, $ligne;
+}
+
+# Un titre plus long que la ligne se coupe en deux lignes, la première la
+# plus courte possible sans être plus courte que la seconde. Chasse moyenne
+# d'un caractère en Times gras : 8 points au niveau 1, 6,1 au niveau 2.
+sub deux_lignes {
+    my ($titre, $niveau) = @_;
+    return $titre if $niveau > 2;
+    my $max = int($LARGEUR * 72 / ($niveau == 1 ? 8 : 6.1));
+    return $titre if length $titre <= $max;
+    for my $p (grep { substr($titre, $_, 1) eq ' ' } 0 .. length($titre) - 1) {
+        my ($a, $b) = (substr($titre, 0, $p), substr($titre, $p + 1));
+        return ($a, $b) if length $a >= length $b;
+    }
+    return $titre;
 }
 
 # Découpe une rangée Markdown en cellules. Un « \| » reste un caractère.
@@ -281,13 +364,20 @@ sub tableau {
     for (@corps) { $n = @$_ if @$_ > $n }
     @aligne = ('l') x $n unless @aligne;
     push @aligne, 'l' while @aligne < $n;
-    # Seule la dernière colonne, élastique, reçoit des blocs T{ T}. Un <br>
-    # ailleurs ouvre une rangée de suite : un bloc T{ T} dans une colonne
-    # fixe fait déborder les calculs de tbl.
+    # Seule la colonne au texte le plus long, élastique, reçoit des blocs
+    # T{ T}. Un <br> ailleurs ouvre une rangée de suite : un bloc T{ T}
+    # dans une colonne fixe fait déborder les calculs de tbl.
+    my ($elastique, $plus_long) = ($n - 1, 0);
+    for my $i (0 .. $n - 1) {
+        for (@corps[1 .. $#corps]) {
+            my $l = length($_->[$i] // '');
+            ($elastique, $plus_long) = ($i, $l) if $l > $plus_long;
+        }
+    }
     my $cellule = sub {
-        my ($t, $derniere, $base) = @_;
+        my ($t, $elastique, $base) = @_;
         $t = protege(enligne($t, $base, $TABLEAU - $CODE));
-        return $derniere && length($t) > 30 ? "T{\n$t\nT}" : $t;
+        return $elastique && length($t) > 30 ? "T{\n$t\nT}" : $t;
     };
     my $rangees = sub {
         my ($r, $base) = @_;
@@ -296,13 +386,13 @@ sub tableau {
         for (@col) { $h = @$_ if @$_ > $h }
         return map {
             my $i = $_;
-            join "\t", map { $cellule->($col[$_][$i] // '', $_ == $n - 1, $base) } 0 .. $n - 1;
+            join "\t", map { $cellule->($col[$_][$i] // '', $_ == $elastique, $base) } 0 .. $n - 1;
         } 0 .. $h - 1;
     };
     my @f_tete = map { $_ eq 'l' ? 'lb' : "${_}b" } @aligne[0 .. $n - 1];
     my @f_corps = @aligne[0 .. $n - 1];
-    $f_tete[-1] .= 'x';
-    $f_corps[-1] .= 'x';
+    $f_tete[$elastique] .= 'x';
+    $f_corps[$elastique] .= 'x';
     # Le tbl de groff 1.23 rend .hym et .hys sans unité en sortie de bloc
     # T{ T} : les valeurs sont multipliées et le tableau suivant déborde. On
     # rétablit avant et après chaque tableau celles relevées au .START.
@@ -433,18 +523,17 @@ sub convertit {
             if ($s eq '') {
                 push @sortie, '.SP 0.5v';
             } else {
-                # Les tabulations deviennent des espaces : groff les
-                # rendrait par ses propres taquets, bien plus larges.
-                1 while $ligne =~ s/\t+/" " x (length($&) * 8 - length($`) % 8)/e;
                 # Les tabulations deviennent des espaces (taquets de 8) :
                 # groff les rendrait par ses propres taquets, bien plus larges.
                 1 while $ligne =~ s/\t+/' ' x (length($&) * 8 - length($`) % 8)/e;
-                (my $code = $ligne) =~ s/\\/\\e/g;
-                # Après une fin de phrase (« !! », « cd .. »), troff fond
-                # les espaces suivantes en une espace de phrase, que -mom
-                # met à zéro : un \& devant l'alignement le préserve.
-                $code =~ s/(?<=\S)(  +)/\\&$1/g;
-                push @sortie, '\\&' . code($code);
+                for (coupe_code($ligne)) {
+                    (my $code = $_) =~ s/\\/\\e/g;
+                    # Après une fin de phrase (« !! », « cd .. »), troff fond
+                    # les espaces suivantes en une espace de phrase, que -mom
+                    # met à zéro : un \& devant l'alignement le préserve.
+                    $code =~ s/(?<=\S)(  +)/\\&$1/g;
+                    push @sortie, '\\&' . code($code);
+                }
             }
             next;
         }
@@ -483,6 +572,17 @@ sub convertit {
                 push @sortie, '.rn HD_TO_TOC md*vrai', '.als HD_TO_TOC md*pop',
                               qq{.HEADING $niveau$nomme "$titre"},
                               '.rm HD_TO_TOC', '.rn md*vrai HD_TO_TOC';
+            } elsif ((my @lignes = deux_lignes($2 =~ s/\*\*//gr, $niveau)) == 2) {
+                # Titre trop long pour une ligne, que -mom ne coupe pas.
+                my @t = map { (my $t = enligne($_, 'P')) =~ tr/"/'/; $t } @lignes;
+                if ($niveau == 1) {
+                    push @sortie, '.HEADING_STYLE 1 NO_UNDERSCORE',
+                                  qq{.HEADING $niveau$nomme "$t[0]" "$t[1]"},
+                                  qq{.md*filet "$t[0]" "$t[1]"},
+                                  '.HEADING_STYLE 1 UNDERSCORE .6 6p';
+                } else {
+                    push @sortie, qq{.HEADING $niveau$nomme "$t[0]" "$t[1]"};
+                }
             } else {
                 push @sortie, qq{.HEADING $niveau$nomme "$titre"};
             }
@@ -524,15 +624,31 @@ sub convertit {
 }
 
 binmode STDERR, q{:encoding(UTF-8)};
-# --index : pose les marques d'index (voir charge_index).
-if (@ARGV && $ARGV[0] eq '--index') {
-    shift @ARGV;
+# Options, dans n'importe quel ordre :
+#   --index   pose les marques d'index (voir charge_index) ;
+#   --papier  édition imprimée, 17 × 24 cm, marges alternées (intérieure
+#             plus large), chaque partie et chapitre en page de droite ;
+#   --tdm N   niveau de titre le plus bas dans la table des matières.
+while (@ARGV && $ARGV[0] =~ /^--/) {
+  my $option = shift @ARGV;
+  if ($option eq '--index') {
     (my $outils = $0) =~ s{[^/]*$}{};
     charge_index($outils . 'index.txt');
-}
-if (@ARGV >= 2 && $ARGV[0] eq '--tdm') {
-    shift @ARGV;
+  } elsif ($option eq '--papier') {
+    # Après .PRINTSTYLE, qui rétablit sinon la largeur de page par défaut.
+    $ENTETE =~ s{^\.PAPER A4\n\.PAGE .*\n}{}m;
+    $LARGEUR = 13 / 2.54;
+    $ENTETE =~ s{^(\.PRINTSTYLE TYPESET\n)}{$1.PAGEWIDTH 17c\n.PAGELENGTH 24c\n.PAGE 17c 24c 2.3c 1.7c 2c 2.2c\n.RECTO_VERSO\n}m;
+    # md*decalage : parité du nombre de pages de la table des matières,
+    # que pdfmom insère ensuite après l'avant-propos (voir compose.sh).
+    $ENTETE =~ s{^\.  NEWPAGE$}{.  if (\\\\n%+\\\\n[md*decalage])%2 .BLANKPAGE 1\n.  NEWPAGE}m;
+    # -mom réémet le format de page à .START : on fixe celui de gropdf après.
+    $ENTETE =~ s{^\.START\n}{.START\n\\X'papersize=17c,24c'\\c\n}m;
+  } elsif ($option eq '--tdm') {
     $TDM_MAX = shift @ARGV;
+  } else {
+    die "$0 : option inconnue : $option\n";
+  }
 }
 if (@ARGV < 1 || @ARGV > 2) {
     print STDERR "usage : $0 [--index] entrée.md [sortie.mom]\n";

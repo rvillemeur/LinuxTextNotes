@@ -1,0 +1,54 @@
+.\" Pages liminaires, insérées par outils/compose.sh juste après .START :
+.\" page de titre, puis au verso les mentions légales. Sans numéro de page ;
+.\" l'avant-propos qui suit est numéroté à partir de i.
+.PAGINATE OFF
+.NO_TOC_ENTRY
+.sp 4c
+.CENTER
+.FT B
+.PT_SIZE 22
+.AUTOLEAD 8
+La ligne de commande
+.br
+et le terminal sous Linux
+.sp 1c
+.FT I
+.PT_SIZE 13
+.AUTOLEAD 4
+Un environnement de cinquante ans, toujours vivant
+.sp 3c
+.FT R
+.PT_SIZE 14
+Renaud de Villemeur
+.NEWPAGE
+.JUSTIFY
+.PT_SIZE 9
+.AUTOLEAD 3
+.FT R
+\&
+.br
+.sp 13c
+\[co] 2026 Renaud de Villemeur
+.sp 0.5v
+.LEFT
+Ce livre est diffusé sous licence Creative Commons Attribution \[en] Partage
+dans les mêmes conditions 4.0 International (CC BY-SA 4.0). Vous pouvez le
+copier, le diffuser et l'adapter, y compris à des fins commerciales, à
+condition de citer l'auteur et de diffuser vos adaptations sous la même
+licence. Texte de la licence\~:
+.br
+\f[CR]\s[-1]https://creativecommons.org/licenses/by-sa/4.0/deed.fr\s[+1]\f[R]
+.sp 0.5v
+Les outils qui composent ce livre (dossier \f[CR]\s[-1]outils/\s[+1]\f[R] des
+sources) restent sous licence GNU Affero General Public License, version 3.
+.sp 0.5v
+Composé avec groff et le paquet \-mom, en Times et DejaVu Sans Mono.
+.br
+Sources\~:
+\f[CR]\s[-1]https://github.com/rvillemeur/LinuxTextNotes\s[+1]\f[R]
+.PT_SIZE 11
+.AUTOLEAD 4
+.JUSTIFY
+.md*recto
+.PAGINATE
+.PAGENUMBER 1

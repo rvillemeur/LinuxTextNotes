@@ -633,7 +633,7 @@ viennent de ce qu'on utilise l'une en croyant écrire l'autre.
 
 | Dialecte | Où | Caractéristique |
 |---|---|---|
-| **BRE** (regex de base) | `grep`, `sed` par défaut | `+`, `?`, `|`, `()` doivent être échappés |
+| **BRE** (regex de base) | `grep`, `sed` par défaut | `+`, `?`, `\|`, `()` doivent être échappés |
 | **ERE** (regex étendue) | `grep -E`, `sed -E`, `awk` | les métacaractères sont actifs tels quels |
 | **PCRE** (à la Perl) | `grep -P`, `pcregrep` | `\d`, `\b`, groupes non capturants, lookahead |
 
@@ -674,7 +674,7 @@ qu'on ne peut pas exprimer en ERE.
 | `[a-z]` | plage, **dépendante de la locale** (voir la note) |
 | `*`, `+`, `?` | zéro ou plus, un ou plus, zéro ou un |
 | `{n}`, `{n,}`, `{n,m}` | répétition exacte, minimale, bornée |
-| `|` | alternative (ERE) |
+| `\|` | alternative (ERE) |
 | `(...)` | groupement et capture |
 | `\1`, `\2` | rappel du groupe capturé |
 | `\<`, `\>`, `\b` | limites de mot (GNU) |
