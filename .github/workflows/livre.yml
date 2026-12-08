@@ -23,8 +23,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends groff fontforge fonts-dejavu-core fonts-urw-base35
 
-      - name: Composer le livre
-        run: make livre
+      - name: Composer le livre et sa couverture
+        run: make livre couverture
 
       - name: Compter les pages
         run: |
@@ -39,6 +39,7 @@ jobs:
           path: |
             livre.pdf
             livre.log
+            couverture.pdf
           if-no-files-found: error
 
       - name: Créer une version
@@ -47,5 +48,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp livre.pdf "livre-${GITHUB_REF_NAME}.pdf"
-          gh release create "$GITHUB_REF_NAME" "livre-${GITHUB_REF_NAME}.pdf" \
+          cp couverture.pdf "couverture-${GITHUB_REF_NAME}.pdf"
+          gh release create "$GITHUB_REF_NAME" "livre-${GITHUB_REF_NAME}.pdf" "couverture-${GITHUB_REF_NAME}.pdf" \
             --title "$GITHUB_REF_NAME" --generate-notes

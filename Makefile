@@ -41,9 +41,9 @@ pages:
 # premier garde l'en-tête de md2mom.pl, les autres perdent tout ce qui
 # précède leur .START, et chacun commence sur une nouvelle page. pdfmom
 # compose en deux passes pour placer la table des matières après le premier
-# fichier, l'avant-propos (.TOC_AFTER_HERE). Le format est celui de
-# l'impression à la demande (17,8 × 25,4 cm, voir outils/compose.sh) ; la
-# couverture se fournit à part à l'imprimeur.
+# fichier, l'avant-propos. Le format est celui de l'impression à la demande
+# (17,8 × 25,4 cm, voir outils/compose.sh) ; la couverture se fournit à part
+# à l'imprimeur : make couverture.
 # Le code est composé en DejaVu Sans Mono (traits de boîte compris), avec
 # DejaVu Sans en secours pour les caractères absents : voir outils/polices.sh.
 livre: livre.pdf
@@ -60,8 +60,19 @@ LIVRE_DEPS = $(LIVRE_MD) outils/md2mom.pl outils/index.pl outils/index.txt \
 livre.pdf: $(LIVRE_DEPS)
 	outils/compose.sh $@ $(LIVRE_MD)
 
+# Couverture complète pour Lulu (quatrième, dos, première, fond perdu) : la
+# largeur du dos dépend du nombre de pages du livre composé.
+couverture: couverture.pdf
+
+couverture.pdf: livre.pdf outils/couverture.pl quatrieme-de-couverture.md $(POLICES)
+	@n=`perl -ne '$$n++ while m{/Type\s*/Page\b(?!s)}g; END { print $$n }' livre.pdf`; \
+	outils/couverture.pl $$n quatrieme-de-couverture.md > .livre/couverture.groff; \
+	papier=`sed -n '1s/.* papier //p' .livre/couverture.groff`; \
+	echo "couverture pour $$n pages, format $$papier (hauteur, largeur)"; \
+	preconv -e utf8 .livre/couverture.groff | groff -Tpdf -F polices -P-e -P-p$$papier > $@
+
 clean:
-	rm -f $(PDF) groff.log livre.pdf livre.log
+	rm -f $(PDF) groff.log livre.pdf livre.log couverture.pdf
 	rm -rf .pages .livre polices
 
-.PHONY: all watch clean pages livre
+.PHONY: all watch clean pages livre couverture

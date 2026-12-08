@@ -46,8 +46,8 @@ Composé avec groff et le paquet \-mom, en Times et DejaVu Sans Mono.
 .br
 Sources\~:
 \f[CR]\s[-1]https://github.com/rvillemeur/LinuxTextNotes\s[+1]\f[R]
-.PT_SIZE 11
-.AUTOLEAD 4
+.PT_SIZE 10.5
+.AUTOLEAD 3
 .JUSTIFY
 .NEWPAGE
 .PAGINATE

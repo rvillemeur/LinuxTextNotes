@@ -28,15 +28,16 @@ use warnings;
 use utf8;
 use feature 'unicode_strings';
 
-# Géométrie de CLAUDE.md : A4, marges 30 mm haut/bas et 25 mm gauche/droite,
-# corps 11 pt, interligne 15 pt (11 + AUTOLEAD 4).
+# Géométrie de base (A4) ; --papier la remplace par le format du livre.
+# Corps 10,5 pt, interligne 13,5 pt (10,5 + AUTOLEAD 3), donnés après
+# .PRINTSTYLE, qui sinon impose ses 12,5 pt.
 my $ENTETE = <<'FIN';
 .PAPER A4
 .PAGE 21c 29.7c 3c 3c 2.5c 2.5c
-.FAMILY T
-.PT_SIZE 11
-.AUTOLEAD 4
 .PRINTSTYLE TYPESET
+.FAMILY T
+.PT_SIZE 10.5
+.AUTOLEAD 3
 .QUOTE_INDENT 1
 .BLOCKQUOTE_AUTOLEAD 3
 .BLOCKQUOTE_QUAD JUSTIFY
@@ -76,7 +77,7 @@ my $ENTETE = <<'FIN';
 .nr md*hys \n[.hys]
 FIN
 
-my ($CORPS, $PLOMB)      = (11, 4);   # taille et interligne du texte courant
+my ($CORPS, $PLOMB)      = (10.5, 3);   # taille et interligne du texte courant
 my ($CODE, $PLOMB_CODE)  = (8, 2);    # taille et interligne des blocs de code
 my $TABLEAU              = 9;         # taille des rangées de tableau
 
@@ -409,7 +410,14 @@ sub tableau {
     # Un tableau court ne se coupe pas : .ne réserve sa hauteur (rangées,
     # filets, marge pour les cellules sur deux lignes) avant .TS. Au-delà
     # d'une vingtaine de rangées, il passe la page avec son en-tête.
-    my $rangs = grep { !/^[._]/ } @t[6 .. $#t];
+    # Les lignes d'un bloc T{ T} appartiennent à la rangée qui l'ouvre,
+    # comptée pour deux : son texte peut passer sur deux lignes.
+    my ($rangs, $bloc) = (0, 0);
+    for (@t[8 .. $#t]) {
+        if ($bloc) { $bloc = 0 if /^T\}/; next }
+        $rangs++ unless /^[._]/;
+        ($bloc, $rangs) = (1, $rangs + 1) if /T\{$/;
+    }
     splice @t, 5, 0, '.ne ' . ($rangs + 3) . 'v' if $rangs <= 20;
     push @t, '_', '.TE', '.hym \\n[md*hym]u', '.hys \\n[md*hys]u',
              ".PT_SIZE $CORPS", ".AUTOLEAD $PLOMB", '.SP 0.5v';
@@ -443,14 +451,28 @@ sub convertit {
         return unless @tableau;
         my @t = tableau(@tableau);
         # Une phrase qui annonce le tableau (« … : ») reste avec lui : la
-        # réservation .ne remonte avant son paragraphe.
+        # réservation .ne remonte avant son paragraphe, et avant le titre
+        # qui précède directement le paragraphe ou le tableau, pour que ce
+        # titre ne reste pas seul en bas de page.
         my ($ne) = grep { $t[$_] =~ /^\.ne \d+v$/ } 0 .. $#t;
+        return push(@sortie, @t), @tableau = () unless defined $ne;
+        my ($n) = $t[$ne] =~ /(\d+)/;
+        my $at = @sortie;
         my ($pp) = grep { $sortie[$_] eq '.PP' } reverse 0 .. $#sortie;
-        if (defined $ne && defined $pp && $pp >= $#sortie - 12
+        if (defined $pp && $pp >= $#sortie - 12
             && $sortie[-1] =~ /:\s*$/
             && !grep { /^\.(?!tm1|nr md\*ix)/ } @sortie[$pp + 1 .. $#sortie]) {
-            my ($n) = $t[$ne] =~ /(\d+)/;
-            splice @sortie, $pp, 0, '.ne ' . ($n + 3) . 'v';
+            ($at, $n) = ($pp, $n + 3);
+        }
+        my $i = $at;
+        $i-- while $i > 0 && $sortie[$i - 1] =~ /^\.(?:tm1|nr md\*ix|rm HD_TO_TOC|rn md\*vrai)/;
+        if ($i > 0 && $sortie[$i - 1] =~ /^\.HEADING /) {
+            $i--;
+            $i-- while $i > 0 && $sortie[$i - 1] =~ /^\.(?:rn HD_TO_TOC|als HD_TO_TOC|ne )/;
+            ($at, $n) = ($i, $n + 4);
+        }
+        if ($at < @sortie) {
+            splice @sortie, $at, 0, ".ne ${n}v";
             splice @t, $ne, 1;
         }
         push @sortie, @t;
@@ -571,6 +593,23 @@ sub convertit {
             # de gras dans un titre, déjà gras.
             (my $titre = enligne($2 =~ s/\*\*//gr, 'P')) =~ tr/"/'/;
             my $nomme = $niveau == 1 ? ' NAMED ' . $ANCRE . ($titres++ ? $titres : '') : '';
+            # Un titre de section ne reste pas seul en bas de page : il
+            # passe à la suivante s'il n'a pas la place de deux lignes après.
+            # Si le titre précédent n'est suivi que d'une phrase courte, la
+            # réservation de ce titre-là grandit pour garder les deux.
+            if ($niveau > 1) {
+                my ($k) = grep { $sortie[$_] =~ /^\.ne \d+v$/ } reverse 0 .. $#sortie;
+                my @apres = defined $k ? @sortie[$k + 1 .. $#sortie] : ();
+                my @textes = grep { !/^\./ } @apres;
+                if (defined $k && $k >= $#sortie - 14 && grep({ /^\.HEADING / } @apres)
+                    && @textes <= 1 && length(join '', @textes) < 200
+                    && !grep { /^\.(?!HEADING|PP|tm1|nr md\*ix|rn |als |rm HD_TO_TOC)/ } @apres) {
+                    my ($n) = $sortie[$k] =~ /(\d+)/;
+                    $sortie[$k] = '.ne ' . ($n + 6) . 'v';
+                } else {
+                    push @sortie, '.ne 7v';
+                }
+            }
             if ($niveau > $TDM_MAX) {
                 push @sortie, '.rn HD_TO_TOC md*vrai', '.als HD_TO_TOC md*pop',
                               qq{.HEADING $niveau$nomme "$titre"},

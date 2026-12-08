@@ -50,12 +50,12 @@ indique ce qui a été vérifié et ce qui reste à vérifier avant publication.
   sont des notes de travail qui n'entrent pas dans le livre.
 - `chapitres/STRUCTURE.md` : ordre de lecture et conventions (les renvois se
   font par titre de section, jamais par numéro).
-- `couverture.groff`, `quatrieme-de-couverture.md` : la couverture et la
-  quatrième de couverture (hors du PDF intérieur, voir plus bas).
+- `quatrieme-de-couverture.md` : le texte de la quatrième de couverture,
+  composée avec la couverture par `outils/couverture.pl` (voir plus bas).
 - `bibliographie.ref`, `outils/index.txt` : les sources de la bibliographie et
   de l'index.
 - `outils/` : les scripts de composition, en Perl (`md2mom.pl`, `index.pl`,
-  `bibliographie.pl`, `quatrieme.pl`), l'enchaînement (`compose.sh`), les
+  `bibliographie.pl`, `couverture.pl`), l'enchaînement (`compose.sh`), les
   pages de titre et de copyright (`liminaires.mom`) et la préparation des
   polices (`polices.sh`).
 - `THESE.md`, `RELECTURE.md`, `PROMPT.md` : notes de travail sur le point de
@@ -73,8 +73,10 @@ Le PDF est l'intérieur du livre, au format de l'impression à la demande :
 17,8 × 25,4 cm (format « Executive » de Lulu), marge intérieure de 2,6 cm et
 extérieure de 1,7 cm, parties,
 chapitres, bibliographie et index en page de droite, toutes les polices
-incorporées. La couverture se fournit à part à l'imprimeur, car la largeur
-du dos dépend du nombre de pages et du papier.
+incorporées. La couverture se fournit à part à l'imprimeur : `make
+couverture` produit `couverture.pdf` d'un seul tenant (quatrième, dos,
+première, 3,175 mm de fond perdu), avec un dos de pages / 444 + 0,06 pouce,
+la largeur que donne Lulu pour un livre broché en papier standard.
 
 Dépendances (noms de paquets Debian ou Ubuntu) :
 
@@ -87,8 +89,9 @@ composé en DejaVu Sans Mono, avec DejaVu Sans en secours pour les caractères
 absents.
 
 ```bash
-make livre    # compose livre.pdf ; les avertissements vont dans livre.log
-make pages    # nombre approximatif de pages par chapitre
+make livre       # compose livre.pdf ; les avertissements vont dans livre.log
+make couverture  # compose couverture.pdf, d'après le nombre de pages de livre.pdf
+make pages       # nombre approximatif de pages par chapitre
 make clean
 ```
 

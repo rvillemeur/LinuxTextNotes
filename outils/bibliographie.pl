@@ -103,4 +103,4 @@ FIN
 for my $f (sort { cle($a) cmp cle($b) } @fiches) {
     print ".sp 0.35v\n.ti -2m\n", fiche($f), "\n.br\n";
 }
-print ".in 0\n.PT_SIZE 11\n.AUTOLEAD 4\n.HY\n.QUAD JUSTIFY\n";
+print ".in 0\n.PT_SIZE 10.5\n.AUTOLEAD 3\n.HY\n.QUAD JUSTIFY\n";
