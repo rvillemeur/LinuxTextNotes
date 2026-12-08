@@ -161,12 +161,14 @@ dans le même ordre. Cet ordre explique la plupart des comportements de bash
 qui semblent inexplicables, comme une variable vide qui fait disparaître un
 argument, ou un `*` transmis tel quel à la commande.
 
-**Le mode d'exécution change ce qui compte.** Certaines responsabilités
-n'existent que devant un clavier (l'historique, la complétion, le contrôle des
-tâches), d'autres ne servent vraiment que dans un script (l'orchestration, les
-`trap`), et les plus importantes servent dans les deux cas. Un script qui
-échoue en production alors qu'il fonctionnait à l'invite a presque toujours
-buté sur l'une de ces différences.
+**Le mode d'exécution (interactif ou batch) change ce qui est accessible.**
+En mode interactif, devant un clavier, bash offre l'historique, la
+complétion et le contrôle des tâches ; un script n'en dispose pas. À
+l'inverse, l'orchestration et les `trap` ne prennent leur sens que dans un
+script. Les étapes de la phase 3 servent dans les deux modes. Un script qui
+fonctionnait à l'invite et échoue en production a presque toujours buté sur
+l'une de ces différences : un alias ou une variable définis dans `.bashrc`,
+par exemple, que bash ne lit pas quand il exécute un script.
 
 > **Note de production.** L'illustration est dessinée en `pic` : la source est
 > `assets/responsabilites-bash.pic`, et `assets/responsabilites-bash.png` n'en
