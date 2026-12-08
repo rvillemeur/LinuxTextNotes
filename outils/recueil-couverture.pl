@@ -61,33 +61,32 @@ FIN
 my $h1 = "\\h'" . p($x_premiere) . "'";
 print vpos(3.2 * $cm), "\n.ft CR\n.ps 11\n.vs 17p\n.gcolor gris\n";
 print "${h1}\$ ls ~/documents-d-origine\n.gcolor ambre\n";
-print "$h1$_\n" for 'vi-intro.pdf   trofftut.pdf', 'troff.pdf  eqn.pdf  grap.pdf', 'pic.pdf    tbl.pdf';
+print "$h1$_\n" for 'sh-intro.pdf  vi-intro.pdf', 'curses-intro.pdf  troff.pdf', 'trofftut.pdf  eqn.pdf', 'grap.pdf  pic.pdf  tbl.pdf';
 print ".gcolor gris\n${h1}\$ $curseur\n";
 print vpos(10 * $cm), "\n.ft CB\n.ps 34\n.vs 41p\n.gcolor blanc\n";
 print "$h1$_\n" for 'Documents', "d'origine";
 print ".sp 0.8c\n.ft CR\n.ps 12\n${h1}\\m[violet]\\D'l 2.6c 0'\\m[]\n.sp 0.5c\n.gcolor sous\n";
-print "${h1}vi, troff, eqn, grap, pic, tbl\n";
+print "${h1}sh, vi, curses, troff, eqn, grap, pic, tbl\n";
 print vpos($h - 2.8 * $cm), "\n.ps 12\n.gcolor blanc\n${h1}Berkeley \\[md] Bell Labs\n";
 
 # Quatrième de couverture : la liste des documents.
 my $h4 = "\\h'" . p($x_quatrieme) . "'";
 print vpos(2.8 * $cm), "\n.ft CB\n.ps 14\n.vs 21p\n.gcolor blanc\n";
 print "${h4}Documents d'origine\n.sp 0.3c\n.ft CR\n.ps 10\n.gcolor sous\n";
-print "${h4}vi, troff, eqn, grap, pic, tbl\n";
+print "${h4}sh, vi, curses, troff, eqn, grap, pic, tbl\n";
 print ".sp 0.4c\n${h4}\\m[violet]\\D'l 2.6c 0'\\m[]\n.sp 0.9c\n";
 print ".po ", p($x_quatrieme), "\n.ll ", p($ligne), "\n.fi\n.ad l\n.hy 0\n";
 print ".ft CR\n.ps 9.5\n.vs 15p\n.gcolor blanc\n";
 print <<'FIN';
-Sept documents de référence, réunis pour être lus sur papier\~:
-l'introduction à vi écrite à Berkeley, le tutoriel et le manuel de troff,
-puis les manuels des préprocesseurs eqn, grap, pic et tbl, écrits aux Bell
-Labs. Les pages d'origine sont reproduites telles quelles.
+Neuf documents de référence, réunis pour être lus sur papier\~: le shell
+de Bourne, troff et ses préprocesseurs eqn, grap, pic et tbl, écrits aux
+Bell Labs\~; vi et curses, écrits à Berkeley.
 .sp 0.6c
 FIN
 for my $d (@docs) {
     my (undef, undef, $titre, $auteurs, $date) = @$d;
     print ".gcolor blanc\n", g($titre), "\n.br\n.ps 8.5\n.gcolor sous\n",
-        g($auteurs), " \\[em] ", g($date), "\n.br\n.ps 9.5\n.sp 0.3c\n";
+        g($auteurs), " \\[em] ", g($date), "\n.br\n.ps 9.5\n.sp 0.2c\n";
 }
 print ".sp 0.4c\n.gcolor ambre\nRecueil personnel, hors commerce.\n.br\n";
 print ".nf\n.po 0\n.ll ", p($largeur), "\n";
@@ -101,6 +100,6 @@ if ($pages > 80) {
     print vpos($h - 2.2 * $cm), "\n.ft CB\n.ps 10\n.gcolor blanc\n";
     print "$x$tourne", "Documents d'origine", "$fin\n";
     print ".ft CR\n.ps 9\n.gcolor sous\n";
-    print vpos(2.2 * $cm + 6 * $cm), "\n";
-    print "$x$tourne", 'vi, troff, eqn, grap, pic, tbl', "$fin\n";
+    print vpos(2.2 * $cm + 8.5 * $cm), "\n";
+    print "$x$tourne", 'sh, vi, curses, troff, eqn, grap, pic, tbl', "$fin\n";
 }

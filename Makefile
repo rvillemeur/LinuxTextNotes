@@ -71,7 +71,7 @@ couverture.pdf: livre.pdf outils/couverture.pl quatrieme-de-couverture.md $(POLI
 	echo "couverture pour $$n pages, format $$papier (hauteur, largeur)"; \
 	preconv -e utf8 .livre/couverture.groff | groff -Tpdf -F polices -P-e -P-p$$papier > $@
 
-# Recueil des documents d'origine (vi, troff, eqn, grap, pic, tbl), au
+# Recueil des documents d'origine (sh, vi, curses, troff, eqn, grap, pic, tbl), au
 # format du livre, pour un tirage personnel chez Lulu : intérieur et
 # couverture. Ces documents ne sont pas sous licence libre : le recueil
 # n'est ni publié ni compilé par l'intégration continue. Liste et ordre :

@@ -1,6 +1,6 @@
 #!/usr/bin/env perl
 # Réunit en un seul volume imprimable les documents d'origine cités dans le
-# livre (vi, troff, eqn, grap, pic, tbl), au format du livre : Executive,
+# livre (sh, vi, curses, troff, eqn, grap, pic, tbl), au format du livre : Executive,
 # 17,8 × 25,4 cm, pour l'impression à la demande chez Lulu.
 #
 # Les documents sont listés dans outils/recueil.txt, dans l'ordre du
@@ -92,7 +92,7 @@ Documents d'origine
 .ps 14
 .vs 18p
 .ft I
-vi, troff, eqn, grap, pic, tbl
+sh, vi, curses, troff, eqn, grap, pic, tbl
 .sp 4c
 .ft R
 .ps 12
@@ -112,7 +112,9 @@ ses éditeurs (University of California, Berkeley\~; AT&T Bell Laboratories)
 ou de leurs ayants droit. Ce recueil n'est pas destiné à la diffusion.
 .sp 0.5v
 Les pages d'origine sont reproduites telles quelles, réduites au format
-17,8\~\[mu]\~25,4\~cm. Elles gardent leur propre numérotation\~; celle du
+17,8\~\[mu]\~25,4\~cm. Les introductions au shell et à curses, dont il
+n'existe pas de PDF d'origine, sont recomposées avec groff à partir de
+leurs sources troff (Unix V7 et 4.3BSD). Chaque document garde sa propre numérotation\~; celle du
 recueil figure en bas de page, côté extérieur.
 .sp 0.5v
 Assemblé avec groff, Ghostscript et Perl\~: \f[CR]make recueil\f[R].
@@ -190,7 +192,7 @@ open $f, '>', "$d/signets.ps" or die;
 printf $f "[ /Title %s /Page %d /OUT pdfmark\n", ps_texte('Sommaire'), 3;
 printf $f "[ /Title %s /Page %d /OUT pdfmark\n", ps_texte($_->{titre}), $_->{debut} for @docs;
 printf $f "[ /Title %s /Subject %s /Creator (make recueil) /DOCINFO pdfmark\n",
-    ps_texte("Documents d'origine"), ps_texte('vi, troff, eqn, grap, pic, tbl');
+    ps_texte("Documents d'origine"), ps_texte('sh, vi, curses, troff, eqn, grap, pic, tbl');
 print $f "[ /PageMode /UseOutlines /DOCVIEW pdfmark\n";
 close $f;
 

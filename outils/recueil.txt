@@ -7,7 +7,11 @@
 #   gs -q -dNOPAUSE -dBATCH -sDEVICE=bbox fichier.pdf
 # et pdftotext -bbox (pour écarter les traits de coupe de trofftut.pdf),
 # puis élargi de 3 points. Ce qui dépasse du cadre n'est pas imprimé.
+# sh-intro.pdf et curses-intro.pdf sont recomposés depuis les sources troff
+# d'origine : voir le LISEZMOI.md de leur répertoire.
+chapitres/01-bash/bash/reference/sh-intro.pdf	69 56 544 754	An Introduction to the UNIX Shell	Stephen R. Bourne	Bell Labs, Unix V7, 1978	shell
 chapitres/03-terminal/parking_lot/vim/reference/vi-intro.pdf	66 42 505 754	An Introduction to Display Editing with Vi	William Joy, Mark Horton	Berkeley, édition 4.4BSD	vi
+chapitres/03-terminal/tty/reference/curses-intro.pdf	69 64 544 742	Screen Updating and Cursor Movement Optimization	Kenneth C. R. C. Arnold	Berkeley, révision 4.3BSD de 1986	curses
 chapitres/04-groff/groff/references/trofftut.pdf	69 57 543 751	A TROFF Tutorial	Brian W. Kernighan	Bell Labs, 1978	troff : tutoriel
 chapitres/04-groff/groff/references/troff user manual.pdf	66 106 532 804	Troff User’s Manual	Joseph F. Ossanna, Brian W. Kernighan	Bell Labs, révision de 1992	troff : manuel
 chapitres/04-groff/groff/references/eqn.pdf	69 57 508 754	Typesetting Mathematics — User’s Guide	Brian W. Kernighan, Lorinda L. Cherry	Bell Labs, 1978	eqn
