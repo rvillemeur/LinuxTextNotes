@@ -1,0 +1,16 @@
+# Documents d'origine réunis par « make recueil » (outils/recueil.pl), dans
+# l'ordre du recueil. Une ligne par document, champs séparés par des
+# tabulations :
+#   fichier  cadre  titre  auteurs  date  signet
+# Le cadre (x0 y0 x1 y1, en points PostScript) entoure ce qui est imprimé
+# sur toutes les pages de l'original, marges exclues ; il a été mesuré avec
+#   gs -q -dNOPAUSE -dBATCH -sDEVICE=bbox fichier.pdf
+# et pdftotext -bbox (pour écarter les traits de coupe de trofftut.pdf),
+# puis élargi de 3 points. Ce qui dépasse du cadre n'est pas imprimé.
+chapitres/03-terminal/parking_lot/vim/reference/vi-intro.pdf	66 42 505 754	An Introduction to Display Editing with Vi	William Joy, Mark Horton	Berkeley, édition 4.4BSD	vi
+chapitres/04-groff/groff/references/trofftut.pdf	69 57 543 751	A TROFF Tutorial	Brian W. Kernighan	Bell Labs, 1978	troff : tutoriel
+chapitres/04-groff/groff/references/troff user manual.pdf	66 106 532 804	Troff User’s Manual	Joseph F. Ossanna, Brian W. Kernighan	Bell Labs, révision de 1992	troff : manuel
+chapitres/04-groff/groff/references/eqn.pdf	69 57 508 754	Typesetting Mathematics — User’s Guide	Brian W. Kernighan, Lorinda L. Cherry	Bell Labs, 1978	eqn
+chapitres/04-groff/groff/references/grap.pdf	68 57 522 754	GRAP — A Language for Typesetting Graphs	Jon L. Bentley, Brian W. Kernighan	Bell Labs, 1984	grap
+chapitres/04-groff/groff/references/pic.pdf	69 55 544 754	PIC — A Graphics Language for Typesetting	Brian W. Kernighan	Bell Labs, révision de 1991	pic
+chapitres/04-groff/groff/references/tbl.pdf	69 31 558 754	Tbl — A Program to Format Tables	Lorinda L. Cherry, Michael E. Lesk	Bell Labs, révision AT&T	tbl
