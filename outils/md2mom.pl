@@ -99,6 +99,9 @@ sub enligne {
     $base //= 'R';
     $ecart //= $CORPS - $CODE;
     $t =~ s/\\/\\e/g;
+    # Une adresse <https://...> peut se couper après une barre ou un point :
+    # entière, elle empêche de justifier sa ligne.
+    $t =~ s{<(https?://[^>\s]+)>}{'<' . ($1 =~ s{(?<=[/.])(?=[^/])}{\\:}gr) . '>'}ge;
     $t =~ s/<\/?kbd>//gi;
     # Le code d'abord, mis de côté : un * dans `*.log` n'est pas une emphase.
     my @codes;
@@ -324,11 +327,11 @@ sub coupe_code {
 
 # Un titre plus long que la ligne se coupe en deux lignes, la première la
 # plus courte possible sans être plus courte que la seconde. Chasse moyenne
-# d'un caractère en Times gras : 8 points au niveau 1, 6,1 au niveau 2.
+# d'un caractère en Times gras : 8 points au niveau 1, 6,3 au niveau 2.
 sub deux_lignes {
     my ($titre, $niveau) = @_;
     return $titre if $niveau > 2;
-    my $max = int($LARGEUR * 72 / ($niveau == 1 ? 8 : 6.1));
+    my $max = int($LARGEUR * 72 / ($niveau == 1 ? 8 : 6.3));
     return $titre if length $titre <= $max;
     for my $p (grep { substr($titre, $_, 1) eq ' ' } 0 .. length($titre) - 1) {
         my ($a, $b) = (substr($titre, 0, $p), substr($titre, $p + 1));
@@ -626,8 +629,8 @@ sub convertit {
 binmode STDERR, q{:encoding(UTF-8)};
 # Options, dans n'importe quel ordre :
 #   --index   pose les marques d'index (voir charge_index) ;
-#   --papier  édition imprimée, 17 × 24 cm, marges alternées (intérieure
-#             plus large), chaque partie et chapitre en page de droite ;
+#   --papier  édition imprimée, 17,8 × 25,4 cm (Executive), marges
+#             alternées (intérieure plus large), chaque partie et chapitre en page de droite ;
 #   --tdm N   niveau de titre le plus bas dans la table des matières.
 while (@ARGV && $ARGV[0] =~ /^--/) {
   my $option = shift @ARGV;
@@ -637,13 +640,23 @@ while (@ARGV && $ARGV[0] =~ /^--/) {
   } elsif ($option eq '--papier') {
     # Après .PRINTSTYLE, qui rétablit sinon la largeur de page par défaut.
     $ENTETE =~ s{^\.PAPER A4\n\.PAGE .*\n}{}m;
-    $LARGEUR = 13 / 2.54;
-    $ENTETE =~ s{^(\.PRINTSTYLE TYPESET\n)}{$1.PAGEWIDTH 17c\n.PAGELENGTH 24c\n.PAGE 17c 24c 2.3c 1.7c 2c 2.2c\n.RECTO_VERSO\n}m;
+    $LARGEUR = 13.5 / 2.54;
+    $ENTETE =~ s{^(\.PRINTSTYLE TYPESET\n)}{$1.PAGEWIDTH 17.8c\n.PAGELENGTH 25.4c\n.PAGE 17.8c 25.4c 2.6c 1.7c 2c 2.2c\n.RECTO_VERSO\n}m;
     # md*decalage : parité du nombre de pages de la table des matières,
     # que pdfmom insère ensuite après l'avant-propos (voir compose.sh).
-    $ENTETE =~ s{^\.  NEWPAGE$}{.  if (\\\\n%+\\\\n[md*decalage])%2 .BLANKPAGE 1\n.  NEWPAGE}m;
+    # Si la page en cours est encore vide (le texte précédent a fini en bas
+    # de page), c'est la parité de la page précédente qui compte.
+    $ENTETE =~ s{^\.  NEWPAGE$}{.  br
+.  ie \\\\n[nl]>\\\\n[#T_MARGIN] \\\\{\\\\
+.    if (\\\\n%+\\\\n[md*decalage])%2 .BLANKPAGE 1
+.    NEWPAGE
+.  \\\\}
+.  el .if !(\\\\n%+\\\\n[md*decalage])%2 \\\\{\\\\
+\\\\&
+.    NEWPAGE
+.  \\\\}}m;
     # -mom réémet le format de page à .START : on fixe celui de gropdf après.
-    $ENTETE =~ s{^\.START\n}{.START\n\\X'papersize=17c,24c'\\c\n}m;
+    $ENTETE =~ s{^\.START\n}{.START\n\\X'papersize=17.8c,25.4c'\\c\n}m;
   } elsif ($option eq '--tdm') {
     $TDM_MAX = shift @ARGV;
   } else {

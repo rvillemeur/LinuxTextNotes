@@ -70,7 +70,8 @@ tableaux par `tbl`. Une première composition relève les pages de l'index, et
 `pdfmom` compose en deux passes pour placer la table des matières en tête.
 
 Le PDF est l'intérieur du livre, au format de l'impression à la demande :
-17 × 24 cm, marge intérieure de 2,3 cm et extérieure de 1,7 cm, parties,
+17,8 × 25,4 cm (format « Executive » de Lulu), marge intérieure de 2,6 cm et
+extérieure de 1,7 cm, parties,
 chapitres, bibliographie et index en page de droite, toutes les polices
 incorporées. La couverture se fournit à part à l'imprimeur, car la largeur
 du dos dépend du nombre de pages et du papier.

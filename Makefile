@@ -42,7 +42,7 @@ pages:
 # précède leur .START, et chacun commence sur une nouvelle page. pdfmom
 # compose en deux passes pour placer la table des matières après le premier
 # fichier, l'avant-propos (.TOC_AFTER_HERE). Le format est celui de
-# l'impression à la demande (17 × 24 cm, voir outils/compose.sh) ; la
+# l'impression à la demande (17,8 × 25,4 cm, voir outils/compose.sh) ; la
 # couverture se fournit à part à l'imprimeur.
 # Le code est composé en DejaVu Sans Mono (traits de boîte compris), avec
 # DejaVu Sans en secours pour les caractères absents : voir outils/polices.sh.
