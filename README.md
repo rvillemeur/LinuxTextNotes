@@ -70,7 +70,9 @@ tableaux par `tbl`. Une première composition relève les pages de l'index, et
 `pdfmom` compose en deux passes pour placer la table des matières en tête.
 Ensuite `outils/veuves.pl` repère dans le PDF les dernières lignes de
 paragraphe restées seules en haut de page, avance le saut de page d'une ou
-deux lignes dans le source, et le livre est recomposé.
+deux lignes dans le source, et le livre est recomposé. Enfin `outils/signets.pl`
+retouche les signets du PDF : caractères hors latin-1, et table des matières
+rangée à sa place, avant la partie I.
 
 Le PDF est l'intérieur du livre, au format de l'impression à la demande :
 17,8 × 25,4 cm (format « Executive » de Lulu), marge intérieure de 2,6 cm et

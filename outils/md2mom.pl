@@ -72,6 +72,30 @@ my $ENTETE = <<'FIN';
 .  ev
 .  sp -1v
 ..
+.\" Signets du PDF. -mom les tire du texte du titre, échappements compris
+.\" (\~ y paraît tel quel), et décale tout d'un niveau sous un signet vide.
+.\" md2mom pose avant chaque titre md*signet (texte propre) et
+.\" md*signet-niv (partie 1, chapitre 2, section 3…). Sans eux, le niveau
+.\" demandé perd le décalage ; un signet sans texte est omis.
+.de PDF_BOOKMARK
+.  ds md*bm-nm
+.  if '\\$1'NAMED' \{\
+.    ds md*bm-nm -T \\$2
+.    shift 2
+.  \}
+.  nr md*bm-niv \\$1-1>?1
+.  shift
+.  ds md*bm-tx \\$*
+.  if d md*signet \{\
+.    ds md*bm-tx \\*[md*signet]
+.    nr md*bm-niv \\n[md*signet-niv]
+.    rm md*signet
+.  \}
+.  \" START pose un signet vide (\\|) pour le titre du document.
+.  if '\\*[md*bm-tx]'\\|' .ds md*bm-tx
+.  length md*bm-lg \\*[md*bm-tx]
+.  if \\n[md*bm-lg] .pdfbookmark \\*[md*bm-nm] \\n[md*bm-niv] \\*[md*bm-tx]
+..
 .START
 .nr md*hym \n[.hym]
 .nr md*hys \n[.hys]
@@ -119,7 +143,11 @@ sub enligne {
     my $res = '';
     for my $morceau (split /(\x{E000}\d+\x{E001}|[\x{E002}-\x{E005}])/, $t) {
         if ($morceau =~ /^\x{E000}(\d+)\x{E001}$/) {
-            $res .= "\\f[CR]\\s[-$ecart]$codes[$1]\\s[+$ecart]\\f[" . ($base eq 'P' ? 'P' : $style->(@marques)) . ']';
+            # Dans un titre, la famille seule change : le code prend la
+            # graisse du titre (gras dans le texte, romain dans la table).
+            $res .= $base eq 'P'
+                ? "\\F[C]\\s[-$ecart]$codes[$1]\\s[+$ecart]\\F[]"
+                : "\\f[CR]\\s[-$ecart]$codes[$1]\\s[+$ecart]\\f[" . $style->(@marques) . ']';
         } elsif ($morceau eq "\x{E002}" || $morceau eq "\x{E004}") {
             push @marques, $morceau eq "\x{E002}" ? 'B' : 'I';
             $res .= '\f[' . ($base eq 'P' ? $marques[-1] : $style->(@marques)) . ']';
@@ -248,6 +276,41 @@ our $TDM_MAX = 2;
 # Largeur de la ligne, en pouces : une figure plus large est réduite.
 our $LARGEUR = 15 / 2.54;
 my $titres = 0;
+# Texte et niveau du signet PDF d'un titre (voir PDF_BOOKMARK dans l'en-tête) :
+# texte brut, sans échappements. gropdf écrit les octets latin-1 tels
+# quels ; œ, — et …, absents du latin-1, passent par un octet de
+# substitution qu'outils/signets.pl remplace dans le PDF (codage PDFDoc),
+# de même que les crochets, que gropdf espacerait.
+my $sous_chapitre = 0;
+my $niveau_precedent = 0;
+sub signet {
+    my ($t, $niveau) = @_;
+    my $brut_niveau = $niveau;
+    if ($niveau == 1) {
+        $sous_chapitre = $t =~ /^Chapitre / ? 1 : 0;
+        $niveau = $sous_chapitre ? 2 : 1;
+    } else {
+        $niveau += $sous_chapitre;
+    }
+    # Un titre qui saute un niveau (#### sous ##) remonte d'un cran.
+    $niveau = $niveau_precedent + 1
+        if $brut_niveau > 1 && $niveau > $niveau_precedent + 1;
+    $niveau_precedent = $niveau;
+    $t =~ s/\[([^\]]*)\]\([^)]*\)/$1/g;
+    # Échappements Markdown retirés, sauf dans le code (`\D`).
+    my @c;
+    $t =~ s/`([^`]*)`/push @c, $1; "\x{E000}$#c\x{E001}"/ge;
+    $t =~ s/\*//g;
+    $t =~ s/\\([\\`*_{}\[\]()#+.!|-])/$1/g;
+    $t =~ s/\x{E000}(\d+)\x{E001}/$c[$1]/g;
+    $t =~ s/"/'/g;
+    $t =~ s/\\/\\e/g;
+    my %sub = ("\x{153}" => "\xA4", "\x{2014}" => "\xA6", "\x{2026}" => "\xAF",
+               "[" => "\xB6", "]" => "\xAC");
+    $t =~ s/([\x{153}\x{2014}\x{2026}\[\]])/$sub{$1}/g;
+    $t =~ s/([^\x00-\x7F])/sprintf "\\[u%04X]", ord $1/ge;
+    return (".ds md*signet \"$t", ".nr md*signet-niv $niveau");
+}
 sub figure {
     my ($legende, $chemin) = @_;
     (my $source = "$DOSSIER/$chemin") =~ s/\.\w+$/.pic/;
@@ -623,6 +686,7 @@ sub convertit {
 
         if ($s =~ /^(#{1,4}) (.*)/s) {
             my $niveau = length $1;
+            my $brut = $2;
             $vide_para->();
             # Polices des titres rétablies par \f[P] : dans la table des
             # matières, le titre est en romain, dans le texte en gras. Pas
@@ -639,13 +703,14 @@ sub convertit {
                 my @textes = grep { !/^\./ } @apres;
                 if (defined $k && $k >= $#sortie - 14 && grep({ /^\.HEADING / } @apres)
                     && @textes <= 1 && length(join '', @textes) < 200
-                    && !grep { /^\.(?!HEADING|PP|tm1|nr md\*ix|rn |als |rm HD_TO_TOC|ne 2v|br$)/ } @apres) {
+                    && !grep { /^\.(?!HEADING|PP|ds md\*signet|nr md\*signet|tm1|nr md\*ix|rn |als |rm HD_TO_TOC|ne 2v|br$)/ } @apres) {
                     my ($n) = $sortie[$k] =~ /(\d+)/;
                     $sortie[$k] = '.ne ' . ($n + 6) . 'v';
                 } else {
                     push @sortie, '.ne 7v';
                 }
             }
+            push @sortie, signet($brut, $niveau);
             if ($niveau > $TDM_MAX) {
                 push @sortie, '.rn HD_TO_TOC md*vrai', '.als HD_TO_TOC md*pop',
                               qq{.HEADING $niveau$nomme "$titre"},

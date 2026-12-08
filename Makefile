@@ -54,7 +54,7 @@ $(POLICES): outils/polices.sh
 	outils/polices.sh polices
 
 LIVRE_DEPS = $(LIVRE_MD) outils/md2mom.pl outils/index.pl outils/index.txt \
-             outils/bibliographie.pl outils/compose.sh outils/liminaires.mom \
+             outils/bibliographie.pl outils/compose.sh outils/liminaires.mom outils/veuves.pl outils/signets.pl \
              bibliographie.ref $(POLICES) Makefile
 
 livre.pdf: $(LIVRE_DEPS)

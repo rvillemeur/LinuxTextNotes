@@ -73,6 +73,7 @@ compose() {
     cat "$d/corps.mom" "$d/bibliographie.mom" "$d/index.mom" "$d/tdm.mom" \
         | preconv -e utf8 > "$d/livre.utf8.mom"
     pdfmom -F polices -p -t -P-e -P-p25.4c,17.8c "$d/livre.utf8.mom" 2>"$d/final.log" >"$sortie" || true
+    outils/signets.pl "$sortie"
     grep -v '^IX	\|^PP \|^PARTIE1 ' "$d/final.log" > "$journal" || true
 }
 compose
