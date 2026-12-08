@@ -180,15 +180,18 @@ commandes de test, que `if` traite comme n'importe quelle autre.
 commande1 && commande2       # commande2 seulement si commande1 réussit
 commande1 || commande2       # commande2 seulement si commande1 échoue
 ! commande                   # inverse le code de retour
+```
 
-# Idiomes
+**Idiomes courants.**
+
+```bash
 [[ -f config.ini ]] || { echo "config absente" >&2; exit 1; }
 mkdir -p "$rep" && cd "$rep"
 grep -q motif fichier || echo "absent"
 ```
 
-`&&` et `||` ont la même priorité et s'évaluent de gauche à droite : `a && b
-|| c` n'est pas un « si-alors-sinon », et `c` s'exécute aussi si `b` échoue.
+`&&` et `||` ont la même priorité et s'évaluent de gauche à droite :
+`a && b || c` n'est pas un « si-alors-sinon », et `c` s'exécute aussi si `b` échoue.
 Pour un vrai choix, il faut un `if`.
 
 ### `test`, `[` et `[[`
@@ -304,8 +307,9 @@ valeur sur laquelle on puisse compter. Le message, lui, reste en français.
 
 ### Les structures de contrôle
 
+**Conditionnelle.**
+
 ```bash
-# Conditionnelle
 if [[ -f $fichier ]]; then
     traiter "$fichier"
 elif [[ -d $fichier ]]; then
@@ -313,8 +317,11 @@ elif [[ -d $fichier ]]; then
 else
     echo "introuvable" >&2
 fi
+```
 
-# Sélection sur motif — souvent plus lisible qu'une cascade de if
+**Sélection sur motif**, souvent plus lisible qu'une cascade de `if` :
+
+```bash
 case "$1" in
     start|démarrer)  demarrer ;;
     stop)            arreter ;;
@@ -322,8 +329,11 @@ case "$1" in
     '')              usage; exit 2 ;;
     *)               echo "inconnu : $1" >&2; exit 2 ;;
 esac
+```
 
-# Boucles
+**Boucles.**
+
+```bash
 for f in *.txt; do          # sur une liste de mots
     echo "$f"
 done
@@ -331,17 +341,24 @@ done
 for i in {1..10}; do …; done
 for (( i = 0; i < 10; i++ )); do …; done    # forme C
 
-for arg in "$@"; do …; done          # sur les arguments — guillemets obligatoires
+for arg in "$@"; do …; done          # sur les arguments, guillemets obligatoires
 
 while read -r ligne; do …; done < fichier      # lecture ligne à ligne
 until ping -c1 -W1 serveur &>/dev/null; do sleep 1; done   # attendre
+```
 
-# Menu interactif
+**Menu interactif.**
+
+```bash
 select choix in pomme poire quitter; do
     [[ $choix = quitter ]] && break
     echo "choisi : $choix"
 done
+```
 
+**Sortir d'une boucle.**
+
+```bash
 break      # sortir de la boucle
 continue   # passer à l'itération suivante
 break 2    # sortir de deux niveaux de boucles

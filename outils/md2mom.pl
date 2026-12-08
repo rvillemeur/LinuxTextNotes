@@ -107,7 +107,7 @@ sub enligne {
     # Le code d'abord, mis de côté : un * dans `*.log` n'est pas une emphase.
     my @codes;
     $t =~ s/`([^`]*)`/push @codes, code($1); "\x{E000}" . $#codes . "\x{E001}"/ge;
-    $t =~ s/\*\*([^*]+)\*\*/\x{E002}$1\x{E003}/g;
+    $t =~ s/\*\*((?:[^*]|\*(?!\*))+?)\*\*/\x{E002}$1\x{E003}/g;
     $t =~ s/(?<!\*)\*([^*]+)\*(?!\*)/\x{E004}$1\x{E005}/g;
     $t =~ s/\x{1D49}/\\*[SUP]e\\*[SUPX]/g;    # 5ᵉ : e en exposant
     my @pile = ($base);
@@ -127,6 +127,10 @@ sub enligne {
             pop @marques;
             $res .= '\f[' . ($base eq 'P' ? 'P' : $style->(@marques)) . ']';
         } else {
+            # Typographie française : l'espace avant : ; ! ? » et après «
+            # ne se coupe pas (espace justifiante insécable, \~).
+            $morceau =~ s/ (?=[:;!?\x{BB}])/\\~/g;
+            $morceau =~ s/\x{AB} /\x{AB}\\~/g;
             $res .= $morceau;
         }
     }
@@ -175,7 +179,7 @@ sub texte {
     # Les passages en gras définissent ou mettent en avant une notion : la
     # marque est alors « principale » (P), et l'index la garde même pour un
     # terme cité partout.
-    my @gras = $t =~ /\*\*([^*]+)\*\*/g;
+    my @gras = $t =~ /\*\*((?:[^*]|\*(?!\*))+)\*\*/g;
     for my $e (@INDEX) {
         next unless $t =~ $e->[1];
         my $p = $-[0];
@@ -431,7 +435,7 @@ sub convertit {
     # Comme splitlines : une fin de ligne finale ne crée pas de ligne vide.
     pop @lignes if @lignes && $lignes[-1] eq q{};
     my (@sortie, @para, @tableau, @cite, @item);
-    my ($dans_code, $banniere, $note, $citation) = (0, 0, 0, 0);
+    my ($dans_code, $banniere, $note, $citation, $code_cite) = (0, 0, 0, 0, 0);
     # Liste en cours : '' ou le type d'énumérateur de -mom (BULLET, DIGIT).
     # Un élément s'étend sur ses lignes de suite ; une ligne blanche suivie
     # d'un nouvel élément prolonge la liste, toute autre ligne la ferme.
@@ -489,7 +493,8 @@ sub convertit {
         if ($citation) {
             # Les marques sont résolues sur la note entière, comme pour un
             # paragraphe : un italique peut enjamber deux lignes.
-            push @sortie, texte(join(' ', @cite)), '.BLOCKQUOTE OFF';
+            push @sortie, texte(join(' ', @cite)) if @cite;
+            push @sortie, '.BLOCKQUOTE OFF';
             @cite = ();
             $citation = 0;
         }
@@ -586,13 +591,37 @@ sub convertit {
                 push @sortie, '.BLOCKQUOTE';
                 $citation = 1;
             }
-            push @cite, $1 if defined $1 && $1 ne '';
+            # Un bloc de code dans une note : lignes sans remplissage, en
+            # chasse fixe, entre le texte qui précède et celui qui suit.
+            my $l = $1 // '';
+            if ($l =~ /^```/) {
+                if ($code_cite) {
+                    push @sortie, '.fi', '.sp .3v';
+                } else {
+                    push @sortie, texte(join(' ', @cite)) if @cite;
+                    @cite = ();
+                    push @sortie, '.br', '.sp .3v', '.nf';
+                }
+                $code_cite = !$code_cite;
+                next;
+            }
+            if ($code_cite) {
+                1 while $l =~ s/\t+/' ' x (length($&) * 8 - length($`) % 8)/e;
+                (my $c = $l) =~ s/\\/\\e/g;
+                $c =~ s/(?<=\S)(  +)/\\&$1/g;
+                my $e = $CORPS - $CODE;
+                # Les guillemets droits restent droits (-mom les courbe).
+                $c = code($c) =~ s/"/\\[dq]/gr;
+                push @sortie, "\\&\\f[CR]\\s[-$e]$c\\s[+$e]\\f[P]";
+                next;
+            }
+            push @cite, $l if $l ne '';
             next;
         }
 
         $ferme_citation->();
 
-        if ($s =~ /^(#{1,3}) (.*)/s) {
+        if ($s =~ /^(#{1,4}) (.*)/s) {
             my $niveau = length $1;
             $vide_para->();
             # Polices des titres rétablies par \f[P] : dans la table des
@@ -638,7 +667,7 @@ sub convertit {
             push @sortie, marques_titre($2);
         } elsif ($s =~ /^---/) {
             $vide_para->();
-        } elsif ($s =~ /^\|/) {
+        } elsif ($s =~ /^\|/ && (!@para || @tableau)) {
             # Les rangées s'accumulent ; le tableau part dans tbl à la
             # première ligne qui n'en est plus une.
             $vide_para->();
