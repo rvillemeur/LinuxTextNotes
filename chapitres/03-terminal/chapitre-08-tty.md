@@ -516,12 +516,8 @@ interpréterait les séquences, et `libtsm` ne servirait à rien. Le terminal du
 fils est donc un **pseudo-terminal**, exactement comme sous `xterm` ou sous
 `ssh`. `kmscon` tient le maître, `agetty` puis le shell tiennent l'esclave.
 
-> **Note.** Ce dernier point est une déduction d'architecture, pas une citation.
-> Ni la page de changement de Fedora ni la page de manuel de `kmscon` ne
-> nomment le pseudo-terminal. Elles décrivent le résultat (un programme
-> engendré sur chaque session de terminal) sans détailler le mécanisme. À
-> vérifier sur une machine Fedora 45 par un `tty` lancé dans une console : la
-> réponse attendue est `/dev/pts/N`, et non `/dev/tty3`.
+Un `tty` tapé dans une console le confirme : la réponse est `/dev/pts/1`,
+comme dans une fenêtre Konsole, et non `/dev/tty3`.
 
 Conséquence : **les trois familles deviennent deux**. Le terminal série reste
 à part, parce que ses octets viennent d'un câble. Tout le reste (console
