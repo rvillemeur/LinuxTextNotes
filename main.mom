@@ -15,7 +15,7 @@
 .\"
 .\" --- Métadonnées du document ---
 .TITLE    "La ligne de commande et le terminal sous Linux"
-.SUBTITLE "Un tour d'horizon des outils Unix"
+.SUBTITLE "Un environnement de cinquante ans, toujours vivant"
 .AUTHOR   "Renaud de Villemeur"
 .\" Note : .DATE n'est pas supporté avec DOCTYPE DEFAULT dans -mom 1.23.0
 .\" (il est conçu pour DOCTYPE LETTER).  Son utilisation ouvre la diversion
