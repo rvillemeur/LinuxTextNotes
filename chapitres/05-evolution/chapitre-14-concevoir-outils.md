@@ -86,6 +86,10 @@ podman ps --format json
 journalctl -o json
 ```
 
+L'ordre compte : la sortie lisible reste celle par défaut. Un outil qui ne
+sort que du JSON, avec des messages écrits pour un analyseur, devient pénible
+à utiliser à la main.
+
 Une sortie structurée engage son auteur. La documentation de `git status` le
 dit explicitement : le format `--porcelain` ne changera pas de façon
 incompatible d'une version de Git à l'autre, ni selon la configuration de
@@ -174,23 +178,7 @@ faut.
 
 ---
 
-## 14.7 Rester lisible pour un humain
-
-Un outil conçu uniquement pour être piloté par une machine devient pénible à
-utiliser à la main : sortie seulement en JSON, messages écrits pour un
-analyseur, aucune valeur par défaut. `ip`, `podman`, `systemctl` et `ffprobe`
-permettent les deux usages : un affichage lisible par défaut, une sortie
-structurée sur demande.
-
-L'aide en fait partie. `--help` écrit sur la sortie standard et renvoie 0,
-pour qu'on puisse taper `outil --help | less` ou `outil --help | grep couleur` ;
-`--version` affiche la version sur une ligne. Les *GNU Coding Standards*
-recommandent les deux, et il suffit de quelques lignes pour les mettre en
-place.
-
----
-
-## 14.8 Documenter en texte, publiquement
+## 14.7 Documenter en texte, publiquement
 
 Les modèles de langage connaissent `awk` parce qu'ils ont lu sa page de
 manuel, des livres et des milliers de réponses sur des forums. Un outil récent
@@ -202,9 +190,15 @@ public servent aux humains comme aux modèles. Ce sont les exemples qui
 comptent le plus : une commande complète, avec son entrée et sa sortie,
 s'apprend plus vite qu'une liste d'options.
 
+L'aide elle-même suit les conventions d'un filtre. `--help` écrit sur la sortie
+standard et renvoie 0, pour qu'on puisse taper `outil --help | less` ou
+`outil --help | grep couleur` ; `--version` affiche la version sur une ligne.
+Les *GNU Coding Standards* recommandent les deux, et il suffit de quelques
+lignes pour les mettre en place.
+
 ---
 
-## 14.9 Récapitulatif
+## 14.8 Récapitulatif
 
 | Convention | Exemple | Vérification |
 |---|---|---|
