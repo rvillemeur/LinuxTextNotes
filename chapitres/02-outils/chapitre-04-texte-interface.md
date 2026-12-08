@@ -29,8 +29,7 @@ En contrepartie, **chaque étage du pipeline doit analyser le texte à
 nouveau**. `sort` reçoit des lignes et doit les découper pour trier sur la
 troisième colonne ; `awk` reçoit les mêmes lignes et les découpe une deuxième
 fois ; `cut` les découperait une troisième. Rien ne garantit d'ailleurs que
-les trois outils découpent de la même façon. La section *Le texte et les
-objets typés* revient sur ce coût.
+les trois outils découpent de la même façon. La section *Texte ou objets typés : bash et PowerShell* revient sur ce coût.
 
 ### Les conventions d'un filtre
 
@@ -614,8 +613,8 @@ C'est le moyen le plus simple de détecter un fichier corrompu.
 Pour deviner l'encodage d'un fichier inconnu, `file` donne une réponse
 approximative et `uchardet` une réponse plus fiable. Aucun des deux n'est sûr,
 car l'encodage n'est pas inscrit dans le fichier : c'est une information
-extérieure, qu'un flux d'octets ne transporte pas. La section *Le texte et
-les objets typés* revient sur cette limite.
+extérieure, qu'un flux d'octets ne transporte pas. La section *Texte ou
+objets typés : bash et PowerShell* revient sur cette limite.
 
 ---
 

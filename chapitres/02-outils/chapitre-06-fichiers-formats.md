@@ -296,8 +296,8 @@ leurs auteurs savaient qu'elle serait lue par d'autres programmes.
 
 Un flux de texte ne porte ni types ni noms de champs : `sort` ne sait pas
 qu'une colonne contient des nombres, et `$11` ne désigne l'adresse IP que tant
-que le format du journal ne change pas. La section *Le texte et les objets
-typés* compare ce coût à celui d'un pipeline d'objets. Depuis une quinzaine
+que le format du journal ne change pas. La section *Texte ou objets
+typés : bash et PowerShell* compare ce coût à celui d'un pipeline d'objets. Depuis une quinzaine
 d'années, des outils ont ajouté des formats structurés au pipeline Unix, un
 format après l'autre, sans rien changer au tube.
 

@@ -608,7 +608,7 @@ dconf dump /org/gnome/desktop/ > sauvegarde.ini     # exporter en texte
 dconf load /org/gnome/desktop/ < sauvegarde.ini     # réimporter
 ```
 
-Cette différence rejoint la section *Le texte et les objets typés*. `dconf`
+Cette différence rejoint la section *Texte ou objets typés : bash et PowerShell*. `dconf`
 est plus rapide qu'un fichier `.ini`, il notifie les changements, il valide
 les types grâce à un schéma : techniquement, il est meilleur. Mais il faut
 `dconf dump` pour voir ce qu'il contient, et une comparaison entre deux
@@ -698,7 +698,7 @@ busctl --user monitor org.kde.KWin    # observer un service précis
 ```
 
 `busctl introspect` est l'équivalent, pour D-Bus, du `Get-Member` de
-PowerShell décrit dans la section *Le texte et les objets typés* :
+PowerShell décrit dans la section *Texte ou objets typés : bash et PowerShell* :
 une interface qui se décrit elle-même, consultable depuis un terminal. La
 différence avec un pipeline d'objets est que l'introspection porte ici sur un
 **service**, pas sur une donnée en transit.
@@ -1097,7 +1097,7 @@ plusieurs points communs.
 
 **L'interface minimale permet la composition.** Un flux d'octets ne porte ni
 type, ni schéma, ni nom de champ. C'est un défaut, décrit dans la section
-*Le texte et les objets typés*. Mais c'est aussi pourquoi `jq`, écrit en 2012,
+*Texte ou objets typés : bash et PowerShell*. Mais c'est aussi pourquoi `jq`, écrit en 2012,
 se branche derrière `curl`, publié sous ce nom en 1998, sans qu'aucun des deux
 ait eu à connaître l'autre. Une interface riche demande une convention
 préalable ; une interface minimale n'en demande aucune.

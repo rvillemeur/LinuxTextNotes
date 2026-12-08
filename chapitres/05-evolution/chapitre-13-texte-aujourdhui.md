@@ -12,7 +12,7 @@ logique, et des modèles de langage le pilotent par la ligne de commande.
 
 ---
 
-## 13.1 D'autres logiques à côté du texte
+## 13.1 Les limites des outils textuels
 
 Certains travaux se font mal avec des filtres de texte. Les outils qui s'en
 chargent ne remplacent pas pour autant le tube : la plupart s'y branchent.
@@ -176,7 +176,7 @@ ans.
 
 ---
 
-## 13.3 Le texte et les objets typés
+## 13.3 Texte ou objets typés : bash et PowerShell
 
 Les objets typés, comme ceux de PowerShell, transportent plus d'information
 qu'un flux de texte. Voyons ce que coûte le texte, et ce que chaque approche
@@ -297,8 +297,6 @@ propriété au détriment d'une autre.
 Un pipeline typé est plus sûr pour le travail en vue duquel il a été conçu. Un
 pipeline de texte accepte un travail que personne n'avait prévu, avec un outil
 que personne n'avait écrit.
-
-### L'arrivée de JSON
 
 Pendant quarante ans, chaque programme a inventé son format de sortie, et
 chaque utilisateur a écrit son propre analyseur à coups d'expressions

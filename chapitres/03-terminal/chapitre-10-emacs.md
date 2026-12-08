@@ -347,8 +347,8 @@ Ce choix a de bonnes raisons. Une commande en Lisp n'a pas besoin de processus
 fils et s'exécute donc rapidement ; elle fonctionne de la même façon sur un
 système qui n'a pas ces programmes ; surtout, elle peut produire autre chose
 que des octets, car dans `eshell` la sortie d'une commande peut être une liste
-Lisp. C'est exactement ce qu'examinait la section *Le texte et les objets
-typés* : un tube typé, où la structure n'est pas perdue puis
+Lisp. C'est exactement ce qu'examine la section *Texte ou objets
+typés : bash et PowerShell* : un tube typé, où la structure n'est pas perdue puis
 reconstruite. `eshell` en est une réalisation complète, dans le seul cadre où
 elle est possible : un seul processus et un seul langage.
 
@@ -608,8 +608,8 @@ publique et écrite, que des dizaines d'éditeurs différents respectent.
 
 C'est aussi le canal qu'emploient les agents logiciels décrits dans le
 chapitre *L'environnement texte aujourd'hui* : un processus enfant, des tubes,
-des messages structurés. Et c'est la forme que décrit la section *Le texte et
-les objets typés* à propos de JSON : quand une structure doit
+des messages structurés. Et c'est la forme que décrit la section *Texte ou
+objets typés : bash et PowerShell* à propos de JSON : quand une structure doit
 circuler, elle passe par le tube, sous forme de texte. Trois besoins sans
 rapport entre eux (un éditeur qui veut comprendre du code, un outil en ligne
 de commande qui veut transmettre un objet au suivant, un agent qui veut
