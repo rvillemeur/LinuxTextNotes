@@ -23,7 +23,7 @@ avant='.nr md*decalage 0\n.PAGENUM_STYLE roman\n.NO_TOC_ENTRY'
 # table des matières commencent toutes deux en page de droite.
 # En tête de la page de la partie I : la marque, et dans md*tdm le numéro
 # romain qu'aurait cette page, que la table des matières reprend.
-partie1='.nr md*tdm \\n%%+\\n[#PAGE_NUM_ADJ]\n.nr TOC_BH 1\n.pdfpagename MOM:TOC\n.PAGINATE\n.PAGENUM_STYLE DIGIT\n.PAGENUMBER 1\n'
+partie1='.tm1 "PARTIE1 \\n%% \\n[#T_MARGIN]\n.nr md*tdm \\n%%+\\n[#PAGE_NUM_ADJ]\n.nr TOC_BH 1\n.pdfpagename MOM:TOC\n.PAGINATE\n.PAGENUM_STYLE DIGIT\n.PAGENUMBER 1\n'
 n=0
 for md in "$@"; do
     if [ $n = 0 ]; then
@@ -62,14 +62,26 @@ sans_sortie "$d/tdm-mesure.mom" "$d/mesure.log"
 pages=$(awk '/^TDM-AVANT/ { a = $2 } /^TDM-APRES/ { b = $2 } END { print b - a }' "$d/mesure.log")
 [ $((pages % 2)) = 1 ] && printf '%s\n' '.NEWPAGE' '\&' >> "$d/tdm.mom"
 
-# Les pages des marques d'index, puis l'index, puis le livre entier.
-sans_sortie "$d/tdm.mom" "$d/marques.log"
-{ printf '%s\n' '.if (\n%+\n[md*decalage])%2 .BLANKPAGE 1'
-  outils/index.pl "$d/marques.log"; } > "$d/index.mom"
-cat "$d/corps.mom" "$d/bibliographie.mom" "$d/index.mom" "$d/tdm.mom" \
-    | preconv -e utf8 > "$d/livre.utf8.mom"
-pdfmom -F polices -p -t -P-e -P-p25.4c,17.8c "$d/livre.utf8.mom" 2>&1 >"$sortie" \
-    | grep -v '^IX	' > "$journal" || true
+# Les pages des marques d'index, puis l'index, puis le livre entier ;
+# outils/veuves.pl corrige ensuite les lignes seules en haut de page, et
+# l'on recompose (index compris, les pages ayant pu bouger), six fois au
+# plus.
+compose() {
+    sans_sortie "$d/tdm.mom" "$d/marques.log"
+    { printf '%s\n' '.if (\n%+\n[md*decalage])%2 .BLANKPAGE 1'
+      outils/index.pl "$d/marques.log"; } > "$d/index.mom"
+    cat "$d/corps.mom" "$d/bibliographie.mom" "$d/index.mom" "$d/tdm.mom" \
+        | preconv -e utf8 > "$d/livre.utf8.mom"
+    pdfmom -F polices -p -t -P-e -P-p25.4c,17.8c "$d/livre.utf8.mom" 2>"$d/final.log" >"$sortie" || true
+    grep -v '^IX	\|^PP \|^PARTIE1 ' "$d/final.log" > "$journal" || true
+}
+compose
+for passe in 1 2 3 4 5 6; do
+    n=$(outils/veuves.pl "$d/corps.mom" "$d/final.log" "$sortie")
+    echo "lignes seules corrigées (passe $passe) : $n"
+    [ "$n" = 0 ] && break
+    compose
+done
 if [ -s "$journal" ]; then
     echo "=== Avertissements groff ($journal) ==="; cat "$journal"
 fi

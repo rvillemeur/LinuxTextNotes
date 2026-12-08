@@ -68,6 +68,9 @@ chaque brouillon Markdown avec `outils/md2mom.pl`, les met bout à bout dans
 l'ordre de lecture et produit `livre.pdf`. Les figures passent par `pic`, les
 tableaux par `tbl`. Une première composition relève les pages de l'index, et
 `pdfmom` compose en deux passes pour placer la table des matières en tête.
+Ensuite `outils/veuves.pl` repère dans le PDF les dernières lignes de
+paragraphe restées seules en haut de page, avance le saut de page d'une ou
+deux lignes dans le source, et le livre est recomposé.
 
 Le PDF est l'intérieur du livre, au format de l'impression à la demande :
 17,8 × 25,4 cm (format « Executive » de Lulu), marge intérieure de 2,6 cm et
@@ -81,7 +84,7 @@ la largeur que donne Lulu pour un livre broché en papier standard.
 Dépendances (noms de paquets Debian ou Ubuntu) :
 
 ```
-groff fontforge fonts-dejavu-core fonts-urw-base35
+groff fontforge fonts-dejavu-core fonts-urw-base35 poppler-utils
 ```
 
 `outils/polices.sh` installe les polices DejaVu pour groff : le code est

@@ -237,6 +237,7 @@ our $DOSSIER = '.';
 # fichier : un nom partagé ferait pointer tous les liens de la table des
 # matières vers le dernier chapitre.
 our $ANCRE = 'ch';
+my $paragraphes = 0;
 # Niveau de titre le plus bas qui entre dans la table des matières
 # (--tdm N ; l'avant-propos n'y met que son titre).
 our $TDM_MAX = 2;
@@ -442,7 +443,13 @@ sub convertit {
             if ($texte =~ /^!\[(.*)\]\(([^)]+)\)$/s) {
                 push @sortie, figure($1, $2);
             } else {
-                push @sortie, '.PP', texte($texte);
+                # .ne 2v : pas de première ligne seule en bas de page. Les
+                # marques PP (début, fin) servent à outils/veuves.pl, qui
+                # repère les dernières lignes seules en haut de page.
+                my $id = "$ANCRE-" . ++$paragraphes;
+                push @sortie, '.PP', '.ne 2v',
+                              qq{.tm1 "PP $id D \\n% \\n[nl] \\n[.t] \\n[.v]},
+                              texte($texte), '.br', qq{.tm1 "PP $id F \\n% \\n[nl]};
             }
             @para = ();
         }
@@ -460,8 +467,8 @@ sub convertit {
         my $at = @sortie;
         my ($pp) = grep { $sortie[$_] eq '.PP' } reverse 0 .. $#sortie;
         if (defined $pp && $pp >= $#sortie - 12
-            && $sortie[-1] =~ /:\s*$/
-            && !grep { /^\.(?!tm1|nr md\*ix)/ } @sortie[$pp + 1 .. $#sortie]) {
+            && (grep { !/^\./ } @sortie[$pp + 1 .. $#sortie])[-1] =~ /:\s*$/
+            && !grep { /^\.(?!tm1|nr md\*ix|ne 2v|br$)/ } @sortie[$pp + 1 .. $#sortie]) {
             ($at, $n) = ($pp, $n + 3);
         }
         my $i = $at;
@@ -598,12 +605,12 @@ sub convertit {
             # Si le titre précédent n'est suivi que d'une phrase courte, la
             # réservation de ce titre-là grandit pour garder les deux.
             if ($niveau > 1) {
-                my ($k) = grep { $sortie[$_] =~ /^\.ne \d+v$/ } reverse 0 .. $#sortie;
+                my ($k) = grep { $sortie[$_] =~ /^\.ne (?!2v)\d+v$/ } reverse 0 .. $#sortie;
                 my @apres = defined $k ? @sortie[$k + 1 .. $#sortie] : ();
                 my @textes = grep { !/^\./ } @apres;
                 if (defined $k && $k >= $#sortie - 14 && grep({ /^\.HEADING / } @apres)
                     && @textes <= 1 && length(join '', @textes) < 200
-                    && !grep { /^\.(?!HEADING|PP|tm1|nr md\*ix|rn |als |rm HD_TO_TOC)/ } @apres) {
+                    && !grep { /^\.(?!HEADING|PP|tm1|nr md\*ix|rn |als |rm HD_TO_TOC|ne 2v|br$)/ } @apres) {
                     my ($n) = $sortie[$k] =~ /(\d+)/;
                     $sortie[$k] = '.ne ' . ($n + 6) . 'v';
                 } else {
