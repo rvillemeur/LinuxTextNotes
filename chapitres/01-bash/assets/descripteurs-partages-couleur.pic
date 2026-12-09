@@ -1,0 +1,21 @@
+.\" Descripteurs propres à chaque processus, fichiers ouverts partagés (chapitre 2).
+.PS
+boxht = 0.4
+define proc { box invis wid 1.1 "$1" ljust at $2 }
+FA: box shaded "fondbleu" outline "traitbleu" wid 0.6 "\f[CR]fd 1\f[R]" at (1.6, 0)
+FB: box shaded "fondbleu" outline "traitbleu" wid 0.6 "\f[CR]fd 1\f[R]" at (1.6, -0.7)
+FC: box shaded "fondbleu" outline "traitbleu" wid 0.6 "\f[CR]fd 1\f[R]" at (1.6, -1.4)
+box invis "Processus A" rjust at FA.w - (0.12, 0)
+box invis "Processus B" rjust at FB.w - (0.12, 0)
+box invis "Processus C" rjust at FC.w - (0.12, 0)
+T: box shaded "fondocre" outline "traitocre" rad 0.08 wid 1.9 ht 0.5 "terminal \f[CR]/dev/tty\f[R]" at (4.3, -0.35)
+F: box shaded "fondocre" outline "traitocre" rad 0.08 wid 1.9 ht 0.5 "fichier \f[CR]journal.txt\f[R]" at (4.3, -1.4)
+arrow from FA.e to T.w + (0, 0.08)
+arrow from FB.e to T.w - (0, 0.08)
+arrow from FC.e to F.w
+"\f[B]Descripteurs\f[R]" at (FA.x, 0.55)
+"\s-1propres à chaque processus\s+1" at (FA.x, 0.36)
+"\f[B]Fichiers ouverts\f[R]" at (T.x, 0.55)
+"\s-1table partagée, tenue par le noyau\s+1" at (T.x, 0.36)
+box invis wid 0.1 ht 0.1 at (0, 0.7)
+.PE

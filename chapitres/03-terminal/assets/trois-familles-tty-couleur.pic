@@ -1,0 +1,21 @@
+.\" Les trois familles de terminaux sous Linux (chapitre 8).
+.PS
+boxwid = 1.75; boxht = 0.55
+define src { box rad 0.08 shaded "fondgris" "\f[B]$1\f[]" "\s-1$2\s+1" }
+define dev { box invis "\f[CR]$1\f[]" "\s-1$2\s+1" }
+A: src(Terminal réel, au bout d'un câble) at (0, 0)
+B: box rad 0.08 shaded "fondocre" outline "traitocre" "\f[B]Noyau Linux\f[]" "\s-1sous-système VT\s+1" at (2.05, 0)
+C: box rad 0.08 shaded "fondbleu" outline "traitbleu" "\f[B]Programme\f[]" "\s-1xterm, sshd, tmux\s+1" at (4.1, 0)
+DA: dev(/dev/ttyS0, pilote UART) at A - (0, 0.85)
+DB: box invis "\f[CR]/dev/tty1\f[] à \f[CR]tty6\f[]" "\s-1clavier et écran\s+1" at B - (0, 0.85)
+DC: dev(/dev/pts/N, maître via /dev/ptmx) at C - (0, 0.85)
+P: box rad 0.08 shaded "fondocre" outline "traitocre" wid 5.85 ht 0.6 at (B.x, B.y - 1.75) \
+  "\f[B]Côté processus : rigoureusement identique\f[]" \
+  "\s-1termios, discipline \f[CR]N_TTY\f[], session, tty de contrôle, \f[CR]/dev/tty\f[]\s+1"
+arrow from A.s to DA.n + (0, -0.02)
+arrow from B.s to DB.n + (0, -0.02)
+arrow from C.s to DC.n + (0, -0.02)
+arrow from DA.s to (DA.x, P.n.y)
+arrow from DB.s to (DB.x, P.n.y)
+arrow from DC.s to (DC.x, P.n.y)
+.PE

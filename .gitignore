@@ -11,6 +11,10 @@ groff.log
 .pages/
 livre.pdf
 livre.log
+livre-couleur.pdf
+livre-couleur.log
+livre-relief.pdf
+livre-relief.log
 .livre/
 pages.txt
 polices/

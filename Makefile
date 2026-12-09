@@ -60,6 +60,22 @@ LIVRE_DEPS = $(LIVRE_MD) outils/md2mom.pl outils/index.pl outils/index.txt \
 livre.pdf: $(LIVRE_DEPS)
 	outils/compose.sh $@ $(LIVRE_MD)
 
+# Deux variantes, à côté du livre par défaut, qu'elles ne changent pas.
+# livre-couleur : figures en couleur (variantes assets/x-couleur.pic) et code
+# coloré par GNU source-highlight, pour l'écran ou une impression couleur.
+# livre-relief : figures inchangées, code en monochrome (mots-clés en gras,
+# commentaires en italique), pour une impression en noir et blanc.
+livre-couleur: livre-couleur.pdf
+livre-relief: livre-relief.pdf
+
+VARIANTE_DEPS = $(LIVRE_DEPS) $(wildcard chapitres/*/assets/*.pic) $(wildcard outils/coloration/*)
+
+livre-couleur.pdf: $(VARIANTE_DEPS)
+	MD2MOM_COULEUR=1 MD2MOM_CODE=couleur outils/compose.sh $@ $(LIVRE_MD)
+
+livre-relief.pdf: $(VARIANTE_DEPS)
+	MD2MOM_CODE=relief outils/compose.sh $@ $(LIVRE_MD)
+
 # Couverture complète pour Lulu (quatrième, dos, première, fond perdu) : la
 # largeur du dos dépend du nombre de pages du livre composé.
 couverture: couverture.pdf
@@ -89,8 +105,8 @@ recueil-couverture.pdf: recueil.pdf outils/recueil-couverture.pl $(POLICES)
 	preconv -e utf8 .recueil/couverture.groff | groff -Tpdf -F polices -P-e -P-p$$papier > $@
 
 clean:
-	rm -f $(PDF) groff.log livre.pdf livre.log couverture.pdf
+	rm -f $(PDF) groff.log livre.pdf livre.log couverture.pdf livre-couleur.pdf livre-couleur.log livre-relief.pdf livre-relief.log
 	rm -f recueil.pdf recueil-couverture.pdf
 	rm -rf .pages .livre .recueil polices
 
-.PHONY: all watch clean pages livre couverture recueil
+.PHONY: all watch clean pages livre couverture recueil livre-couleur livre-relief

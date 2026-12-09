@@ -1,0 +1,20 @@
+.\" Chaîne des terminaux dans une session ssh, version couleur (chapitre 8).
+.PS
+boxwid = 2.0; boxht = 0.5
+# cadres d'abord, pour que leur fond passe sous les boîtes
+LB: box rad 0.15 wid 2.4 ht 2.45 shaded "fondgris" outline "traitgris" at (0, -0.63)
+RB: box rad 0.15 wid 2.4 ht 2.45 shaded "fondgris" outline "traitgris" at (3.6, -0.63)
+"\f[B]\m[black]Poste client\m[]\f[]" at LB.n - (0, 0.17)
+"\f[B]\m[black]Serveur\m[]\f[]" at RB.n - (0, 0.17)
+define el { box rad 0.06 shaded "$3" outline "$4" "\f[B]$1\f[]" "\s-1$2\s+1" }
+L1: el(Émulateur de terminal, possède le PTY maître, fondbleu, traitbleu) at (0, 0)
+L2: box rad 0.06 shaded "fondocre" outline "traitocre" "\f[B]PTY local \f[CR]/dev/pts/N\f[R]" "\s-1mode brut, aucun écho\s+1" at L1 - (0, 0.75)
+L3: el(Client ssh, simple relais d'octets, fondbleu, traitbleu) at L2 - (0, 0.75)
+R1: box rad 0.06 shaded "fondbleu" outline "traitbleu" "\f[B]sshd, canal session\f[]" "\s-1possède le PTY maître\s+1" at (3.6, 0)
+R2: box rad 0.06 shaded "fondocre" outline "traitocre" "\f[B]PTY distant \f[CR]/dev/pts/M\f[R]" "\s-1écho, canonique, signaux\s+1" at R1 - (0, 0.75)
+R3: box rad 0.06 shaded "fondvert" outline "traitvert" "\f[B]Shell et applications\f[]" "\s-1tty de contrôle, session\s+1" at R2 - (0, 0.75)
+line <-> from L1.s to L2.n; line <-> from L2.s to L3.n
+line <-> from R1.s to R2.n; line <-> from R2.s to R3.n
+line <-> from LB.e + (0, -0.12) to RB.w + (0, -0.12) outline "rouille" thick 1.5
+"\s-1\f[I]canal SSH\f[]\s+1" at 1/2 between LB.e and RB.w + (0, 0.05)
+.PE

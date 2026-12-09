@@ -1,0 +1,38 @@
+.\" La symétrie des séquences d'échappement : entrée et sortie (chapitre 9).
+.PS
+ww = 6.0
+define seq { box shaded "white" wid 1.38 ht 0.44 with .nw at $1 "\f[CB]$2\f[R]" "\s-2$3\s+2" }
+# Sortie : l'application commande l'écran
+SO: box shaded "fondbleu" outline "traitbleu" wid ww ht 1.2 with .nw at (0, 0)
+"\f[B]SORTIE : l'application commande l'écran\f[R]" at SO.nw + (0.15, -0.17) ljust
+"\s-1\f[I]« fais ceci »\f[R]\s+1" at SO.ne + (-0.15, -0.17) rjust
+seq(SO.nw + (0.15, -0.38), \[rs]e[2J, efface tout l'écran)
+seq(SO.nw + (1.6, -0.38), \[rs]e[H, curseur en haut à gauche)
+seq(SO.nw + (3.05, -0.38), \[rs]e[1;31m, rouge gras (SGR))
+box shaded "white" wid 1.38 ht 0.44 with .nw at SO.nw + (4.5, -0.38) "\f[CB]\[rs]e[10;40H\f[R]" "\s-2curseur en (10, 40)\s+2"
+"\s-2\f[I]Le texte ordinaire part tel quel : un octet, un glyphe.\f[R]\s+2" at SO.sw + (0.15, 0.17) ljust
+# La grammaire commune
+G: box shaded "fondgris" wid ww ht 1.75 with .nw at SO.sw + (0, -0.2)
+"\f[B]Une seule grammaire : la séquence CSI\f[R]" at G.n + (0, -0.17)
+define ana { "\f[CB]$1\f[R]" at G.nw + (0.25, $3) ljust; "\s-1$2\s+1" at G.nw + (1.0, $3) ljust }
+ana(ESC, introducteur (octet 0x1B), -0.5)
+ana([, CSI (Control Sequence Introducer), -0.78)
+ana(n;m, paramètres séparés par « ; », -1.06)
+ana(lettre, octet final : l'action, -1.34)
+line from G.n + (0.05, -0.35) to G.s + (0.05, 0.1) dotted thick 1.5
+"\f[CR]ESC [ 6 ; 10 \f[CB]\m[rouille]H\m[]\f[R]" at G.n + (0.2, -0.62) ljust
+"\s-1\f[I]ordre\f[R] : va en (6, 10)\s+1" at G.n + (1.55, -0.62) ljust
+"\f[CR]ESC [ 6 ; 10 \f[CB]\m[rouille]R\m[]\f[R]" at G.n + (0.2, -0.95) ljust
+"\s-1\f[I]constat\f[R] : je suis en (6, 10)\s+1" at G.n + (1.55, -0.95) ljust
+"\s-2\f[I]Même forme : seule la lettre finale change.\f[R]\s+2" at G.n + (0.2, -1.25) ljust
+"\s-2\f[I]Sondage : à \f[CR]ESC [ 6 n\f[I], le terminal répond par un \f[CR]R\f[I].\f[R]\s+2" at G.n + (0.2, -1.48) ljust
+# Entrée : le terminal rapporte au programme
+EN: box shaded "fondvert" outline "traitvert" wid ww ht 1.2 with .nw at G.sw + (0, -0.2)
+"\f[B]ENTRÉE : le terminal rapporte au programme\f[R]" at EN.nw + (0.15, -0.17) ljust
+"\s-1\f[I]« ceci vient d'arriver »\f[R]\s+1" at EN.ne + (-0.15, -0.17) rjust
+seq(EN.nw + (0.15, -0.38), \[rs]e[A, flèche haut)
+seq(EN.nw + (1.6, -0.38), \[rs]e[3\[ti], touche Suppr)
+seq(EN.nw + (3.05, -0.38), \[rs]e[<0;12;7M, clic souris (SGR))
+seq(EN.nw + (4.5, -0.38), \[rs]e[200\[ti], début de collage)
+"\s-2\f[I]Une touche ordinaire arrive en un seul octet.\f[R]\s+2" at EN.sw + (0.15, 0.17) ljust
+.PE

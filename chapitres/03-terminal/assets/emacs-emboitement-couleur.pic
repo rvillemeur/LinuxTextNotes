@@ -1,0 +1,18 @@
+.\" Un terminal dans l'éditeur : l'emboîtement des couches (chapitre 10).
+.PS
+G: box shaded "fondgris" wid 5.6 ht 2.9 at (0, 0)
+"\f[B]Application graphique\f[R]" ljust at G.nw + (0.12, -0.17)
+"\s-2\f[I]GTK et Cairo : polices proportionnelles, images, SVG\f[R]\s+2" ljust at G.nw + (0.12, -0.34)
+T: box shaded "fondbleu" wid 5.2 ht 2.25 with .s at G.s + (0, 0.12)
+"\f[B]Tampon de texte\f[R]" ljust at T.nw + (0.12, -0.17)
+"\s-2\f[I]une suite de caractères et leurs propriétés\f[R]\s+2" ljust at T.nw + (0.12, -0.34)
+L: box shaded "fondocre" wid 4.8 ht 1.6 with .s at T.s + (0, 0.12)
+"\f[B]Émulateur de terminal en Lisp\f[R]" ljust at L.nw + (0.12, -0.17)
+"\s-2\f[CR]term.el\f[I], 4774 lignes : pseudo-terminal, séquences, couleurs\f[R]\s+2" ljust at L.nw + (0.12, -0.34)
+B: box shaded "fondvert" outline "traitvert" wid 1.3 ht 0.7 with .sw at L.sw + (0.25, 0.15) "\f[CR]bash\f[R]" "\s-2\f[I]programme fils\f[R]\s+2"
+D: box shaded "white" wid 1.5 ht 0.7 with .se at L.se + (-0.25, 0.15) "\f[CR]terminfo\f[R]" "\s-2\f[CR]eterm-color\f[R]\s+2"
+arrow outline "traitbleu" from B.e + (0, 0.1) to D.w + (0, 0.1)
+"\s-2\f[I]capacités ?\f[R]\s+2" at ((B.e.x + D.w.x) / 2, B.y + 0.24)
+arrow outline "traitbleu" from D.w + (0, -0.12) to B.e + (0, -0.12)
+"\s-2\f[I]réponse de la fiche\f[R]\s+2" at ((B.e.x + D.w.x) / 2, B.y - 0.26)
+.PE

@@ -1,0 +1,13 @@
+keyword "kw";
+type "ty";
+usertype "ty";
+string "st";
+regexp "st";
+specialchar "sp";
+comment "cm";
+number "nb";
+preproc "pp";
+symbol "sy";
+function "fn";
+cbracket "sy";
+variable "va";

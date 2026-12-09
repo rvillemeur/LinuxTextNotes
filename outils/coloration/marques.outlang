@@ -1,0 +1,4 @@
+extension "txt"
+color "\x01$style\x02$text\x03"
+bold "$text"
+italics "$text"

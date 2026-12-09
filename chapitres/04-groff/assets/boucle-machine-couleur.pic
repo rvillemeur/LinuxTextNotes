@@ -1,0 +1,32 @@
+.\" Relations entre registres d'état, macros, environnements, diversions,
+.\" page et trappes (chapitre 12, section « Sous le capot »).
+.\" Aperçu : groff -k -p -Tpdf boucle.pic > boucle.pdf
+.PS
+boxwid = 1.55; boxht = 0.5
+dx = 3.2; dy = 1.15
+define lab { "\s-2\f[I]$1\f[]\s+2" }
+R: box shaded "fondgris" "Registres d'état" "\s-2\f[I](.t, .z, dn, dl...)\f[]\s+2" at (0, 2*dy)
+M: box shaded "fondbleu" outline "traitbleu" "Macros et requêtes" at (dx, 2*dy)
+T: box shaded "fondbleu" outline "traitbleu" "Trappes" at (0, dy)
+E: box shaded "fondgris" "Environnements" "\s-2\f[I](ligne en cours)\f[]\s+2" at (dx, dy)
+P: box shaded "fondvert" outline "traitvert" "Page" at (0, 0)
+D: box shaded "fondvert" outline "traitvert" "Diversions" at (dx, 0)
+
+arrow from R.e to M.w
+lab(lus par) at 1/2 between R.e and M.w + (0, 0.12)
+arrow from M.s to E.n
+lab(composent dans) at 1/2 between M.s and E.n + (0.1, 0) ljust
+arrow from E.s to D.n
+lab(texte capturé) at 1/2 between E.s and D.n + (0.1, 0) ljust
+arrow from D.w to P.e
+lab(rejoué sur) at 1/2 between D.w and P.e + (0, -0.12)
+line from E.w to (dx/2, E.y) then down dy - 0.12 then to (P.e.x, 0.12) ->
+lab(texte direct) at (dx/2 - 0.1, dy/2) rjust
+arrow from P.n to T.s
+lab(position atteinte) at 1/2 between P.n and T.s + (0.1, 0) ljust
+arrow from T.e to M.w + (0, -0.15) chop 0
+lab(appellent) at 1/2 between T.e and M.w + (-0.2, 0.2)
+line from D.s down 0.3 then left dx + boxwid/2 + 0.35 then up 2*dy + 0.55 then right 0.35 ->
+lab(mesure : dn et dl) at (-boxwid/2 - 0.45, dy) rjust
+box invis wid 1.2 ht .1 with .e at (-boxwid/2 - 0.45, dy)  # place de l'étiquette, pour le cadrage
+.PE

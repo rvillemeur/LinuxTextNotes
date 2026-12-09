@@ -21,10 +21,13 @@ jobs:
       - name: Installer groff et les polices
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends groff fontforge fonts-dejavu-core fonts-urw-base35 poppler-utils
+          sudo apt-get install -y --no-install-recommends groff fontforge fonts-dejavu-core fonts-urw-base35 poppler-utils source-highlight
 
       - name: Composer le livre et sa couverture
         run: make livre couverture
+
+      - name: Composer les variantes couleur et relief
+        run: make livre-couleur livre-relief
 
       - name: Compter les pages
         run: |
@@ -39,6 +42,8 @@ jobs:
           path: |
             livre.pdf
             livre.log
+            livre-couleur.pdf
+            livre-relief.pdf
             couverture.pdf
           if-no-files-found: error
 
@@ -49,5 +54,8 @@ jobs:
         run: |
           cp livre.pdf "livre-${GITHUB_REF_NAME}.pdf"
           cp couverture.pdf "couverture-${GITHUB_REF_NAME}.pdf"
+          cp livre-couleur.pdf "livre-couleur-${GITHUB_REF_NAME}.pdf"
+          cp livre-relief.pdf "livre-relief-${GITHUB_REF_NAME}.pdf"
           gh release create "$GITHUB_REF_NAME" "livre-${GITHUB_REF_NAME}.pdf" "couverture-${GITHUB_REF_NAME}.pdf" \
+            "livre-couleur-${GITHUB_REF_NAME}.pdf" "livre-relief-${GITHUB_REF_NAME}.pdf" \
             --title "$GITHUB_REF_NAME" --generate-notes

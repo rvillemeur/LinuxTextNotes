@@ -314,13 +314,50 @@ sub signet {
 sub figure {
     my ($legende, $chemin) = @_;
     (my $source = "$DOSSIER/$chemin") =~ s/\.\w+$/.pic/;
+    my $teinte = $ENV{MD2MOM_COULEUR};
+    if ($teinte) {
+        (my $main = $source) =~ s/\.pic$/-couleur.pic/;
+        $source = $main, $teinte = 0 if -e $main;
+    }
     open my $f, '<:encoding(UTF-8)', $source or do {
         warn "$0 : $source introuvable, figure omise\n";
         return ();
     };
     my $pic = do { local $/; <$f> };
     close $f;
+    $pic = teinte_pic($pic) if $teinte;
+    $pic = couleurs_pic() . $pic if $ENV{MD2MOM_COULEUR};
     return dessin($pic, $source, $legende);
+}
+
+# Version couleur (MD2MOM_COULEUR=1, make livre-couleur). Une figure prend sa
+# variante dessinée à la main (x-couleur.pic à côté de x.pic) ; une figure
+# qui n'en a pas encore reçoit une teinte d'office : boîtes et cercles sur
+# fond bleu pâle, traits et flèches en bleu sombre. Teintes des variantes :
+# gris pour le matériel et les cadres, bleu pour l'espace utilisateur, ocre
+# pour le noyau et le système, vert pour les sorties et les outils, rouille
+# pour ce qui doit ressortir. Les cadres se dessinent avant leur contenu :
+# leur fond le recouvrirait.
+sub couleurs_pic { return join '', map { ".defcolor $_->[0] rgb $_->[1]\n" }
+    [fondbleu => '#dfe9f3'], [traitbleu => '#2b5b84'], [fondocre => '#f6e9cc'],
+    [traitocre => '#8c6420'], [fondgris => '#eeeeee'], [traitgris => '#555555'],
+    [fondvert => '#e3efdf'], [traitvert => '#3f6e3a'], [rouille => '#a03c22'] }
+sub teinte_pic {
+    my ($pic) = @_;
+    my $dedans = 0;
+    my @l;
+    for (split /\n/, $pic) {
+        $dedans = 1 if /^\.PS/;
+        $dedans = 0 if /^\.PE/;
+        if ($dedans && !/^\./) {
+            s{(^\s*|;\s*|\{\s*)((?:[A-Z]\w*:\s*)?)(box|circle|ellipse)\b(?![^#]*\b(?:invis|invisible|fill|filled|shaded)\b)}
+             {$1$2$3 shaded "fondbleu" outline "traitbleu"}g;
+            s{(^\s*|;\s*|\{\s*)((?:[A-Z]\w*:\s*)?)(arrow|line|spline|arc)\b(?![^#]*\b(?:outline|outlined|colou?r(?:ed)?)\b)}
+             {$1$2$3 outline "traitbleu"}g;
+        }
+        push @l, $_;
+    }
+    return join("\n", @l) . "\n";
 }
 
 # Compose une source pic (une figure, ou un exemple du texte montré
@@ -357,8 +394,11 @@ sub dessin {
     my @l;
     for (@sortie) {
         next if /^\.lf\b/ || /^\.do if !dP/;
+        # -mom impose des extrémités de trait plates (0 setlinecap) : les
+        # pointillés de pic, des traits de longueur nulle, disparaîtraient.
+        # Les extrémités rondes les rendent visibles.
         if (/^\.PS\s+(\S+)\s+(\S+)/) {
-            push @l, '.br', '.sp .5v', ".ne $1+3v", '\\&', '.rs', '.sp -1v', ".in +(\\n[.l]u-$2)/2u",
+            push @l, '.br', '.sp .5v', ".ne $1+3v", "\\&\\X'ps: exec 1 setlinecap'", '.rs', '.sp -1v', ".in +(\\n[.l]u-$2)/2u",
                      ".ps $corps";
         } elsif (/^\.PE\b/) {
             push @l, '.ps', '.in';
@@ -422,6 +462,70 @@ sub coupe_code {
         $ligne = "$retrait  ↪ " . substr($ligne, $p) =~ s/^\s+//r;
     }
     return @l, $ligne;
+}
+
+# Colorisation syntaxique des blocs de code. MD2MOM_CODE vaut
+# « couleur » (teintes, commentaires en italique) ou « relief » (monochrome :
+# mots-clés en gras, commentaires en italique) ; absente, le code reste uni.
+# GNU source-highlight découpe le bloc (déjà coupé à la largeur de la ligne)
+# en éléments, marqués par des caractères de contrôle que l'on traduit
+# ensuite en escapes groff.
+my %LANGAGE = (bash => 'sh', sh => 'sh', awk => 'awk', make => 'makefile',
+               sql => 'sql', json => 'json', html => 'html', vim => 'vim');
+my %TEINTE = (kw => '#1f4e8c', ty => '#1f4e8c', fn => '#1f4e8c', pp => '#2e6b30',
+              st => '#8a3b12', sp => '#8a3b12', va => '#6a2c91', nb => '#2e6b30',
+              cm => '#5f6b66');
+my $DIR_SH = do { (my $d = __FILE__) =~ s{[^/]*$}{}; $d . 'coloration' };
+sub colorise {
+    my ($langage, @lignes) = @_;
+    my $mode = $ENV{MD2MOM_CODE} // '';
+    my @texte = map { $_ // '' } @lignes;
+    my @marque = @texte;
+    # Une session (lignes « $ commande » suivies de leur sortie) : seules les
+    # commandes sont colorées, comme du shell, que le bloc soit marqué ou non.
+    my $session = grep { /^\$ / } @texte;
+    my $lang = $session ? 'sh' : ($langage // '');
+    my @choix = $session ? grep { $texte[$_] =~ /^\$ / } 0 .. $#texte : 0 .. $#texte;
+    if ($mode && $LANGAGE{$lang}) {
+        $langage = $lang;
+        require IPC::Open2;
+        my $pid = IPC::Open2::open2(my $lit, my $ecrit, 'source-highlight',
+            "--src-lang=$LANGAGE{$langage}", "--outlang-def=$DIR_SH/marques.outlang",
+            "--style-file=$DIR_SH/classes.style");
+        binmode $ecrit, ':encoding(UTF-8)';
+        binmode $lit, ':encoding(UTF-8)';
+        print $ecrit "$_\n" for map { $texte[$_] =~ s/^\$ //r } @choix;
+        close $ecrit;
+        my @r = <$lit>;
+        waitpid $pid, 0;
+        chomp @r;
+        @marque[@choix] = map { $session ? "\$ $_" : $_ } @r if @r == @choix;
+    }
+    my @l;
+    push @l, map { ".defcolor md*$_ rgb $TEINTE{$_}" } sort keys %TEINTE
+        if $mode eq 'couleur';
+    for my $i (0 .. $#lignes) {
+        if (!defined $lignes[$i]) { push @l, '.SP 0.5v'; next; }
+        (my $c = $marque[$i]) =~ s/\\/\\e/g;
+        $c = code($c);
+        # Après une fin de phrase (« !! », « cd .. »), troff fond les
+        # espaces suivantes en une espace de phrase, que -mom met à zéro :
+        # un \& devant l'alignement le préserve.
+        $c =~ s/(?<=\S)(  +)/\\&$1/g;
+        $c =~ s{\x01(\w+)\x02(.*?)\x03}{ habille($mode, $1, $2) }ge;
+        $c =~ s/[\x01-\x03]//g;
+        push @l, '\\&' . $c;
+    }
+    return @l;
+}
+sub habille {
+    my ($mode, $classe, $t) = @_;
+    my $police = $classe eq 'cm' ? 'CI' : ($mode eq 'relief' && $classe eq 'kw') ? 'CB' : '';
+    my $teinte = $mode eq 'couleur' && $TEINTE{$classe} ? "md*$classe" : '';
+    my ($a, $b) = ('', '');
+    ($a, $b) = ("\\f[$police]", '\\f[CR]') if $police;
+    ($a, $b) = ("$a\\m[$teinte]", "\\m[]$b") if $teinte;
+    return "$a$t$b";
 }
 
 # Un titre plus long que la ligne se coupe en deux lignes, la première la
@@ -530,6 +634,7 @@ sub convertit {
     my (@sortie, @para, @tableau, @cite, @item);
     my ($dans_code, $banniere, $note, $citation, $code_cite) = (0, 0, 0, 0, 0);
     my ($rendu, @bloc);
+    my ($langage_code, @lignes_code, $debut_code);
     # Liste en cours : '' ou le type d'énumérateur de -mom (BULLET, DIGIT).
     # Un élément s'étend sur ses lignes de suite ; une ligne blanche suivie
     # d'un nouvel élément prolonge la liste, toute autre ligne la ferme.
@@ -629,14 +734,23 @@ sub convertit {
             if ($dans_code) {
                 ($rendu) = $s =~ /^```(pic|eqn)\s*$/;
                 @bloc = ();
+                ($langage_code) = $s =~ /^```(\w+)/;
+                @lignes_code = ();
             }
             if ($dans_code) {
                 $ferme_liste->();
                 $vide_para->();
                 $ferme_citation->();
+                $debut_code = @sortie;
                 push @sortie, '.SP 0.3v', '.QUOTE', '.CODE',
                               ".PT_SIZE $CODE", ".AUTOLEAD $PLOMB_CODE";
             } else {
+                push @sortie, colorise($langage_code, @lignes_code);
+                # Un schéma en traits de boîte (├─┐) ne se coupe pas entre deux
+                # pages : la réserve se fait avant .QUOTE, que -mom compose
+                # dans une diversion.
+                splice @sortie, $debut_code, 0, ".ne " . (@lignes_code * $PLOMB_CODE + @lignes_code * $CODE + 12) . "p"
+                    if grep { defined && /[\x{2500}-\x{257F}]/ } @lignes_code;
                 push @sortie, ".PT_SIZE $CORPS", ".AUTOLEAD $PLOMB",
                               '.CODE OFF', '.QUOTE OFF';
                 push @sortie, rendu($rendu, @bloc) if $rendu;
@@ -661,19 +775,12 @@ sub convertit {
         push @bloc, $ligne if $dans_code;
         if ($dans_code) {
             if ($s eq '') {
-                push @sortie, '.SP 0.5v';
+                push @lignes_code, undef;
             } else {
                 # Les tabulations deviennent des espaces (taquets de 8) :
                 # groff les rendrait par ses propres taquets, bien plus larges.
                 1 while $ligne =~ s/\t+/' ' x (length($&) * 8 - length($`) % 8)/e;
-                for (coupe_code($ligne)) {
-                    (my $code = $_) =~ s/\\/\\e/g;
-                    # Après une fin de phrase (« !! », « cd .. »), troff fond
-                    # les espaces suivantes en une espace de phrase, que -mom
-                    # met à zéro : un \& devant l'alignement le préserve.
-                    $code =~ s/(?<=\S)(  +)/\\&$1/g;
-                    push @sortie, '\\&' . code($code);
-                }
+                push @lignes_code, coupe_code($ligne);
             }
             next;
         }

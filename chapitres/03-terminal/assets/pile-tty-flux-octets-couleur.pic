@@ -1,0 +1,41 @@
+.\" Pile tty, bash et application TUI : le flux d'octets dans les deux sens
+.\" (chapitre 8).
+.PS
+ww = 6.0; xi = 1.2; xo = 4.8
+define num { circle rad 0.1 shaded "$3" outline "$3" at $2; box invis wid 0.2 ht 0.2 outline "white" "\s-2\f[B]$1\f[R]\s+2" at $2 }
+define note { "\s-1$1\s+1" at $2 $3 }
+# émulateur
+E: box wid ww ht 0.75 shaded "fondgris" with .nw at (0, 0)
+"\f[B]Émulateur de terminal\f[R]" at E.nw + (0.15, -0.15) ljust
+"\s-2\f[CR]xterm, Alacritty, GNOME Terminal...\f[R]\s+2" at E.nw + (0.15, -0.32) ljust
+num(1, (xi - 0.95, E.y - 0.17), traitbleu)
+note(touche pressée : l'émulateur encode l'octet, (xi - 0.8, E.y - 0.17), ljust)
+num(8, (xo + 0.95, E.y - 0.17), rouille)
+note(lit les séquences et affiche les glyphes, (xo + 0.8, E.y - 0.17), rjust)
+# noyau
+K: box wid ww ht 2.2 shaded "fondocre" outline "traitocre" with .nw at E.sw + (0, -0.55)
+"\f[B]Noyau Linux : pseudo-terminal (PTY)\f[R]" at K.n + (0, -0.15)
+K1: box wid 5.0 ht 0.4 shaded "white" at (ww/2, K.n.y - 0.5) "\f[B]Extrémité émulateur\f[R]  \f[CR]/dev/ptmx\f[R]"
+K2: box wid 5.0 ht 0.62 shaded "white" at (ww/2, K1.s.y - 0.42) "\f[B]Discipline de ligne\f[R]" \
+  "\s-2entrée : canonique (édition, écho) ou brute\s+2" "\s-2sortie : post-traitement, \f[CR]\[rs]n\f[R] devient \f[CR]\[rs]r\[rs]n\f[R]\s+2"
+K3: box wid 5.0 ht 0.4 shaded "white" at (ww/2, K2.s.y - 0.42) "\f[B]Extrémité processus\f[R]  \f[CR]/dev/pts/N\f[R]"
+# processus
+P: box wid ww ht 0.75 shaded "fondvert" with .nw at K.sw + (0, -0.55)
+"\f[B]Processus : bash ou application TUI\f[R]" at P.nw + (0.15, -0.15) ljust
+"\s-2\f[CR]readline, vim, tmux...\f[R]\s+2" at P.nw + (0.15, -0.32) ljust
+num(4, (xi - 0.95, P.y - 0.17), traitbleu)
+note(lit l'octet, (xi - 0.8, P.y - 0.17), ljust)
+num(5, (xo + 0.95, P.y - 0.17), rouille)
+note(écrit texte et séquences, (xo + 0.8, P.y - 0.17), rjust)
+# flux d'entrée (descendant) et de sortie (montant)
+arrow from (xi, E.s.y) to (xi, P.n.y) thick 1.5 outline "traitbleu"
+arrow from (xo, P.n.y) to (xo, E.s.y) thick 1.5 dashed outline "rouille"
+num(2, (xi, E.s.y - 0.27), traitbleu); note(\f[I]entrée\f[R], (xi + 0.17, E.s.y - 0.27), ljust)
+num(7, (xo, E.s.y - 0.27), rouille); note(\f[I]sortie\f[R], (xo - 0.17, E.s.y - 0.27), rjust)
+num(3, (xi, K2.y), traitbleu)
+num(6, (xo, K2.y), rouille)
+# écho du mode canonique
+line from (xi - 0.3, K2.y) to (xi - 0.3, E.s.y) -> dotted thick 1.5 outline "traitbleu"
+note(\f[I]écho\f[R], (xi - 0.37, K.n.y + 0.27), rjust)
+"\s-2\f[I]bleu, trait plein : entrée ; rouille, tirets : sortie ; pointillés : écho du noyau\f[R]\s+2" at P.s + (0, -0.2)
+.PE
