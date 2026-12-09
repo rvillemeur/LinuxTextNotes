@@ -97,7 +97,23 @@ absents.
 make livre       # compose livre.pdf ; les avertissements vont dans livre.log
 make couverture  # compose couverture.pdf, d'après le nombre de pages de livre.pdf
 make pages       # nombre approximatif de pages par chapitre
+make site        # version HTML pour un blog Jekyll, dans site/
 make clean
+```
+
+## Version HTML
+
+`make site` produit une version HTML du livre pour un site Jekyll (GitHub
+Pages) : dans `site/livre/`, une page par fichier Markdown, un sommaire, la
+bibliographie, les figures en SVG et une feuille de style ; dans
+`site/_layouts/`, la mise en page des chapitres. Le contenu de `site/` se
+copie à la racine du blog. Le texte passe par pandoc, le code par
+source-highlight (mêmes classes que le livre en couleur), et chaque figure
+`pic`, dans sa variante en couleur, est composée seule par groff puis
+convertie en SVG (gs, pdftocairo). Dépendances en plus de celles du livre :
+
+```
+pandoc source-highlight ghostscript poppler-utils
 ```
 
 À chaque poussée, GitHub Actions compose le livre et publie le PDF en

@@ -1,0 +1,59 @@
+/* Version HTML du livre (outils/site.pl). Feuille autonome, chargée par
+   chaque page en plus de celles du site. */
+
+.livre { hyphens: auto; -webkit-hyphens: auto; }
+.livre p, .livre li { text-align: justify; }
+.livre h2 { margin-top: 1.6em; }
+.livre h3 { margin-top: 1.3em; }
+.livre h1.titre-livre { margin-top: .5em; }
+
+/* Navigation en haut et en bas de chaque page */
+.livre-nav {
+  display: flex; justify-content: space-between; gap: 1em;
+  font-size: .85em; margin: 1em 0; padding: .4em 0;
+  border-top: 1px solid #ddd; border-bottom: 1px solid #ddd;
+}
+.livre-nav .prec, .livre-nav .suiv { flex: 1; }
+.livre-nav .suiv { text-align: right; }
+.livre-nav .sommaire { flex: 0 0 auto; }
+
+/* Sommaire */
+.livre .sous-titre { font-style: italic; font-size: 1.15em; margin-bottom: 0; }
+.livre .auteur { margin-top: .2em; }
+.livre ul.sommaire { list-style: none; padding-left: 0; }
+.livre ul.sommaire ul { list-style: none; padding-left: 1.5em; margin: .3em 0 .6em; }
+.livre ul.sommaire li.partie > a { font-weight: bold; }
+.livre .mentions { font-size: .85em; color: #555; text-align: left; }
+
+/* Figures : SVG composés par groff, à leur taille naturelle au plus */
+.livre figure.figure { margin: 1.5em 0; text-align: center; }
+.livre figure.figure img { max-width: 100%; height: auto; display: inline-block; }
+.livre figure.figure figcaption { font-style: italic; font-size: .9em; margin-top: .4em; }
+.livre figure.rendu { margin-top: .5em; }
+
+/* Tableaux */
+.livre table { border-collapse: collapse; margin: 1em 0; font-size: .9em; width: 100%; }
+.livre th, .livre td { padding: .25em .6em; vertical-align: top; text-align: left; }
+.livre thead th { border-top: 1px solid #333; border-bottom: 1px solid #333; }
+.livre tbody tr:last-child td { border-bottom: 1px solid #333; }
+
+/* Code */
+.livre pre.code {
+  font-family: "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  font-size: .8em; line-height: 1.4;
+  background: #f6f6f3; border-left: 3px solid #ccc;
+  padding: .6em .9em; overflow-x: auto; white-space: pre;
+}
+.livre pre.code code { background: none; padding: 0; color: inherit; font-size: inherit; }
+.livre :not(pre) > code { font-size: .88em; }
+.livre blockquote { font-size: .95em; }
+
+/* Couleurs du code : classes d'outils/coloration/classes.style, teintes
+   du livre en couleur (%TEINTE dans md2mom.pl). */
+.livre .kw, .livre .ty, .livre .fn { color: #1f4e8c; }
+.livre .st, .livre .sp { color: #8a3b12; }
+.livre .va { color: #6a2c91; }
+.livre .nb, .livre .pp { color: #2e6b30; }
+.livre .cm { color: #5f6b66; font-style: italic; }
+.livre .invite { color: #707070; user-select: none; }
+.livre .sortie { color: #444; }

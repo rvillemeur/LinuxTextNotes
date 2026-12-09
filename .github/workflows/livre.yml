@@ -21,13 +21,23 @@ jobs:
       - name: Installer groff et les polices
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends groff fontforge fonts-dejavu-core fonts-urw-base35 poppler-utils source-highlight
+          sudo apt-get install -y --no-install-recommends groff fontforge fonts-dejavu-core fonts-urw-base35 poppler-utils source-highlight pandoc ghostscript
 
       - name: Composer le livre et sa couverture
         run: make livre couverture
 
       - name: Composer les variantes couleur et relief
         run: make livre-couleur livre-relief
+
+      - name: Composer la version HTML
+        run: make site
+
+      - name: Publier la version HTML en artefact
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: site/
+          if-no-files-found: error
 
       - name: Compter les pages
         run: |

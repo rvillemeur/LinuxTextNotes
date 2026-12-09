@@ -76,6 +76,20 @@ livre-couleur.pdf: $(VARIANTE_DEPS)
 livre-relief.pdf: $(VARIANTE_DEPS)
 	MD2MOM_CODE=relief outils/compose.sh $@ $(LIVRE_MD)
 
+# Version HTML pour un site Jekyll (GitHub Pages), dans site/ : site/livre/
+# (une page par fichier Markdown, sommaire, bibliographie, figures en SVG,
+# livre.css) et site/_layouts/livre.html. Le contenu de site/ se copie à la
+# racine du blog ; le livre y est servi sous SITE_CHEMIN. Les figures en
+# couleur sont composées par groff, une à une, puis converties en SVG ; le
+# texte passe par pandoc, le code par source-highlight. Voir outils/site.pl.
+SITE_CHEMIN = /livre
+
+site: $(LIVRE_MD) outils/site.pl outils/livre.css bibliographie.ref $(POLICES) \
+      $(wildcard chapitres/*/assets/*.pic) $(wildcard outils/coloration/*)
+	rm -rf site
+	outils/site.pl site$(SITE_CHEMIN) $(SITE_CHEMIN) $(LIVRE_MD)
+	@touch site
+
 # Couverture complète pour Lulu (quatrième, dos, première, fond perdu) : la
 # largeur du dos dépend du nombre de pages du livre composé.
 couverture: couverture.pdf
@@ -107,6 +121,6 @@ recueil-couverture.pdf: recueil.pdf outils/recueil-couverture.pl $(POLICES)
 clean:
 	rm -f $(PDF) groff.log livre.pdf livre.log couverture.pdf livre-couleur.pdf livre-couleur.log livre-relief.pdf livre-relief.log
 	rm -f recueil.pdf recueil-couverture.pdf
-	rm -rf .pages .livre .recueil polices
+	rm -rf .pages .livre .recueil polices site
 
 .PHONY: all watch clean pages livre couverture recueil livre-couleur livre-relief
