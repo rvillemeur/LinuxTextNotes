@@ -105,6 +105,16 @@ my ($CORPS, $PLOMB)      = (10.5, 3);   # taille et interligne du texte courant
 my ($CODE, $PLOMB_CODE)  = (8, 2);    # taille et interligne des blocs de code
 my $TABLEAU              = 9;         # taille des rangées de tableau
 
+# Code en ligne, comme en CommonMark : ouvert et fermé par le même nombre
+# d'accents graves, pour qu'un code puisse en contenir (`` `commande` ``).
+# Une espace collée à chaque bord est retirée.
+my $CODE_ENLIGNE = qr/(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/;
+sub contenu_code {
+    my ($t) = @_;
+    $t =~ s/^ (.*) $/$1/ if $t =~ /[^ ]/;
+    return $t;
+}
+
 # Dans le code, l'apostrophe et l'accent grave restent droits : groff les
 # rendrait par les glyphes typographiques ’ et ‘ de la police.
 sub code {
@@ -130,7 +140,7 @@ sub enligne {
     $t =~ s/<\/?kbd>//gi;
     # Le code d'abord, mis de côté : un * dans `*.log` n'est pas une emphase.
     my @codes;
-    $t =~ s/`([^`]*)`/push @codes, code($1); "\x{E000}" . $#codes . "\x{E001}"/ge;
+    $t =~ s/$CODE_ENLIGNE/push @codes, code(contenu_code($2)); "\x{E000}" . $#codes . "\x{E001}"/ge;
     $t =~ s/\*\*((?:[^*]|\*(?!\*))+?)\*\*/\x{E002}$1\x{E003}/g;
     $t =~ s/(?<!\*)\*([^*]+)\*(?!\*)/\x{E004}$1\x{E005}/g;
     $t =~ s/\x{1D49}/\\*[SUP]e\\*[SUPX]/g;    # 5ᵉ : e en exposant
@@ -299,7 +309,7 @@ sub signet {
     $t =~ s/\[([^\]]*)\]\([^)]*\)/$1/g;
     # Échappements Markdown retirés, sauf dans le code (`\D`).
     my @c;
-    $t =~ s/`([^`]*)`/push @c, $1; "\x{E000}$#c\x{E001}"/ge;
+    $t =~ s/$CODE_ENLIGNE/push @c, contenu_code($2); "\x{E000}$#c\x{E001}"/ge;
     $t =~ s/\*//g;
     $t =~ s/\\([\\`*_{}\[\]()#+.!|-])/$1/g;
     $t =~ s/\x{E000}(\d+)\x{E001}/$c[$1]/g;
