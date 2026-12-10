@@ -141,21 +141,10 @@ Nous suivons plutôt l'ordre dans lequel un utilisateur *rencontre* ses
 responsabilités : ce que bash prépare avant la première frappe, puis ce que
 nous lui demandons au clavier, enfin ce qu'il exécute seul dans un script.
 
-![Les responsabilités de bash, dans l'ordre où l'utilisateur les rencontre](assets/responsabilites-bash.png)
+Le schéma qui suit regroupe les huit étapes en cinq phases. Il appelle deux
+remarques.
 
-Huit étapes, regroupées en cinq phases :
-
-| Phase | Étapes | Interactif/batch |
-|---|---|---|
-| 1. Mise en place | 1. Environnement et session | les deux, transparent |
-| 2. Interaction | 2. Ligne de commande interactive | interactif |
-| 3. Exécuter une ligne | 3. Lancement et résolution<br>4. Expansions<br>5. Redirections et tubes | les deux |
-| 4. Gérer l'exécution | 6. Processus et contrôle des tâches | interactif |
-| 5. Automatiser | 7. Orchestration<br>8. Signaux et nettoyage | batch |
-
-Ce tableau appelle deux remarques.
-
-**La phase 3 forme un tout.** Les étapes 3, 4 et 5 ne sont pas trois moments
+**Les étapes 3, 4 et 5 forment un tout.** Elles ne sont pas trois moments
 distincts : un seul appui sur <kbd>Entrée</kbd> les déclenche toutes, toujours
 dans le même ordre. Cet ordre explique la plupart des comportements de bash
 qui semblent inexplicables, comme une variable vide qui fait disparaître un
@@ -165,10 +154,12 @@ argument, ou un `*` transmis tel quel à la commande.
 En mode interactif, devant un clavier, bash offre l'historique, la
 complétion et le contrôle des tâches ; un script n'en dispose pas. À
 l'inverse, l'orchestration et les `trap` ne prennent leur sens que dans un
-script. Les étapes de la phase 3 servent dans les deux modes. Un script qui
+script. Les étapes 3 à 5 servent dans les deux modes. Un script qui
 fonctionnait à l'invite et échoue en production a presque toujours buté sur
 l'une de ces différences : un alias ou une variable définis dans `.bashrc`,
 par exemple, que bash ne lit pas quand il exécute un script.
+
+![Les responsabilités de bash, dans l'ordre où l'utilisateur les rencontre](assets/responsabilites-bash.png)
 
 > **Note de production.** L'illustration est dessinée en `pic` : la source est
 > `assets/responsabilites-bash.pic`, et `assets/responsabilites-bash.png` n'en
