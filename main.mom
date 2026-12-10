@@ -14,8 +14,8 @@
 .so style.mom
 .\"
 .\" --- Métadonnées du document ---
-.TITLE    "La ligne de commande et le terminal sous Linux"
-.SUBTITLE "Un environnement de cinquante ans, toujours vivant"
+.TITLE    "L'environnement texte sous Linux"
+.SUBTITLE "Bash, terminal et ligne de commande. Cinquante ans, toujours vivant"
 .AUTHOR   "Renaud de Villemeur"
 .\" Note : .DATE n'est pas supporté avec DOCTYPE DEFAULT dans -mom 1.23.0
 .\" (il est conçu pour DOCTYPE LETTER).  Son utilisation ouvre la diversion

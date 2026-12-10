@@ -8,14 +8,18 @@
 .FT B
 .PT_SIZE 22
 .AUTOLEAD 8
-La ligne de commande
+L'environnement texte
 .br
-et le terminal sous Linux
+sous Linux
 .sp 1c
+.FT R
+.PT_SIZE 14
+.AUTOLEAD 4
+Bash, terminal et ligne de commande
+.sp 0.4c
 .FT I
 .PT_SIZE 13
-.AUTOLEAD 4
-Un environnement de cinquante ans, toujours vivant
+Cinquante ans, toujours vivant
 .sp 3c
 .FT R
 .PT_SIZE 14

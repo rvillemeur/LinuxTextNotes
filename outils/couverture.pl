@@ -5,8 +5,8 @@
 # donne Lulu pour un livre broché en papier standard :
 # pages / 444 + 0,06 pouce. Le texte de la quatrième vient de
 # quatrieme-de-couverture.md : la première ligne en italique donne le titre
-# et le sous-titre, le dernier paragraphe (le public visé) est mis en
-# couleur. Sortie : source groff, à composer avec preconv, -Tpdf et
+# et le sous-titre (une ligne par phrase), le dernier paragraphe (le public
+# visé) est mis en couleur. Sortie : source groff, à composer avec preconv, -Tpdf et
 # -F polices (DejaVu Sans Mono en CR/CB) ; la première ligne de commentaire
 # donne le format de page à passer à gropdf.
 #
@@ -77,16 +77,16 @@ print "${h1}\$ whatis texte\n.gcolor ambre\n";
 print "${h1}texte (7)  \\- interface de travail d'Unix depuis 1971\n.gcolor gris\n";
 print "${h1}\$ $curseur\n";
 print vpos(9.5 * 72 / 2.54), "\n.ft CB\n.ps 34\n.vs 41p\n.gcolor blanc\n";
-print "$h1$_\n" for 'La ligne', 'de commande', 'et le terminal', 'sous Linux';
-print ".sp 0.8c\n.ft CR\n.ps 12\n${h1}\\m[violet]\\D'l 2.6c 0'\\m[]\n.sp 0.5c\n.gcolor sous\n";
-print "${h1}Un environnement de cinquante ans, toujours vivant\n";
+print "$h1$_\n" for "L'environnement", 'texte', 'sous Linux';
+print ".sp 0.8c\n.ft CR\n.ps 12\n${h1}\\m[violet]\\D'l 2.6c 0'\\m[]\n.vs 17p\n.sp 0.5c\n.gcolor sous\n";
+print "${h1}Bash, terminal et ligne de commande\n${h1}Cinquante ans, toujours vivant\n.vs 41p\n";
 print vpos($h - 2.8 * 72 / 2.54), "\n.ps 12\n.gcolor blanc\n${h1}Renaud de Villemeur\n";
 
 # Quatrième de couverture.
 my $h4 = "\\h'" . p($x_quatrieme) . "'";
 print vpos(2.8 * 72 / 2.54), "\n.ft CB\n.ps 14\n.vs 21p\n.gcolor blanc\n";
 print $h4, g($titre), "\n.sp 0.3c\n.ft CR\n.ps 10\n.gcolor sous\n";
-print $h4, g($sous_titre =~ s/\.$//r), "\n" if defined $sous_titre;
+print map { $h4 . g($_) . "\n" } split /\.\s+/, $sous_titre =~ s/\.$//r if defined $sous_titre;
 print ".sp 0.4c\n${h4}\\m[violet]\\D'l 2.6c 0'\\m[]\n.sp 0.9c\n";
 print ".po ", p($x_quatrieme), "\n.ll ", p($ligne), "\n.fi\n.ad l\n.hy 0\n";
 print ".ft CR\n.ps 9.5\n.vs 15p\n.gcolor blanc\n";
@@ -102,7 +102,7 @@ if ($pages > 80) {
     my $fin = "\\X'ps: exec grestore'";
     my $x = "\\h'" . p($x_dos + $dos / 2 + 3.5) . "'";   # 3,5 pt : demi-hauteur des capitales
     print vpos($h - 2.2 * 72 / 2.54), "\n.ft CB\n.ps 10\n.gcolor blanc\n";
-    print "$x$tourne", 'La ligne de commande et le terminal sous Linux', "$fin\n";
+    print "$x$tourne", "L'environnement texte sous Linux", "$fin\n";
     print ".ft CR\n.ps 9\n.gcolor sous\n";
     print vpos((2.2 + 3.8) * 72 / 2.54), "\n";   # place pour le nom, mesurée depuis le haut
     print "$x$tourne", 'Renaud de Villemeur', "$fin\n";

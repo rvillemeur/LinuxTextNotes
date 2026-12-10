@@ -1,28 +1,29 @@
-# Chapitre 14 — Concevoir des outils pour l'environnement texte
+# Chapitre 14 — Concevoir de nouvelles commandes
 
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-`jq` date de 2012, `ripgrep` de 2016, DuckDB de 2019. Pour les adopter, il n'a
-fallu modifier ni le shell ni les outils déjà installés : on les a simplement
-ajoutés aux pipelines existants. S'ils s'y insèrent si facilement, c'est
-qu'ils respectent quelques conventions, rassemblées ici pour qui écrit un
-outil en ligne de commande, qu'il s'agisse d'un programme compilé ou d'un
-script de vingt lignes.
+`jq` date de 2012, `ripgrep` de 2016, DuckDB de 2019. Pour adopter ces
+commandes, il n'a fallu modifier ni le shell ni les commandes déjà
+installées : on les a simplement ajoutées aux pipelines existants. Si elles
+s'y insèrent si facilement, c'est qu'elles respectent quelques conventions,
+rassemblées ici pour qui écrit une nouvelle commande, qu'il s'agisse d'un
+programme compilé ou d'un script de vingt lignes.
 
 Aucune de ces conventions n'est nouvelle : la plupart figurent dans les
 recommandations de syntaxe de POSIX et dans les *GNU Coding Standards*. Elles
-comptent davantage depuis que des agents logiciels utilisent ces outils, car
+comptent davantage depuis que des agents logiciels lancent ces commandes, car
 ce qui convient à un script convient aussi à un agent.
 
 ---
 
 ## 14.1 Lire l'entrée standard, écrire sur la sortie standard
 
-Un outil qui lit des données doit accepter des noms de fichiers en argument,
-et lire l'entrée standard quand il n'en reçoit pas, ou quand il reçoit `-`.
-C'est l'une des conventions décrites dans la section *Les conventions d'un
-filtre*, et c'est elle qui permet de placer l'outil au milieu d'un pipeline.
+Une commande qui lit des données doit accepter des noms de fichiers en
+argument, et lire l'entrée standard quand elle n'en reçoit pas, ou quand elle
+reçoit `-`. C'est l'une des conventions décrites dans la section *Les
+conventions d'un filtre*, et c'est elle qui permet de placer la commande au
+milieu d'un pipeline.
 En bash, une ligne suffit :
 
 ```bash
@@ -36,15 +37,15 @@ cat -- "${@:--}" | tr -s '[:space:]' '\n' | grep -c .
 lit alors l'entrée standard. `compte-mots a.txt b.txt`, `compte-mots < a.txt`
 et `grep motif a.txt | compte-mots` fonctionnent tous les trois.
 
-Le résultat va sur la sortie standard. Un outil qui écrit dans un fichier dont
-il choisit lui-même le nom ne peut pas être suivi d'un tube. Si un fichier de
+Le résultat va sur la sortie standard. Une commande qui écrit dans un fichier
+dont elle choisit elle-même le nom ne peut pas être suivie d'un tube. Si un fichier de
 sortie est utile, une option `-o` permet de le proposer sans l'imposer.
 
-Enfin, un outil ne doit pas poser de question quand personne ne peut y
+Enfin, une commande ne doit pas poser de question quand personne ne peut y
 répondre. Si l'entrée standard n'est pas un terminal (`test -t 0` échoue), il
-n'y a personne au clavier : l'outil applique alors une valeur par défaut sans
-risque, ou s'arrête avec un message qui indique l'option à ajouter, comme
-`--yes` ou `-f`.
+n'y a personne au clavier : la commande applique alors une valeur par défaut
+sans risque, ou s'arrête avec un message qui indique l'option à ajouter,
+comme `--yes` ou `-f`.
 
 ---
 
@@ -72,12 +73,30 @@ importe: clients.csv:12: champ 3 : nombre attendu, « abc » trouvé
 
 ---
 
-## 14.3 Une sortie pour l'œil, une sortie pour les programmes
+## 14.3 Trois formes de sortie
 
-Un tableau aligné pour l'œil se lit mal par programme : ses colonnes se
-décalent dès qu'un champ s'allonge, et sa présentation change d'une version à
-l'autre. Beaucoup d'outils récents proposent donc deux sorties, lisible par
-défaut et structurée sur demande :
+Une commande écrit pour trois lecteurs : une personne devant son terminal,
+un filtre placé derrière elle dans un tube, un programme qui veut des données
+structurées. Les commandes récentes proposent souvent une forme de sortie
+pour chacun.
+
+**Le texte brut.** C'est la sortie historique : des lignes, et dans chaque
+ligne des champs séparés par des espaces ou des tabulations. Une personne la
+lit, et `grep`, `cut` ou `awk` la découpent. C'est la sortie par défaut, et
+la seule à produire quand la destination est un tube ou un fichier.
+
+**La sortie mise en forme pour le terminal.** Quand la sortie standard est un
+terminal, la commande peut ajouter des codes de contrôle : couleur, gras,
+souligné. Ce sont les séquences SGR décrites dans la section *Le répertoire
+utile*. `ls --color` distingue les répertoires des fichiers, `grep --color`
+surligne le motif trouvé, `git diff` affiche en vert les lignes ajoutées et
+en rouge les lignes retirées. Ces codes aident l'œil, mais ne changent pas le
+texte : une fois retirés, il reste le même.
+
+**La sortie structurée.** Un tableau aligné pour l'œil se lit mal par
+programme : ses colonnes se décalent dès qu'un champ s'allonge, et sa
+présentation change d'une version à l'autre. Une option donne alors les
+mêmes données dans un format stable, le plus souvent JSON :
 
 ```bash
 ip addr                    # pour l'œil
@@ -86,9 +105,73 @@ podman ps --format json
 journalctl -o json
 ```
 
-L'ordre compte : la sortie lisible reste celle par défaut. Un outil qui ne
-sort que du JSON, avec des messages écrits pour un analyseur, devient pénible
-à utiliser à la main.
+### Choisir la sortie d'après sa destination
+
+La commande ne peut pas savoir qui la lit, mais elle peut savoir où va sa
+sortie. En C, `isatty(1)` indique si le descripteur 1 est un terminal ; en
+shell, c'est `test -t 1`. `ls` s'en sert pour passer de plusieurs colonnes
+dans un terminal à un nom par ligne dans un tube :
+
+```bash
+ls /usr          # en colonnes
+ls /usr | cat    # un nom par ligne
+```
+
+Les couleurs suivent la même règle : dans un terminal, oui ; dans un tube ou
+un fichier, non. Sinon, les codes se retrouvent dans le fichier redirigé, où
+ils gênent `grep`. Une deuxième règle s'ajoute : si la variable `NO_COLOR` est
+définie, la commande n'affiche aucune couleur, même dans un terminal. Le petit
+script suivant applique les deux règles :
+
+```bash
+#!/usr/bin/env bash
+# existe : indique si chaque nom donné existe, en couleur dans un terminal
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    vert=$'\e[32m' rouge=$'\e[1;31m' fin=$'\e[0m'
+else
+    vert='' rouge='' fin=''
+fi
+code=0
+for nom in "$@"; do
+    if [ -e "$nom" ]; then
+        printf '%s\t%sprésent%s\n' "$nom" "$vert" "$fin"
+    else
+        printf '%s\t%sabsent%s\n' "$nom" "$rouge" "$fin"
+        code=1
+    fi
+done
+exit "$code"
+```
+
+Dans un terminal, « présent » s'affiche en vert et « absent » en rouge gras.
+`existe /etc/passwd /nulle/part | cat -v` montre deux lignes sans aucun code,
+que `cut -f2` ou `grep absent` traitent sans surprise. La couleur ne porte
+ici aucune information que le texte ne donne pas déjà : la sortie reste
+lisible sur un terminal sans couleur, ou pour qui distingue mal le rouge du
+vert.
+
+Les commandes plus complètes laissent l'utilisateur décider avec une option
+`--color` à trois valeurs : `auto` (la règle ci-dessus, par défaut), `never`
+et `always`. `always` sert quand le tube aboutit à un programme qui sait
+afficher les couleurs :
+
+```bash
+git log --color=always | less -R
+grep --color=always motif *.c | less -R
+```
+
+### Une option pour les programmes
+
+La sortie structurée se demande par une option, puisque rien ne permet de
+deviner qu'un programme la lira : `--json` est la plus répandue, `-j` pour
+`ip`, `--format json` pour `podman`, `-o json` pour `journalctl`. Les trois
+formes donnent les mêmes données : seule la présentation change. Les messages
+continuent d'aller sur la sortie d'erreur, et le code de retour ne dépend pas
+de la forme choisie.
+
+L'ordre compte : la sortie lisible reste celle par défaut. Une commande qui
+ne sort que du JSON, avec des messages écrits pour un analyseur, devient
+pénible à utiliser à la main.
 
 Une sortie structurée engage son auteur. La documentation de `git status` le
 dit explicitement : le format `--porcelain` ne changera pas de façon
@@ -96,19 +179,6 @@ incompatible d'une version de Git à l'autre, ni selon la configuration de
 l'utilisateur. Quand ce format a dû évoluer, Git a ajouté `--porcelain=v2` au
 lieu de modifier le premier. C'est sur cette garantie que s'appuie `magit`,
 comme on l'a vu dans la section *magit et le programme git*.
-
-Un outil peut aussi adapter sa sortie à sa destination. `ls` affiche plusieurs
-colonnes dans un terminal et un nom par ligne dans un tube :
-
-```bash
-ls /usr          # en colonnes
-ls /usr | cat    # un nom par ligne
-```
-
-Les couleurs suivent la même règle : on les affiche dans un terminal, pas dans
-un tube ni dans un fichier, et on respecte la variable `NO_COLOR` quand
-l'utilisateur la définit. Sinon, les codes de couleur se retrouvent dans le
-fichier redirigé, où ils gênent `grep`.
 
 Pour les listes de noms, une option qui sépare les éléments par un octet nul
 (`-0`, `-z`, `--null`) règle le problème des espaces et des sauts de ligne
@@ -119,7 +189,7 @@ décrit dans la section *La fragilité des pipelines*. `find -print0`,
 
 ## 14.4 Des codes de retour qui ont un sens
 
-0 signifie le succès, toute autre valeur un échec. Beaucoup d'outils
+0 signifie le succès, toute autre valeur un échec. Beaucoup de commandes
 distinguent en plus deux sortes d'échec : « rien trouvé » et « erreur ».
 
 ```bash
@@ -129,7 +199,7 @@ diff a.txt b.txt;       echo $?   # 0 identiques, 1 différents, 2 erreur
 
 Un script, ou un agent, choisit l'étape suivante d'après ce code. Si « fichier
 introuvable » et « motif absent » renvoient la même valeur, il ne peut pas les
-distinguer. Les codes d'un outil se documentent dans la section *EXIT STATUS*
+distinguer. Les codes d'une commande se documentent dans la section *EXIT STATUS*
 de sa page de manuel. L'en-tête `sysexits.h` des BSD propose une liste de
 valeurs (64 pour une erreur d'usage, par exemple), peu suivie en pratique ;
 l'essentiel est que les codes soient documentés et ne changent pas.
@@ -158,8 +228,8 @@ texte pour choisir sa prochaine commande, a besoin qu'on le lui écrive.
 
 ## 14.6 Simuler avant d'agir, et pouvoir recommencer
 
-Un outil qui modifie quelque chose devrait proposer une simulation, qui
-affiche ce qu'il ferait sans le faire.
+Une commande qui modifie quelque chose devrait proposer une simulation, qui
+affiche ce qu'elle ferait sans le faire.
 
 ```bash
 make -n          # les commandes qui seraient lancées
@@ -170,7 +240,7 @@ git clean -n     # les fichiers qui seraient supprimés
 C'est ce qu'on demande d'abord à un agent avant une opération risquée, et ce
 qu'un utilisateur prudent fait de lui-même.
 
-Un outil qu'on peut relancer sans dégât, c'est-à-dire idempotent, reprend
+Une commande qu'on peut relancer sans dégât, c'est-à-dire idempotente, reprend
 facilement après une interruption. `mkdir -p` ne proteste pas si le répertoire
 existe ; `ln -sf` remplace le lien au lieu d'échouer. Un script d'installation
 écrit avec ce genre de commandes peut être relancé autant de fois qu'il le
@@ -181,8 +251,8 @@ faut.
 ## 14.7 Documenter en texte, publiquement
 
 Les modèles de langage connaissent `awk` parce qu'ils ont lu sa page de
-manuel, des livres et des milliers de réponses sur des forums. Un outil récent
-n'a pas cet avantage, comme le note la section *Un écosystème renforcé par les
+manuel, des livres et des milliers de réponses sur des forums. Une commande
+récente n'a pas cet avantage, comme le note la section *Un écosystème renforcé par les
 modèles*, et seule sa documentation peut compenser ce retard.
 
 Une page de manuel, une aide `--help` complète et des exemples dans un dépôt
@@ -191,8 +261,8 @@ comptent le plus : une commande complète, avec son entrée et sa sortie,
 s'apprend plus vite qu'une liste d'options.
 
 L'aide elle-même suit les conventions d'un filtre. `--help` écrit sur la sortie
-standard et renvoie 0, pour qu'on puisse taper `outil --help | less` ou
-`outil --help | grep couleur` ; `--version` affiche la version sur une ligne.
+standard et renvoie 0, pour qu'on puisse taper `commande --help | less` ou
+`commande --help | grep couleur` ; `--version` affiche la version sur une ligne.
 Les *GNU Coding Standards* recommandent les deux, et il suffit de quelques
 lignes pour les mettre en place.
 
@@ -202,19 +272,22 @@ lignes pour les mettre en place.
 
 | Convention | Exemple | Vérification |
 |---|---|---|
-| Lire stdin si aucun fichier, ou `-` | `sort`, `jq` | `echo a \| outil` |
-| Résultat sur stdout seulement | `curl` et sa barre sur stderr | `outil 2>/dev/null` |
+| Lire stdin si aucun fichier, ou `-` | `sort`, `jq` | `echo a \| cmd` |
+| Résultat sur stdout seulement | `curl` et sa barre sur stderr | `cmd 2>/dev/null` |
 | Messages préfixés par le nom | `ls: cannot access…` | lire une erreur |
-| Sortie structurée sur demande | `ip -j`, `--porcelain` | `outil --json \| jq .` |
+| Texte brut par défaut | `ls`, `ip addr` | `cmd \| cut -f1` |
+| Couleur seulement dans un terminal | `ls --color=auto` | `cmd \| cat -v` |
+| Pas de couleur si `NO_COLOR` est définie | `NO_COLOR=1` | `NO_COLOR=1 cmd` |
+| Option `--color=auto\|never\|always` | `git`, `grep` | `cmd --color=never` |
+| Sortie structurée sur demande | `ip -j`, `--porcelain` | `cmd --json \| jq .` |
 | Format machine stable et versionné | `--porcelain=v2` | lire la documentation |
-| Adapter la sortie au terminal | `ls`, `NO_COLOR` | `outil \| cat` |
 | Séparateur nul pour les noms | `-print0`, `-z` | un nom avec un espace |
-| Codes de retour documentés | `grep` : 0, 1, 2 | `outil; echo $?` |
+| Codes de retour documentés | `grep` : 0, 1, 2 | `cmd; echo $?` |
 | Erreurs qui indiquent la correction | `git chekout` | une faute de frappe |
 | Simulation | `make -n`, `rsync -n` | comparer avant et après |
 | Idempotence | `mkdir -p`, `ln -sf` | lancer deux fois |
-| Pas de question sans terminal | `--yes`, `-f` | `outil < /dev/null` |
-| `--help` sur stdout, code 0 | GNU | `outil --help \| head` |
+| Pas de question sans terminal | `--yes`, `-f` | `cmd < /dev/null` |
+| `--help` sur stdout, code 0 | GNU | `cmd --help \| head` |
 
 ---
 
@@ -229,8 +302,8 @@ Programs*, en particulier *Standards for Command Line Interfaces*, `--help`
 et `--version`, et le format des messages d'erreur.
 
 **Les *Command Line Interface Guidelines*.** Sur `clig.dev` : un guide récent,
-écrit par des auteurs d'outils, qui reprend ces conventions et y ajoute ce
-qu'ont appris les outils des années 2010.
+écrit par des auteurs de commandes, qui reprend ces conventions et y ajoute ce
+qu'ont appris les commandes des années 2010.
 
 **La page `git-status(1)`.** Pour la promesse de stabilité du format
 `--porcelain` et la raison d'être de sa version 2.
@@ -245,6 +318,12 @@ réels.
 ---
 
 ## Note de production
+
+Le 10 décembre 2026, le chapitre a été renommé (*Concevoir des outils pour
+l'environnement texte* devient *Concevoir de nouvelles commandes*) et la
+section sur les sorties réécrite autour des trois formes : texte brut, mise
+en forme pour le terminal, JSON. Le script `existe` a été exécuté dans un
+terminal, dans un tube (`cat -v`) et avec `NO_COLOR=1`.
 
 Ce chapitre est un premier jet, rédigé le 5 décembre 2026 à partir de
 l'ancienne section *Ce que les agents attendent des outils* du chapitre

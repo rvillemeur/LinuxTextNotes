@@ -47,8 +47,8 @@ my $POLICES = "$RACINE/polices";
 make_path("$SORTIE/figures");
 my $TMP = tempdir(CLEANUP => 1);
 
-my $TITRE_LIVRE = 'La ligne de commande et le terminal sous Linux';
-my $SOUS_TITRE  = 'Un environnement de cinquante ans, toujours vivant';
+my $TITRE_LIVRE = "L'environnement texte sous Linux";
+my $SOUS_TITRE  = 'Bash, terminal et ligne de commande. Cinquante ans, toujours vivant';
 my $AUTEUR      = 'Renaud de Villemeur';
 my $DEPOT       = 'https://github.com/rvillemeur/LinuxTextNotes';
 

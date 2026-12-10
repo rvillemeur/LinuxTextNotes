@@ -23,6 +23,16 @@ continuent d'y arriver, comme `jq` en 2012 ou les agents logiciels depuis
 2024, et ils y entrent tous de la même façon : en lisant l'entrée standard et
 en écrivant sur la sortie standard.
 
+Personne n'a conçu tout cela de zéro. Cet environnement s'est formé en plus
+de cinquante ans, par l'ajout de commandes écrites par des centaines
+d'auteurs, sur des systèmes différents, sans plan d'ensemble. Il garde pourtant une cohérence
+remarquable : une commande écrite en 2020 se combine avec une commande de
+1979 sans que l'une sache rien de l'autre. Cette cohérence tient à quelques
+principes adoptés dans les premières années d'Unix et respectés depuis : tout
+est fichier, le texte sert de format commun, et de petits programmes se
+combinent par des tubes. Chaque nouvelle commande a dû s'accorder avec celles
+qui existaient déjà, et celles qui ne le faisaient pas sont restées à l'écart.
+
 Ce livre explique comment fonctionne cet environnement, couche par couche, et
 pourquoi il est toujours vivant.
 
@@ -109,9 +119,11 @@ aujourd'hui* montre comment des outils conçus autrement (moteurs
 colonnaires, outils déclaratifs, journal binaire) se branchent sur le tube,
 compare le flux d'octets aux objets typés de PowerShell, explique comment JSON
 s'est ajouté aux formats de sortie, et pourquoi les agents
-logiciels pilotent les machines en ligne de commande. *Concevoir des outils
-pour l'environnement texte* rassemble les conventions qui permettent à un
-outil nouveau de trouver sa place à côté des anciens.
+logiciels pilotent les machines en ligne de commande. *Concevoir de
+nouvelles commandes* rassemble les conventions qui permettent à une commande
+récente de trouver sa place à côté des anciennes, à commencer par ses trois
+formes de sortie : le texte pour l'œil et pour les filtres, la mise en forme
+pour le terminal, et JSON pour les programmes.
 
 Pour comprendre le fonctionnement sans entrer dans le détail des outils, on
 peut lire la première partie, le chapitre *Le texte, les filtres et les

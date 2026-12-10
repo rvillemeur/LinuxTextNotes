@@ -33,7 +33,7 @@ sans entrée de table des matières de niveau 1.
 | 12 | `04-groff/chapitre-12-machine-mise-en-page.md` | La machine à mettre en page |
 | V | `05-evolution/partie-5.md` | Partie V — Un environnement qui évolue |
 | 13 | `05-evolution/chapitre-13-texte-aujourdhui.md` | L'environnement texte aujourd'hui |
-| 14 | `05-evolution/chapitre-14-concevoir-outils.md` | Concevoir des outils pour l'environnement texte |
+| 14 | `05-evolution/chapitre-14-concevoir-outils.md` | Concevoir de nouvelles commandes |
 | — | `99-conclusion/conclusion.md` | Conclusion (hors partie) |
 
 ## Conventions de renvoi
@@ -66,5 +66,6 @@ première partie : étapes 1 à 4 au chapitre 1, étape 5 au chapitre 2, étapes
   aujourd'hui* (13). Les « trois affirmations réfutables » sont retirées. La
   fragilité des pipelines est déplacée dans *Redirections et tubes*, la limite
   du pilotage du bureau dans *Piloter le système*.
-- Nouveau chapitre 14, *Concevoir des outils pour l'environnement texte*, tiré
+- Nouveau chapitre 14, *Concevoir des outils pour l'environnement texte*
+  (renommé *Concevoir de nouvelles commandes* le 10/12), tiré
   de l'ancienne section *Ce que les agents attendent des outils*.
