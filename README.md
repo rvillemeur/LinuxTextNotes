@@ -11,9 +11,8 @@ mécanisme est expliqué à partir de commandes qu'on peut lancer soi-même.
 
 ## État
 
-Le manuscrit est complet (environ 88 000 mots) et en cours de relecture. Une
-passe de style est faite sur la branche `reecriture-style` ; `main` garde la
-version précédente. Chaque chapitre se termine par une note de production qui
+Le manuscrit est complet (environ 88 000 mots) et en cours de relecture. La
+passe de style est intégrée à `main`, seule branche du dépôt. Chaque chapitre se termine par une note de production qui
 indique ce qui a été vérifié et ce qui reste à vérifier avant publication.
 
 ## Plan
@@ -55,9 +54,11 @@ indique ce qui a été vérifié et ce qui reste à vérifier avant publication.
 - `bibliographie.ref`, `outils/index.txt` : les sources de la bibliographie et
   de l'index.
 - `outils/` : les scripts de composition, en Perl (`md2mom.pl`, `index.pl`,
-  `bibliographie.pl`, `couverture.pl`), l'enchaînement (`compose.sh`), les
-  pages de titre et de copyright (`liminaires.mom`) et la préparation des
-  polices (`polices.sh`).
+  `bibliographie.pl`, `veuves.pl`, `signets.pl`, `couverture.pl`, `site.pl`,
+  `recueil.pl`, `recueil-couverture.pl`), l'enchaînement (`compose.sh`), les
+  pages de titre et de copyright (`liminaires.mom`), la préparation des
+  polices (`polices.sh`), la coloration du code (`coloration/`, pour
+  source-highlight) et la feuille de style du site (`livre.css`).
 - `THESE.md`, `RELECTURE.md`, `PROMPT.md` : notes de travail sur le point de
   vue du livre, la relecture et le brief initial.
 
@@ -83,22 +84,44 @@ couverture` produit `couverture.pdf` d'un seul tenant (quatrième, dos,
 première, 3,175 mm de fond perdu), avec un dos de pages / 444 + 0,06 pouce,
 la largeur que donne Lulu pour un livre broché en papier standard.
 
-Dépendances (noms de paquets Debian ou Ubuntu) :
+## Cibles de compilation
+
+| Cible | Produit | Outils en plus de la base |
+|---|---|---|
+| `make livre` | `livre.pdf` (et `livre.log`) : le livre par défaut, figures et code en noir et blanc | |
+| `make couverture` | `couverture.pdf` : quatrième, dos et première d'un seul tenant, d'après le nombre de pages de `livre.pdf` | |
+| `make livre-couleur` | `livre-couleur.pdf` : figures en couleur (variantes `assets/x-couleur.pic`) et code coloré, pour l'écran ou une impression couleur | source-highlight |
+| `make livre-relief` | `livre-relief.pdf` : figures inchangées, code en monochrome (mots-clés en gras, commentaires en italique), pour une impression en noir et blanc | source-highlight |
+| `make site` | `site/` : la version HTML pour un blog Jekyll (voir plus bas) | pandoc, source-highlight, ghostscript |
+| `make pages` | le nombre approximatif de pages par chapitre, sur la sortie standard | |
+| `make recueil` | `recueil.pdf` et `recueil-couverture.pdf` : recueil personnel des documents d'origine (voir plus bas) | ghostscript |
+| `make clean` | supprime les PDF, les journaux, `site/` et les fichiers intermédiaires | |
+
+Les variantes ne changent pas le livre par défaut. Les avertissements de groff
+vont dans `livre.log`, `livre-couleur.log` ou `livre-relief.log`, qui doivent
+rester vides. `make` sans argument compose encore l'ancienne ébauche
+`main.mom` en `document.pdf`, qui n'est plus tenue à jour.
+
+Base commune (noms de paquets Debian ou Ubuntu) :
 
 ```
 groff fontforge fonts-dejavu-core fonts-urw-base35 poppler-utils
 ```
 
-`outils/polices.sh` installe les polices DejaVu pour groff : le code est
-composé en DejaVu Sans Mono, avec DejaVu Sans en secours pour les caractères
-absents.
+Pour tout composer, livre, variantes et site :
+
+```
+groff fontforge fonts-dejavu-core fonts-urw-base35 poppler-utils source-highlight pandoc ghostscript
+```
+
+`outils/polices.sh`, appelé par le Makefile, installe les polices DejaVu pour
+groff dans `polices/` : le code est composé en DejaVu Sans Mono, avec DejaVu
+Sans en secours pour les caractères absents.
 
 ```bash
-make livre       # compose livre.pdf ; les avertissements vont dans livre.log
-make couverture  # compose couverture.pdf, d'après le nombre de pages de livre.pdf
-make pages       # nombre approximatif de pages par chapitre
-make site        # version HTML pour un blog Jekyll, dans site/
-make clean
+make livre couverture           # le livre à imprimer et sa couverture
+make livre-couleur livre-relief # les deux variantes
+make site                       # la version HTML, dans site/
 ```
 
 ## Version HTML
@@ -110,15 +133,23 @@ bibliographie, les figures en SVG et une feuille de style ; dans
 copie à la racine du blog. Le texte passe par pandoc, le code par
 source-highlight (mêmes classes que le livre en couleur), et chaque figure
 `pic`, dans sa variante en couleur, est composée seule par groff puis
-convertie en SVG (gs, pdftocairo). Dépendances en plus de celles du livre :
+convertie en SVG (gs, pdftocairo).
 
-```
-pandoc source-highlight ghostscript poppler-utils
-```
+## Recueil des documents d'origine
 
-À chaque poussée, GitHub Actions compose le livre et publie le PDF en
-artefact nommé `livre`. Une étiquette `v*` crée en plus une version avec le
-PDF joint.
+`make recueil` rassemble au format du livre les documents d'origine cités
+(shell Bourne, vi, curses, troff, eqn, grap, pic, tbl), d'après la liste
+`outils/recueil.txt`, pour un tirage personnel. Ces documents ne sont pas sous
+licence libre : le recueil n'est ni publié ni composé par l'intégration
+continue.
+
+## Intégration continue
+
+À chaque poussée, GitHub Actions compose le livre et sa couverture, les
+variantes couleur et relief, et la version HTML. Les PDF sont publiés en
+artefact nommé `livre` (`livre.pdf`, `livre.log`, `livre-couleur.pdf`,
+`livre-relief.pdf`, `couverture.pdf`), le site en artefact nommé `site`. Une
+étiquette `v*` crée en plus une version avec les quatre PDF joints.
 
 ## Licence
 
