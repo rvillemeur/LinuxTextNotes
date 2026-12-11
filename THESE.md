@@ -154,7 +154,7 @@ nostalgie » — qui est pour l'instant affirmée et non démontrée.
   apprennent*** : retirer ou nuancer « ce n'est pas de la
   nostalgie », et renvoyer au chapitre 12, qui le démontre au lieu de
   l'affirmer.
-- **Chapitre *Groff sous le capot : la machine à mettre en page*, section *Tout piloter depuis la
+- **Chapitre *La chaîne de composition autour de groff*, section *Tout piloter depuis la
   ligne de commande*** : la phrase annonçant que la partie *Les outils en
   ligne de commande*
   développera l'argument sur tous les domaines doit maintenant renvoyer aussi

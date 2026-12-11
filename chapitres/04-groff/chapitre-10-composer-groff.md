@@ -1235,9 +1235,8 @@ dans le conteneur de rédaction, pilote `gropdf` compris, ainsi que `soelim`,
 les sorties citées sont donc ceux de cette installation.
 
 Le chapitre n'a aucune illustration et n'en demande pas : ses figures sont
-les blocs de code eux-mêmes. Les figures de la partie sont listées
-dans la note de production du chapitre *Groff sous le capot : la machine à
-mettre en page*.
+les blocs de code eux-mêmes. Les figures de la partie sont listées dans la
+note de production du chapitre *La chaîne de composition autour de groff*.
 
 L'arbre de la section *Un livre composé avec groff* décrit l'état réel du
 dépôt, où les chapitres sont des brouillons Markdown sous `chapitres/`. La

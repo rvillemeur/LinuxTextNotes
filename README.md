@@ -32,7 +32,7 @@ indique ce qui a été vérifié et ce qui reste à vérifier avant publication.
   9. Codes de contrôle et interfaces texte
 - **Partie IV. groff**
   10. Composer avec groff
-  11. Groff sous le capot : la machine à mettre en page
+  11. La chaîne de composition autour de groff
 - **Partie V. Un environnement qui évolue**
   12. L'environnement texte aujourd'hui
   13. Concevoir de nouvelles commandes

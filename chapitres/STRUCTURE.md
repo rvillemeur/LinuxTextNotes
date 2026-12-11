@@ -29,7 +29,7 @@ sans entrée de table des matières de niveau 1.
 | 9 | `03-terminal/chapitre-09-codes-tui.md` | Codes de contrôle et interfaces texte |
 | IV | `04-groff/partie-4.md` | Partie IV — groff |
 | 10 | `04-groff/chapitre-10-composer-groff.md` | Composer avec groff |
-| 11 | `04-groff/chapitre-11-machine-mise-en-page.md` | Groff sous le capot : la machine à mettre en page |
+| 11 | `04-groff/chapitre-11-chaine-composition.md` | La chaîne de composition autour de groff |
 | V | `05-evolution/partie-5.md` | Partie V — Un environnement qui évolue |
 | 12 | `05-evolution/chapitre-12-texte-aujourdhui.md` | L'environnement texte aujourd'hui |
 | 13 | `05-evolution/chapitre-13-concevoir-outils.md` | Concevoir de nouvelles commandes |
@@ -77,8 +77,9 @@ première partie : étapes 1 à 4 au chapitre 1, étape 5 au chapitre 2, étapes
   *Emacs, un environnement texte à part* : Emacs s'accommode du terminal mais
   en réimplémente l'essentiel, et forme un environnement à lui seul.
 - La section *Les mécanismes internes de groff* (environnements, diversions,
-  trappes, registres d'état) quitte le chapitre *Groff sous le capot* et
-  devient l'annexe B : niveau de détail utile à qui écrit des macros, moins
+  trappes, registres d'état) quitte le chapitre *Groff sous le capot : la
+  machine à mettre en page*, renommé *La chaîne de composition autour de
+  groff*, et devient l'annexe B : niveau de détail utile à qui écrit des macros, moins
   au propos du livre.
 - Les chapitres suivants sont renumérotés : groff 10 et 11, partie V 12 et 13.
   Le répertoire `chapitres/annexes/` se trie après `99-conclusion/`, ce qui

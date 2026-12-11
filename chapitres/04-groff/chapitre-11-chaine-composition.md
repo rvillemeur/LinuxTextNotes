@@ -1,4 +1,4 @@
-# Chapitre 11 — Groff sous le capot : la machine à mettre en page
+# Chapitre 11 — La chaîne de composition autour de groff
 
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.

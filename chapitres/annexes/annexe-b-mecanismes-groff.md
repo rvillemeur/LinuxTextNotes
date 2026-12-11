@@ -1,12 +1,13 @@
 # Annexe B — Les mécanismes internes de groff
 
 > Brouillon de rédaction. Cette annexe reprend l'ancienne première section du
-> chapitre *Groff sous le capot : la machine à mettre en page*, déplacée le
+> chapitre *Groff sous le capot* (aujourd'hui *La chaîne de composition autour
+> de groff*), déplacée le
 > 11 décembre 2026 à la demande de l'auteur.
 
 Le chapitre *Composer avec groff* suffit pour écrire un livre, et le
-chapitre *Groff sous le capot : la machine à mettre en page* pour en
-construire la chaîne de fabrication. Cette annexe s'adresse à qui veut
+chapitre *La chaîne de composition autour de groff* pour le produire de bout
+en bout. Cette annexe s'adresse à qui veut
 écrire ses propres macros, ou comprendre pourquoi un titre reste seul en bas
 de page : elle décrit le fonctionnement interne du formateur.
 

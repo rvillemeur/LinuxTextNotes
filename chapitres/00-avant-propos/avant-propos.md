@@ -108,9 +108,9 @@ interfaces texte* explique comment on positionne le texte à l'écran et étudie
 `vi`.
 
 **Partie IV — groff.** *Composer avec groff* montre ce que l'outil produit
-aujourd'hui, d'où il vient et comment on s'en sert. *Groff sous le capot : la
-machine à mettre en page* décrit les préprocesseurs, le dessin et la chaîne
-d'outils qui produit ce livre, puis compare groff aux autres outils de
+aujourd'hui, d'où il vient et comment on s'en sert. *La chaîne de
+composition autour de groff* décrit les préprocesseurs, le dessin et les
+programmes qui produisent ce livre, puis compare groff aux autres outils de
 composition en 2026.
 
 **Partie V — Un environnement qui évolue.** *L'environnement texte

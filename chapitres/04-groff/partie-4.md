@@ -30,9 +30,9 @@ page automatique est difficile.
 Le chapitre *Composer avec groff* montre ce que groff produit aujourd'hui,
 retrace sa généalogie de RUNOFF à groff 1.23, puis présente les commandes de
 base, les trois niveaux de syntaxe, les paquets de macros et l'écriture de
-ses propres macros. Le chapitre *Groff sous le capot : la machine à mettre
-en page* décrit les préprocesseurs, qui appliquent à la typographie l'idée
-des tubes, le dessin, la chaîne d'outils autour de groff (`make`, `m4`,
-`git`, les convertisseurs d'images), et sa place à côté de TeX, Typst et
-Quarkdown. La machinerie interne du formateur est décrite en annexe, dans
+ses propres macros. Le chapitre *La chaîne de composition autour de groff*
+décrit les préprocesseurs, qui appliquent à la typographie l'idée des tubes,
+le dessin, les programmes qu'on assemble autour du formateur (`make`, `m4`,
+`git`, les convertisseurs d'images), et la place de groff à côté de TeX,
+Typst et Quarkdown. La machinerie interne du formateur est décrite en annexe, dans
 *Les mécanismes internes de groff*.
