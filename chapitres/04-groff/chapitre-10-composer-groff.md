@@ -149,12 +149,17 @@ ce qui suit. Le document devient un flux, et non plus une image.
 macros.
 
 Un détail de contexte explique pourquoi la composition de texte tient une
-telle place dans Unix. Au début des années soixante-dix, Unix n'est pas un
-projet financé : l'équipe y travaille sur son temps libre, sur une machine
-récupérée. Ce qui lui donne sa légitimité aux Bell Labs, c'est le service des
-brevets, qui s'en sert pour rédiger ses dossiers. Le premier vrai utilisateur
-d'Unix en dehors de l'équipe est donc un service de rédaction, et la
-composition de texte est l'application qui a justifié l'existence du système.
+telle place dans Unix. Ken Thompson a commencé le système en 1969 sur un PDP-7
+peu utilisé, sans projet officiel. Au début de 1970, pour obtenir une machine
+plus puissante, l'équipe propose aux Bell Labs non pas un système
+d'exploitation, mais un système d'édition et de mise en forme de texte, et
+obtient ainsi un PDP-11. `roff` y est récrit en assembleur et, pendant la
+seconde moitié de 1971, trois dactylographes du service des brevets s'en
+servent pour préparer les demandes de brevet. Ce service est le premier
+utilisateur d'Unix en dehors de l'équipe : la composition de texte a payé la
+machine sur laquelle le système a grandi. Dennis Ritchie raconte ces débuts
+dans « The Evolution of the Unix Time-sharing System », et Brian Kernighan
+dans *UNIX: A History and a Memoir*.
 
 ### 1973 : troff et la photocomposeuse CAT
 

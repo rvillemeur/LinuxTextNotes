@@ -237,3 +237,17 @@
 %Q Greg's Wiki
 %T BashGuide, BashFAQ, BashPitfalls
 %u https://mywiki.wooledge.org/
+
+%A Brian W. Kernighan
+%T UNIX: A History and a Memoir
+%I Kindle Direct Publishing
+%D 2019
+
+%A Dennis M. Ritchie
+%T The Evolution of the Unix Time-sharing System
+%J AT&T Bell Laboratories Technical Journal
+%V 63
+%N 6
+%D 1984
+%P 1577-1593
+%O Communication présentée en 1979, à Sydney.
