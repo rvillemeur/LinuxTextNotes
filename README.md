@@ -33,7 +33,7 @@ indique ce qui a été vérifié et ce qui reste à vérifier avant publication.
   10. Emacs : tout faire dans un seul programme
 - **Partie IV. groff**
   11. Composer avec groff
-  12. La machine à mettre en page
+  12. Groff sous le capot : la machine à mettre en page
 - **Partie V. Un environnement qui évolue**
   13. L'environnement texte aujourd'hui
   14. Concevoir de nouvelles commandes

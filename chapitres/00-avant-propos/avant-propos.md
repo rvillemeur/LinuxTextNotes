@@ -131,8 +131,8 @@ motifs*, puis la dernière partie. Pour aller directement à la typographie :
 le chapitre *Redirections et tubes*, puis la partie consacrée à groff.
 
 Les renvois entre chapitres citent le titre des sections et jamais leur
-numéro, pour une raison liée à l'outil de composition, que le chapitre *La
-machine à mettre en page* explique.
+numéro, pour une raison liée à l'outil de composition, que le chapitre *Groff
+sous le capot : la machine à mettre en page* explique.
 
 ## Un livre composé avec groff
 

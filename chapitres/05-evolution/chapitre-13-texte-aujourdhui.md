@@ -399,8 +399,8 @@ modification n'installe que groff, fontforge et deux paquets de polices.
 
 Le modèle ne dispense pas de connaître l'outil. Pour comprendre pourquoi un
 titre reste seul en bas de page, et juger la correction proposée, il faut
-savoir ce que sont une trappe et une diversion (voir la section *Sous le
-capot : la machine à mettre en page*).
+savoir ce que sont une trappe et une diversion (voir la section *Les
+mécanismes internes de groff*).
 
 ---
 

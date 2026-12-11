@@ -30,7 +30,7 @@ sans entrée de table des matières de niveau 1.
 | 10 | `03-terminal/chapitre-10-emacs.md` | Emacs : tout faire dans un seul programme |
 | IV | `04-groff/partie-4.md` | Partie IV — groff |
 | 11 | `04-groff/chapitre-11-composer-groff.md` | Composer avec groff |
-| 12 | `04-groff/chapitre-12-machine-mise-en-page.md` | La machine à mettre en page |
+| 12 | `04-groff/chapitre-12-machine-mise-en-page.md` | Groff sous le capot : la machine à mettre en page |
 | V | `05-evolution/partie-5.md` | Partie V — Un environnement qui évolue |
 | 13 | `05-evolution/chapitre-13-texte-aujourdhui.md` | L'environnement texte aujourd'hui |
 | 14 | `05-evolution/chapitre-14-concevoir-outils.md` | Concevoir de nouvelles commandes |

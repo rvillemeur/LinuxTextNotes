@@ -1,4 +1,4 @@
-# Chapitre 12 — La machine à mettre en page
+# Chapitre 12 — Groff sous le capot : la machine à mettre en page
 
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
@@ -12,7 +12,7 @@ et enfin la place de groff parmi les outils de composition de 2026.
 
 ---
 
-## 12.1 Sous le capot : la machine à mettre en page
+## 12.1 Les mécanismes internes de groff
 
 Le chapitre précédent suffit pour écrire un livre. Cette section explique
 comment cela fonctionne.

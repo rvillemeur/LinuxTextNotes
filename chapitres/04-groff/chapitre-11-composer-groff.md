@@ -699,8 +699,8 @@ ainsi que les paquets numérotent en romain les pages liminaires.
 groff expose aussi, en lecture seule, des dizaines de registres qui décrivent
 son propre état : `\n[.ll]` la longueur de ligne, `\n[nl]` la position
 verticale courante, `\n[%]` le numéro de page. Ce sont eux qui permettent à
-une macro de prendre des décisions ; la section *Sous le capot : la machine à
-mettre en page* leur est consacrée.
+une macro de prendre des décisions ; la section *Les mécanismes internes de
+groff* leur est consacrée.
 
 ---
 
@@ -1236,7 +1236,8 @@ les sorties citées sont donc ceux de cette installation.
 
 Le chapitre n'a aucune illustration et n'en demande pas : ses figures sont
 les blocs de code eux-mêmes. Les quatre figures de la partie sont listées
-dans la note de production du chapitre *La machine à mettre en page*.
+dans la note de production du chapitre *Groff sous le capot : la machine à
+mettre en page*.
 
 L'arbre de la section *Un livre composé avec groff* décrit l'état réel du
 dépôt, où les chapitres sont des brouillons Markdown sous `chapitres/`. La
