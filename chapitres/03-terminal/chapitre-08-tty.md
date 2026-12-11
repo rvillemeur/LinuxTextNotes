@@ -527,7 +527,7 @@ programme, et échange avec lui un flux d'octets où les séquences
 d'échappement du VT100 portent les ordres d'affichage, exactement comme un
 émulateur Unix avec le maître d'un pseudo-terminal.
 
-Le Terminal Windows, publié l'année suivante, repose sur ce mécanisme, et les
+Le Terminal Windows, présenté l'année suivante, repose sur ce mécanisme, et les
 émulateurs venus du monde Unix peuvent désormais tourner sous Windows sans
 traduire chaque appel. Le pseudo-terminal, inventé pour les connexions réseau
 des premiers Unix, est devenu la façon ordinaire de relier un programme en
