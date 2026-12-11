@@ -716,8 +716,8 @@ qu'écrire depuis un job **d'arrière-plan** produit un `SIGTTOU`.
 L'explication : le pilote tty raisonne sur des jobs entiers, non sur des
 processus individuels.
 
-Il conclut que les signaux sous Unix ne sont ni propres ni généraux : chaque
-signal est un cas particulier, à étudier pour lui-même.
+Les signaux d'Unix ne forment donc pas un mécanisme propre et général :
+chaque signal est un cas particulier, qu'il faut étudier pour lui-même.
 
 Enfin, le **contrôle de flux** par caractères survit : `^S` (ASCII 19) suspend
 l'affichage, `^Q` (ASCII 17) le reprend. C'est l'explication la plus fréquente

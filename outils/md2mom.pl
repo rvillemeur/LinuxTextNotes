@@ -650,10 +650,14 @@ sub convertit {
     # Un élément s'étend sur ses lignes de suite ; une ligne blanche suivie
     # d'un nouvel élément prolonge la liste, toute autre ligne la ferme.
     my ($liste, $apres_vide) = ('', 0);
+    # Texte brut du dernier paragraphe : un intertitre en gras
+    # (« **Marquer** ») reste avec le tableau qu'il introduit.
+    my $dernier_para = '';
 
     my $vide_para = sub {
         if (@para) {
             my $texte = join(' ', @para);
+            $dernier_para = $texte;
             if ($texte =~ /^!\[(.*)\]\(([^)]+)\)$/s) {
                 push @sortie, figure($1, $2);
             } else {
@@ -671,7 +675,8 @@ sub convertit {
     my $vide_tableau = sub {
         return unless @tableau;
         my @t = tableau(@tableau);
-        # Une phrase qui annonce le tableau (« … : ») reste avec lui : la
+        # Une phrase qui annonce le tableau (« … : »), ou un intertitre en
+        # gras en tête de paragraphe (« **Marquer** »), reste avec lui : la
         # réservation .ne remonte avant son paragraphe, et avant le titre
         # qui précède directement le paragraphe ou le tableau, pour que ce
         # titre ne reste pas seul en bas de page.
@@ -681,7 +686,8 @@ sub convertit {
         my $at = @sortie;
         my ($pp) = grep { $sortie[$_] eq '.PP' } reverse 0 .. $#sortie;
         if (defined $pp && $pp >= $#sortie - 12
-            && (grep { !/^\./ } @sortie[$pp + 1 .. $#sortie])[-1] =~ /:\s*$/
+            && ((grep { !/^\./ } @sortie[$pp + 1 .. $#sortie])[-1] =~ /:\s*$/
+                || ($dernier_para =~ /^\*\*/ && length($dernier_para) <= 200))
             && !grep { /^\.(?!tm1|nr md\*ix|ne 2v|br$)/ } @sortie[$pp + 1 .. $#sortie]) {
             ($at, $n) = ($pp, $n + 3);
         }

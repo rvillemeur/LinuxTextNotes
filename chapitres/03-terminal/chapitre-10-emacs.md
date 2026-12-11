@@ -23,9 +23,9 @@ de ces conventions et en ajoute une à sa propre échelle, où tout est tampon
 et toute action une commande nommée.
 
 Nous ne comparons pas les éditeurs, et nous ne donnons aucune ligne de
-fichier d'initialisation. Nous posons à Emacs les questions posées au shell
-dans la première partie : sur quelles conventions reposent ses composants, et
-lesquelles il partage avec le reste du système.
+fichier d'initialisation. Comme pour le shell dans la première partie, nous
+cherchons sur quelles conventions s'appuient les composants d'Emacs, et
+lesquelles il a en commun avec le reste du système.
 
 ---
 
@@ -39,9 +39,8 @@ où un éditeur ne pouvait recevoir d'un terminal qu'un octet compris entre 0 et
 31. Emacs est né dans le dispositif décrit au chapitre *Du télétype au
 pseudo-terminal*, et son interface en garde la trace.
 
-Il en est ensuite sorti. L'Emacs de 2026 est une application graphique : la
-chaîne de version ci-dessus mentionne GTK et Cairo, c'est-à-dire la pile
-qu'utilisent les applications de bureau. Il affiche des images, des polices
+Il en est ensuite sorti. L'Emacs de 2026 est une application graphique : il est
+compilé avec GTK et Cairo, la pile qu'utilisent les applications de bureau. Il affiche des images, des polices
 proportionnelles, des caractères de plusieurs tailles dans le même tampon, du
 SVG, et fait défiler le texte au pixel près. Rien de tout cela n'est
 accessible à un programme qui écrit dans un terminal.
@@ -49,8 +48,8 @@ accessible à un programme qui écrit dans un terminal.
 Il est pourtant devenu graphique **sans changer de matière**. Une application
 graphique ordinaire remplace le texte par des composants d'interface (un champ
 de saisie, une liste, un arbre), chacun avec son propre modèle de données et
-sa propre façon d'être piloté. Emacs a fait l'inverse : il a gardé le tampon
-de texte comme seule structure et ajouté une couche de rendu par-dessus. Un
+sa propre façon d'être piloté. Emacs a fait l'inverse : **il a gardé le tampon
+de texte comme seule structure** et ajouté une couche de rendu par-dessus. Un
 tampon reste une suite de caractères, et des propriétés de texte indiquent
 comment l'afficher.
 

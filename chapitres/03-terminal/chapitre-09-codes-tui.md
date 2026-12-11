@@ -86,7 +86,7 @@ vide aussi l'historique de défilement. Sur la fiche `vt100`, il se réduit à
 ### Le répertoire utile
 
 Les séquences se comptent par centaines ; celles qu'on rencontre réellement
-tiennent dans trois tableaux.
+tiennent dans les quatre tableaux qui suivent.
 
 **Déplacer le curseur.** Le défaut du paramètre `Ps` est 1.
 
@@ -336,16 +336,15 @@ comparer à `infocmp` est le premier réflexe à avoir sur une console qui
 s'affiche mal après la bascule.
 
 Faut-il toujours passer par `tput` ? Pas nécessairement, et l'argument
-contraire est intéressant. Dylan Araps, dans « Writing a TUI in BASH »,
-l'écarte pour deux raisons : chaque invocation de `tput` est un processus de
-plus, dont le coût se voit dans une boucle de rafraîchissement, et `tput`
-ajoute une dépendance à ncurses, ce qui annule l'intérêt d'écrire le programme
-en bash. Le chiffre qu'il cite, dix à quinze millisecondes par appel, date de
-son article ; mille appels mesurés pour ce livre ont donné 2,3 millisecondes
-chacun. L'ordre de grandeur a baissé, mais l'argument tient toujours : trente
-appels par image, c'est déjà un dixième de seconde. Araps choisit d'émettre
-directement les séquences VT100 standard, en pariant qu'elles sont
-universellement comprises.
+contraire est intéressant. On peut s'en passer pour deux raisons : chaque
+invocation de `tput` est un processus de plus, dont le coût se voit dans une
+boucle de rafraîchissement, et `tput` ajoute une dépendance à ncurses, ce qui
+annule l'intérêt d'écrire le programme en bash. Le guide d'écriture de TUI en
+bash cité en fin de chapitre compte dix à quinze millisecondes par appel ;
+mille appels mesurés pour ce livre ont donné 2,3 millisecondes chacun. L'ordre
+de grandeur a baissé, mais l'argument tient toujours : trente appels par
+image, c'est déjà un dixième de seconde. On émet alors directement les
+séquences VT100 standard, en pariant que tous les terminaux les comprennent.
 
 Les deux choix se défendent : `tput` pour un script qui doit tourner n'importe
 où, les séquences en dur pour un programme dont la boucle d'affichage compte
@@ -463,10 +462,11 @@ selon sa place dans le mot. Le programme calcule la largeur de chaque
 caractère avec `wcwidth`, l'émulateur dessine de son côté, et les deux ne
 s'entendent plus sur la position du curseur.
 
-Ankur Sethi a essayé de taper de l'hindoustani dans la plupart des émulateurs
-actuels. Ptyxis, Konsole, Ghostty, le terminal de VS Code et ceux de macOS
-déforment tous le même vers, perdent le curseur, ou laissent des caractères
-qu'on ne peut plus effacer ; seul ConEmu, sous Windows, s'en approche. Le
+Si l'on essaie de taper de l'hindoustani dans la plupart des émulateurs
+actuels, Ptyxis, Konsole, Ghostty, le terminal de VS Code et ceux de macOS
+déforment le texte, perdent le curseur ou laissent des caractères qu'on ne
+peut plus effacer ; seul ConEmu, sous Windows, donne un résultat à peu près
+correct. Le
 « mode 2027 », proposé par l'auteur du terminal Contour, permet à un programme
 de demander au terminal un découpage correct en graphèmes, mais seuls Ghostty,
 Contour et Foot le reconnaissent, et il ne suffit pas pour le devanagari.
@@ -898,9 +898,7 @@ normatif. Les manuels DEC VT100, VT220 et VT510 pour l'héritage, consultables
 sur <https://vt100.net/>. Et surtout « XTerm Control Sequences » de Thomas
 Dickey, <https://invisible-island.net/xterm/ctlseqs/ctlseqs.html>, qui décrit
 l'état réel d'un émulateur moderne. L'automate d'analyse est décrit par Paul
-Williams sur <https://vt100.net/emu/dec_ansi_parser>. Le document interne
-`tty/sequences-terminal-reference.md` du présent projet donne un tableau de
-référence complet des séquences d'usage courant.
+Williams sur <https://vt100.net/emu/dec_ansi_parser>.
 
 **Écrire une TUI.** Dylan Araps, « Writing a TUI in BASH »,
 <https://github.com/dylanaraps/writing-a-tui-in-bash>. Pour les bibliothèques,
