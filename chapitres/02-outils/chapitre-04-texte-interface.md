@@ -3,10 +3,19 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Les outils de cette partie ont un point commun : ils lisent du texte sur leur
-entrée standard et écrivent du texte sur leur sortie standard. Ce chapitre
-décrit cette convention, les filtres les plus courants, et les expressions
-régulières qu'utilisent `grep`, `sed` et `awk`.
+Quels shells les comptes de cette machine utilisent-ils ?
+
+```bash
+cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn
+```
+
+`cut` extrait le septième champ de chaque ligne, `sort` regroupe les valeurs
+identiques, `uniq -c` les compte, et le second `sort` met les plus fréquentes
+en tête. Aucun de ces programmes ne sait ce qu'est un shell ni un compte : ils
+lisent des lignes de texte sur leur entrée standard et en écrivent sur leur
+sortie standard. Ce chapitre décrit cette convention, les filtres les plus
+courants, et les expressions régulières qu'utilisent `grep`, `sed` et
+`awk`.
 
 ---
 
@@ -771,5 +780,11 @@ quantificateurs imbriqués. Les moteurs de `grep` et d'`awk`, eux, construisent
 un automate déterministe et restent linéaires, au prix de l'absence
 d'assertions. C'est pourquoi `grep` sans `-P` est à la fois plus limité et
 plus robuste.
+
+Ces expressions régulières descendent de celles que Ken Thompson a écrites
+pour l'éditeur `ed`, à la fin des années soixante. On écrit encore les mêmes
+motifs aujourd'hui, dans les éditeurs de code, les langages de programmation
+et les fichiers de configuration. Le chapitre suivant les met au travail dans
+les trois outils qui s'en servent le plus.
 
 ---

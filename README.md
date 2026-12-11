@@ -26,7 +26,7 @@ indique ce qui a été vérifié et ce qui reste à vérifier avant publication.
 - **Partie II. Les outils en ligne de commande**
   4. Le texte, les filtres et les motifs
   5. `grep`, `sed` et `awk`
-  6. Fichiers, formats et objets
+  6. Fichiers et formats
   7. Piloter le système
 - **Partie III. Le terminal**
   8. Du télétype au pseudo-terminal

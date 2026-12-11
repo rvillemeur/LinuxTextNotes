@@ -157,9 +157,10 @@ interface qui ne promet presque rien casse rarement, ensuite parce qu'ils
 coûtent cher à remplacer. Des millions de scripts dépendent du comportement
 exact de `sort` et de `grep` : on ne peut plus modifier ces outils, et un
 remplaçant doit d'abord être compatible, donc reprendre les défauts qu'il
-voulait corriger. Le clavier
-QWERTY en est l'exemple classique : conçu pour des machines à écrire
-mécaniques, il a survécu à la contrainte qui l'avait fait naître.
+voulait corriger. Les coreutils réécrits en Rust, livrés par défaut dans
+Ubuntu depuis la version 25.10, en sont un exemple : leur objectif affiché
+est de passer la suite de tests de GNU, et donc de reproduire ses
+comportements, y compris ceux qu'on aurait aimé changer.
 
 Les failles de conception apparues avec le temps restent pour la même
 raison. Le comportement de `cut` face aux séparateurs répétés en est
@@ -375,9 +376,10 @@ mettre en page un document.
 
 La composition de ce livre en est un exemple. Le texte est écrit en Markdown,
 avec vi, dans un terminal. Une suite de programmes le transforme ensuite en
-PDF : un script Perl d'environ 550 lignes, `md2mom.pl`, traduit le Markdown en
+PDF : un script Perl d'environ mille lignes, `md2mom.pl`, traduit le Markdown en
 macros `-mom`, `pic` dessine les figures, `tbl` compose les tableaux et groff
-met en page. L'auteur a fixé les choix typographiques en regardant les pages
+met en page (voir la section *Tout piloter depuis la ligne de commande*).
+L'auteur a fixé les choix typographiques en regardant les pages
 composées : paragraphes sans retrait séparés d'une demi-ligne, titres de
 chapitre soulignés, code en DejaVu Sans Mono de 8 points, tableaux courts qui
 ne se coupent pas d'une page à l'autre. Un modèle de langage a écrit les
@@ -395,7 +397,8 @@ Le résultat ne demande que groff, présent sur la plupart des systèmes, et
 Perl. Il n'a fallu ni installer TeX Live et ses quelque sept gigaoctets (voir
 la section *groff et TeX*), ni apprendre le langage d'un outil récent comme
 Typst. Le serveur d'intégration continue qui compose le PDF à chaque
-modification n'installe que groff, fontforge et deux paquets de polices.
+modification installe groff, fontforge, deux paquets de polices et quelques
+utilitaires en ligne de commande, comme `pdftotext`.
 
 Le modèle ne dispense pas de connaître l'outil. Pour comprendre pourquoi un
 titre reste seul en bas de page, et juger la correction proposée, il faut
@@ -408,7 +411,7 @@ mécanismes internes de groff*).
 
 ### Ce qui a perdu de sa valeur
 
-Il y a trois ans, savoir par cœur que `sed -n '1!G;h;$p'` inverse les lignes
+En 2022, savoir par cœur que `sed -n '1!G;h;$p'` inverse les lignes
 d'un fichier était un atout professionnel. N'importe quel modèle écrit
 aujourd'hui cette commande à la demande, comme l'option de `find` qu'on
 cherchait dans la page de manuel ou le `--queryformat` de `rpm`.
@@ -504,6 +507,9 @@ possède une copie.
 
 ![Ce que laissent trois façons d'agir d'un agent](assets/tracabilite-agents.png)
 
+Quand on confie une tâche à un agent, on se donne les moyens de relire son
+travail :
+
 - partir d'un dépôt propre, pour que `git diff` montre tout ce qui a changé ;
 - préférer les commandes idempotentes, qu'on peut relancer sans dégât ;
 - demander une simulation quand l'outil le permet : `--dry-run`, `-n`, ou la
@@ -549,8 +555,8 @@ d'appuyer sur Entrée, plutôt qu'en tapant la commande.
 Les outils changent aussi. Ceux qu'un agent utilise bien sont ceux qu'on
 utilisait déjà bien dans un script : sortie structurée sur demande, codes de
 retour fiables, messages d'erreur explicites, mode simulation. Ces conventions
-sont rassemblées, pour qui écrit des outils, dans le chapitre *Concevoir des
-outils pour l'environnement texte*.
+sont rassemblées, pour qui écrit des outils, dans le chapitre *Concevoir de
+nouvelles commandes*.
 
 ---
 
@@ -579,10 +585,6 @@ messages. Les journaux de session d'un agent de développement, qui montrent
 ce que l'environnement texte permet réellement, et qui sont eux aussi du
 texte.
 
-**Sur le verrouillage technologique.** Les travaux de Paul David et de Brian
-Arthur sur les standards et les rendements croissants d'adoption ; la
-disposition QWERTY pour l'exemple classique.
-
 ---
 
 ## Note de production
@@ -592,8 +594,8 @@ l'ancien cadre des « trois affirmations réfutables » a été retiré ; la
 fragilité des pipelines est passée dans le chapitre *Redirections et tubes*
 (section *La fragilité des pipelines*) ; la limite du pilotage du bureau dans
 le chapitre *Piloter le système* (section *Ce que le bureau n'expose pas*) ;
-la liste des propriétés attendues des outils dans le chapitre *Concevoir des
-outils pour l'environnement texte*. L'exemple `journalctl` est nouveau. Le
+la liste des propriétés attendues des outils dans le chapitre *Concevoir de
+nouvelles commandes*. L'exemple `journalctl` est nouveau. Le
 7 décembre 2026, la section *Des outils anciens redevenus abordables* a été
 ajoutée, sur une idée de l'auteur, et le chapitre entier relu avec la
 consigne de style v5 (coupes, fin des maximes et des sujets inanimés).
@@ -619,11 +621,9 @@ l'exemple `journalctl`, et les commandes ImageMagick, `ffmpeg` et `exiftool`.
 - la syntaxe `read_csv('/dev/stdin')` de DuckDB, et le comportement de
   `COPY … TO '/dev/stdout'` dans la version courante ;
 - dans la section *Des outils anciens redevenus abordables*, la longueur de
-  `md2mom.pl` (548 lignes au 7 décembre 2026) et la liste des paquets
+  `md2mom.pl` (1 026 lignes au 11 décembre 2026) et la liste des paquets
   installés par `.github/workflows/livre.yml` ;
 - la disponibilité du *Unix-Haters Handbook* en PDF libre, et l'URL ;
-- les références aux travaux de Paul David et Brian Arthur, à citer
-  correctement ou à retirer.
 
 **Décision prise (7/12/2026) :** l'usage d'un modèle de langage est indiqué
 dans l'avant-propos (*Un livre composé avec groff*), plus dans ce chapitre.

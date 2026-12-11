@@ -208,12 +208,7 @@ exec {fd}<&-
 Quand un script a besoin d'un peu de données, trop peu pour justifier un
 fichier, le *here-document* les fournit sur place : un bloc de texte écrit
 dans le script devient l'entrée standard d'une commande. C'est une redirection
-comme les autres, et elle sert surtout à quatre choses :
-
-- produire un fichier de configuration ;
-- transmettre une suite de commandes à une machine distante par `ssh` ;
-- piloter une commande interactive (`bc`, `sqlite3`, `mysql`, `ftp`, `mail`) ;
-- écrire dans un script une chaîne multiligne lisible.
+comme les autres, qui se combine avec les autres sur la même ligne.
 
 ```bash
 $ grep fière <<FIN
@@ -223,281 +218,34 @@ $ grep fière <<FIN
 Je suis une phrase fière.
 ```
 
-Le `>` en début des lignes suivantes n'est pas une redirection : c'est `PS2`,
-l'invite de continuation, que bash affiche tant qu'il attend la suite. Zsh, le
-shell par défaut de macOS, affiche `heredoc>` au même endroit, ce qui est plus
-explicite. Pour abandonner la saisie sans exécuter la commande, tapez
-<kbd>Ctrl-C</kbd> ; pour la terminer, écrivez le délimiteur seul sur sa ligne.
+Le `>` en début des lignes suivantes est `PS2`, l'invite de continuation, que
+bash affiche tant qu'il attend la suite. Le mot qui suit `<<` sert de
+**sentinelle** : toutes les lignes jusqu'à sa seconde occurrence deviennent
+l'entrée standard de la commande. Cette seconde occurrence doit être **seule
+sur sa ligne**, sans espace avant ni après.
 
-La syntaxe générale est :
-
-```
-commande <<[-] [']DÉLIMITEUR[']
-   … corps du document …
-DÉLIMITEUR
-```
-
-On choisit un mot qui sert de **sentinelle**. N'importe quel mot convient, à
-condition qu'il n'apparaisse pas dans les données ; `EOF`, `FIN` et `END` sont
-les plus courants. Toutes les lignes qui suivent la première occurrence de la
-sentinelle, jusqu'à la seconde, deviennent l'entrée standard de la commande.
-La seconde occurrence doit être **seule sur sa ligne**, sans espace avant ni
-après. Seule exception : les tabulations de tête, avec `<<-`.
-
-#### Les expansions ont lieu dans le corps
-
-Par défaut, bash développe le corps du document : variables, substitutions de
-commande, arithmétique. Il n'y applique en revanche **ni découpage en mots, ni
-globbing** : le texte garde sa forme, seules les valeurs sont remplacées.
+**Le délimiteur décide des expansions.** Avec un délimiteur nu (`<<FIN`),
+bash développe le corps : variables, substitutions de commande, arithmétique.
+Avec un délimiteur cité (`<<'FIN'`), il le transmet tel quel :
 
 ```bash
-$ nom="Alice"
 $ cat <<FIN
-> Bonjour $nom, nous sommes le $(date +%A).
-> Dans deux ans : $((2026 + 2)).
+> Bonjour $USER, le prix est de $5.00
 > FIN
-Bonjour Alice, nous sommes le mardi.
-Dans deux ans : 2028.
-```
-
-#### Citer le délimiteur pour désactiver les expansions
-
-Si le délimiteur est **cité** (`'FIN'`, `"FIN"` ou `\FIN`), bash n'effectue
-**aucune** expansion dans le corps, qui est transmis tel quel :
-
-```bash
-$ cat <<'XYZ'
-> Mon répertoire personnel est $HOME
-> Le coût est de $12, et $(date) n'est pas exécuté.
-> XYZ
-Mon répertoire personnel est $HOME
-Le coût est de $12, et $(date) n'est pas exécuté.
-```
-
-Cette forme convient dès que le corps contient du code destiné à un autre
-programme : un script à écrire sur le disque, une configuration, un programme
-`awk`, une commande à exécuter à distance. En pratique, c'est le cas le plus
-fréquent.
-
-#### Indenter le corps avec `<<-`
-
-Normalement, un *here-document* ne s'indente pas. Les espaces ajoutées pour
-aligner le code se retrouvent dans l'entrée standard de la commande, et le
-délimiteur de fin doit être collé en début de ligne.
-
-```bash
-echo "Testons abc :"
-if [[ abc = a* ]]; then
-    cat <<FIN
-        abc semble commencer par un a !
-FIN
-fi
-```
-
-Ce qui donne :
-
-```
-Testons abc :
-        abc semble commencer par un a !
-```
-
-L'indentation du corps est transmise telle quelle. On peut désindenter le
-bloc, mais le script devient difficile à lire. `<<-` règle ce problème : bash
-**retire les tabulations en tête** de chaque ligne du corps avant de la
-transmettre à la commande, et aussi devant le délimiteur de fin, qui peut donc
-être indenté.
-
-```bash
-if [[ abc = a* ]]; then
-	cat <<-FIN
-	abc semble commencer par un a !
-	La ligne de fin peut être indentée elle aussi.
-	FIN
-fi
-```
-
-**`<<-` ne retire que les tabulations, jamais les espaces.** Un éditeur qui
-convertit les tabulations en espaces, ce que beaucoup font par défaut, fait
-échouer la construction sans prévenir : le délimiteur indenté avec des espaces
-n'est plus reconnu, et bash lit le reste du script comme des données jusqu'à
-la fin du fichier. Le message d'erreur est alors déroutant : « *warning:
-here-document delimited by end-of-file* ».
-
-`<<-` retire aussi **toutes** les tabulations de tête, pas seulement la
-première. Une indentation imbriquée faite de tabulations disparaît donc
-entièrement de la sortie. On utilise alors les deux caractères pour deux
-rôles : la **tabulation** pour l'indentation du script, que bash retire, et
-les **espaces** pour l'indentation du contenu, qu'il conserve.
-
-```bash
-generer_page() {
-	cat <<-FIN
-	<html>
-	<head>
-	    <title>$1</title>
-	</head>
-	<body>
-	    <h1>$1</h1>
-	</body>
-	</html>
-	FIN
-}
-
-generer_page "Ma page"
-```
-
-Les lignes `<title>` et `<h1>` sont indentées d'une tabulation, que bash
-retire, puis de quatre espaces, qu'il conserve. La sortie garde la structure
-du HTML sans garder celle du script :
-
-```html
-<html>
-<head>
-    <title>Ma page</title>
-</head>
-<body>
-    <h1>Ma page</h1>
-</body>
-</html>
-```
-
-#### Un *here-document* est une redirection comme les autres
-
-Les documents en place et les chaînes en place sont des redirections
-ordinaires. Ils peuvent donc **coexister avec d'autres** redirections sur la
-même ligne, toutes évaluées dans l'ordre habituel.
-
-```bash
-$ cat <<FIN > fichier
-> Mon répertoire est $HOME
+Bonjour moi, le prix est de .00
+$ cat <<'FIN'
+> Bonjour $USER, le prix est de $5.00
 > FIN
-$ cat fichier
-Mon répertoire est /home/moi
+Bonjour $USER, le prix est de $5.00
 ```
 
-```bash
-# Vers un autre descripteur que stdin
-commande 3<<FIN
-données sur le FD 3
-FIN
-
-# Dans un tube : le document alimente la première commande
-cat <<FIN | sort | uniq -c
-pomme
-poire
-pomme
-FIN
-
-# En entrée d'une commande qui compte
-wc -l <<FIN
-une
-deux
-FIN
-```
-
-#### Les usages courants
-
-**Le message d'aide.** C'est l'emploi le plus répandu :
+Dans le premier cas, bash a lu `$5` comme le cinquième paramètre
+positionnel, vide. Dès que le corps contient du code destiné à un autre
+programme (un programme `awk`, une configuration, des commandes à exécuter à
+distance), le délimiteur cité est le bon choix, et c'est le cas le plus
+fréquent :
 
 ```bash
-usage() {
-    cat <<FIN
-Usage : $0 [-x] [-v] [-z] [fichier …]
-
-Une courte explication du fonctionnement.
-Quelques lignes suffisent ; au-delà, c'est une page de manuel qu'il faut.
-FIN
-}
-```
-
-**Écrire un fichier de configuration.** Délimiteur cité, pour que le contenu
-arrive intact :
-
-```bash
-cat > /etc/monapp.conf <<'FIN'
-# Ne pas éditer : fichier généré
-listen = 0.0.0.0:8080
-log_format = $remote_addr "$request"
-FIN
-```
-
-Si le fichier de destination demande les droits du superutilisateur, c'est la
-commande d'écriture qu'il faut élever, pas la redirection : `sudo cat > …`
-échoue, parce que c'est le shell non privilégié qui ouvre le fichier. `tee`
-résout le problème :
-
-```bash
-sudo tee /etc/monapp.conf <<'FIN' > /dev/null
-listen = 0.0.0.0:8080
-FIN
-```
-
-Il arrive qu'on veuille développer *certaines* variables et pas d'autres. Le
-délimiteur nu, avec un `\$` devant celles à préserver, le permet. C'est le cas
-d'une configuration qui contient ses propres variables :
-
-```bash
-DOMAINE=exemple.fr
-
-cat <<FIN > /tmp/nginx.conf
-server {
-    listen 80;
-    server_name $DOMAINE;
-    root /var/www/$DOMAINE/html;
-
-    location / {
-        try_files \$uri \$uri/ =404;
-    }
-}
-FIN
-```
-
-`$DOMAINE` est développé par bash ; `\$uri` est écrit littéralement, et sera
-lu par nginx. Quand les échappements deviennent plus nombreux que les
-expansions voulues, mieux vaut revenir au délimiteur cité et faire la
-substitution avec `sed` ou `envsubst`.
-
-**Alimenter un interpréteur.** `bc`, `sqlite3`, `mysql`, `ftp`, `mail`,
-`gnuplot` acceptent tous leurs instructions sur l'entrée standard :
-
-```bash
-bc -l <<'FIN'
-scale = 10
-4 * a(1)
-FIN
-
-sqlite3 base.db <<'FIN'
-CREATE TABLE IF NOT EXISTS mesures (date TEXT, valeur REAL);
-.mode csv
-.import mesures.csv mesures
-FIN
-
-sudo mysql <<'FIN'
-CREATE DATABASE monapp;
-USE monapp;
-CREATE TABLE utilisateurs (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nom VARCHAR(100)
-);
-FIN
-```
-
-Le délimiteur est cité dans les trois cas : ces instructions contiennent des
-`$`, des guillemets et des points-virgules, et doivent parvenir intactes à
-l'interpréteur.
-
-**Exécuter un bloc de commandes à distance.** Ici, le choix du délimiteur
-détermine sur quelle machine les variables sont développées :
-
-```bash
-# Le corps est développé LOCALEMENT avant l'envoi
-ssh -T utilisateur@machine 'bash -s' <<FIN
-echo "Répertoire local : $PWD"
-echo "Répertoire distant : \$PWD"
-FIN
-# $PWD est développé ici ; \$PWD est envoyé tel quel et développé là-bas
-
-# Délimiteur cité : rien n'est développé localement
 ssh -T utilisateur@machine 'bash -s' <<'FIN'
 cd /opt/app
 git pull
@@ -505,191 +253,42 @@ systemctl restart app
 FIN
 ```
 
-Deux options demandent une explication.
+`bash -s` fait lire au shell distant ses commandes sur l'entrée standard, et
+`-T` évite l'allocation d'un pseudo-terminal dont `ssh` n'a pas besoin ici.
 
-`bash -s` dit au shell distant de lire ses commandes sur l'entrée standard.
-Sans cet argument, `ssh` démarre un shell de connexion, qui affiche d'abord sa
-bannière d'accueil (le message du jour) au milieu de la sortie.
+**`<<-` retire les tabulations de tête**, celles du corps comme celle du
+délimiteur, ce qui permet d'indenter le document avec le reste du script.
+Seulement les tabulations : un éditeur qui les remplace par des espaces rend
+le délimiteur méconnaissable.
 
-`-T` évite l'allocation d'un pseudo-terminal, dont `ssh` n'a pas besoin ici et
-dont l'absence provoque sinon l'avertissement « *Pseudo-terminal will not be
-allocated because stdin is not a terminal* ».
-
-Le délimiteur cité convient donc par défaut, puisque les commandes sont
-destinées à la machine distante. Le délimiteur nu ne sert que si une valeur
-locale doit être transmise, et il faut alors un `\$` devant toutes les autres
-variables.
-
-**Capturer un bloc dans une variable.** Il existe deux formes :
-
-```bash
-# Avec une substitution de commande : la parenthèse fermante va sur la ligne
-# qui suit le délimiteur
-texte=$(cat <<'FIN'
-Première ligne
-Deuxième ligne
-FIN
-)
-printf '%s\n' "$texte"
-```
-
-La substitution de commande supprime tous les retours à la ligne finaux, et
-coûte un sous-processus (`cat`). Sans guillemets à l'affichage, le shell
-recollerait toutes les lignes en une seule.
-
-```bash
-# Avec read : pas de sous-processus, et les retours à la ligne survivent
-IFS= read -r -d '' texte <<'FIN'
-Première ligne
-Deuxième ligne
-FIN
-printf '%s' "$texte"
-```
-
-`IFS=` préserve les espaces de début et de fin de ligne. `-d ''` fait lire
-jusqu'à un octet nul au lieu d'un retour à la ligne, donc la totalité du
-document. `-r` empêche l'interprétation des contre-obliques.
-
-> **Attention.** Dans un script sous `set -e`, cette forme arrête le script :
-> `read` atteint la fin de l'entrée sans avoir rencontré son délimiteur `''`, et
-> renvoie donc un code non nul, bien qu'il ait correctement rempli la variable.
-> Écrivez `IFS= read -r -d '' texte <<'FIN' || true`.
-
-#### Les erreurs classiques
-
-Cinq erreurs reviennent souvent, et les messages de bash n'indiquent pas
-l'endroit du problème.
-
-**Un espace devant ou derrière le délimiteur de fin.** Le délimiteur doit
-occuper la ligne entière. Une seule espace à la suite suffit à le rendre
-méconnaissable, et bash avale alors tout le reste du fichier comme des
-données.
-
-```bash
-cat <<FIN
-Bonjour
-FIN
-echo "cette ligne ne s'exécute jamais"
-```
-
-Si la ligne `FIN` se termine par une espace, voici ce que donne le script :
+**L'erreur classique** est un délimiteur de fin mal reconnu : une espace
+après `FIN`, des espaces au lieu de tabulations avec `<<-`, une faute de
+frappe. Bash lit alors tout le reste du script comme des données, et ne le
+signale qu'à la fin du fichier :
 
 ```
 script.sh: line 4: warning: here-document at line 1 delimited by end-of-file (wanted `FIN')
-Bonjour
-FIN 
-echo "cette ligne ne s'exécute jamais"
 ```
 
-Le `echo` n'est pas exécuté, il est affiché. Le même avertissement apparaît
-quand le délimiteur de fin manque, ou qu'il est mal orthographié. Devant ce
-message, il faut examiner la ligne du délimiteur, caractère par caractère.
-
-**Des espaces au lieu de tabulations avec `<<-`.** C'est l'erreur la plus
-fréquente : `<<-` ne retire que des tabulations. Indenté avec des espaces, le
-délimiteur n'est plus reconnu, et le script échoue.
-
-**`echo` à la place de `cat`.** `echo` ne lit pas son entrée standard ; il
-n'affiche que ses arguments. Un *here-document* passé à `echo` est simplement
-ignoré :
-
-```bash
-echo <<FIN      # affiche une ligne vide
-Bonjour
-FIN
-```
-
-Pour afficher le document, il faut `cat`, ou `tee` pour l'afficher et l'écrire
-en même temps.
-
-**Une expansion non voulue.** Le délimiteur nu développe tout ce qui ressemble
-à une variable, y compris ce qui n'en est pas une :
-
-```bash
-$ cat <<FIN
-> Le prix est de $5.00
-> FIN
-Le prix est de .00
-```
-
-Bash a lu `$5` comme le cinquième paramètre positionnel, qui n'est pas défini,
-et l'a remplacé par rien. On peut échapper le dollar (`\$5.00`) ou citer le
-délimiteur (`<<'FIN'`). Dès qu'un corps contient des sommes, des expressions
-régulières ou du code, le délimiteur cité évite ce genre de surprise.
-
-**Un délimiteur qui apparaît dans les données.** `EOF` est si répandu qu'il
-finit par figurer dans le texte transmis, par exemple quand un script en écrit
-un autre. Avec une sentinelle improbable (`FIN_DE_CONFIG_NGINX`), on évite une
-troncature silencieuse, difficile à trouver.
+Devant ce message, il faut examiner la ligne du délimiteur, caractère par
+caractère.
 
 #### La chaîne en place (*here-string*)
 
-L'opérateur `<<<` fournit sur l'entrée standard la chaîne qui le suit, suivie
-d'un retour à la ligne.
+L'opérateur `<<<` fournit sur l'entrée standard une seule chaîne, suivie d'un
+retour à la ligne. Il remplace avantageusement `echo "$var" | commande` : il
+ne crée pas de sous-shell, et se lit aussi bien.
 
 ```bash
-$ grep fière <<< "Je suis une phrase fière."
-Je suis une phrase fière.
-
-$ grep fière <<< "$USER siège fièrement dans $HOSTNAME."
-moi siège fièrement dans ma-machine.
-```
-
-Le mot subit l'expansion du tilde, des paramètres, de l'arithmétique et des
-commandes, puis la suppression des guillemets, mais ni découpage en mots, ni
-*globbing*.
-
-Une chaîne en place **ne crée pas de sous-shell**, contrairement au tube. Pour
-transmettre le contenu d'une variable à une commande, beaucoup écrivent `echo
-"$var" | commande` ; `<<<` fait la même chose avec un processus de moins, et
-se lit aussi bien :
-
-```bash
-$ echo 'Replier cette phrase bavarde.' | fmt -t -w 20
-Replier cette
-   phrase bavarde.
-$ fmt -t -w 20 <<< 'Replier cette phrase bavarde.'
-Replier cette
-   phrase bavarde.
+grep -c erreur <<< "$journal"
 ```
 
 C'est aussi la façon d'alimenter une boucle `while read` sans perdre les
 variables qu'elle affecte (voir la section *Chaque étape est un sous-shell*).
 
-#### Récapitulatif
-
-| Forme | Expansions dans le corps | Indentation | Portabilité |
-|---|---|---|---|
-| `<<FIN` | oui (`$var`, `$( )`, `$(( ))`) | aucune | POSIX |
-| `<<'FIN'` | aucune | aucune | POSIX |
-| `<<"FIN"` | aucune (identique à `<<'FIN'`) | aucune | POSIX |
-| `<<-FIN` | oui | tabulations retirées | POSIX |
-| `<<-'FIN'` | aucune | tabulations retirées | POSIX |
-| `<<< "chaîne"` | oui, sur une ligne | — | bash, ksh, zsh |
-
-Les combinaisons les plus courantes :
-
-| Forme | Usage |
-|---|---|
-| `cat <<'FIN' > fichier` | écrire un fichier, contenu littéral |
-| `sudo tee fichier <<'FIN' > /dev/null` | écrire un fichier privilégié |
-| `cat <<FIN \| commande` | passer le document dans un tube |
-| `var=$(cat <<'FIN' … FIN` + `)` | capturer le document dans une variable |
-| `ssh machine 'bash -s' <<'FIN'` | exécuter un bloc à distance |
-| `commande <<< "$var"` | passer une variable à un filtre |
-
 > **Note.** Un long document en place mélange les données et la logique du
 > script. Au-delà de quelques dizaines de lignes, un fichier à part est plus
-> facile à maintenir. Les chaînes en place servent au contraire très souvent,
-> surtout pour transmettre le contenu d'une variable à un filtre comme `grep`
-> ou `sed`.
-
-> **Note d'implémentation.** Bash matérialise le corps du document avant de
-> lancer la commande. Historiquement dans un fichier temporaire ; depuis
-> bash 5.1, par un tube quand le corps est assez petit. C'est transparent, sauf
-> pour un point : l'entrée standard d'un *here-document* n'est pas toujours
-> « déplaçable » (*seekable*), ce qui peut gêner les rares programmes qui
-> remontent dans leur entrée.
+> facile à maintenir.
 
 ## 2.6 Les tubes
 
@@ -922,4 +521,18 @@ redirection `<` lui donne le fichier lui-même. Un programme qui lit son entrée
 standard s'appelle un **filtre** : on peut lui fournir n'importe quelle source
 par redirection, sans passer par `cat`.
 
+Redirections, documents en place, tubes et substitution de processus reposent
+sur un seul mécanisme : des descripteurs que le shell branche avant de lancer
+la commande, sans que celle-ci le sache. Un programme écrit hier et un
+programme de 1979 se branchent de la même façon. Le chapitre suivant reprend
+le parcours au moment où la commande est lancée.
+
 ---
+
+## Pour aller plus loin
+
+**Le *BashGuide* de Greg's Wiki**, et en particulier sa page *Input and
+Output* (<https://mywiki.wooledge.org/BashGuide/InputAndOutput>), sur
+laquelle s'appuie ce chapitre : descripteurs, redirections, documents et
+chaînes en place y sont traités avec de nombreux exemples. Les autres
+références sur bash sont rassemblées à la fin du chapitre suivant.

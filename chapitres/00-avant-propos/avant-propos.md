@@ -66,18 +66,20 @@ cités ne pouvait encore traiter.
 
 ## À qui ce livre s'adresse
 
-Ce livre est écrit pour le lecteur technique, débutant ou intermédiaire, qui
-veut comprendre ce qui se passe réellement quand il tape une commande. Il
-suffit de savoir se déplacer dans un système de fichiers et modifier un
-fichier texte. Il n'est pas nécessaire de connaître le C : les rares passages
-qui descendent jusqu'aux appels système les expliquent sur place.
+Ce livre s'adresse à un lecteur déjà à l'aise avec la ligne de commande, qui
+veut rafraîchir ses connaissances, combler les trous d'un apprentissage fait
+sur le tas, ou avoir une vue d'ensemble de ces outils et de la façon dont ils
+s'articulent. Je suppose qu'il se sert déjà d'un shell et d'un éditeur de
+texte. Il n'est pas nécessaire de connaître le C : les rares passages qui
+descendent jusqu'aux appels système les expliquent sur place.
 
-Ce n'est pas un manuel de référence. Il ne remplace pas les pages de manuel,
-qu'il apprend au contraire à lire, et il ne liste pas toutes les options des
-commandes : je n'ai retenu que celles qui éclairent le fonctionnement. Ce
-n'est pas non plus un guide d'administration système, ni un cours sur une
-distribution particulière. Chaque exemple peut être reproduit tel quel, et je
-vous encourage à le taper plutôt qu'à me croire sur parole.
+Le livre ne remplace pas les pages de manuel, qu'il apprend au contraire à
+lire, et il ne liste pas toutes les options des commandes : je n'ai retenu
+que les plus utiles et celles qui éclairent le fonctionnement. Ses tableaux
+peuvent servir d'aide-mémoire. Ce n'est pas un guide d'administration
+système, ni un cours sur une distribution particulière. Les exemples sont
+faits pour être tapés, et je vous encourage à les essayer plutôt qu'à me
+croire sur parole.
 
 ## Organisation du livre
 
@@ -96,7 +98,7 @@ commande lancée, et ce que bash fait mal.
 **Partie II — Les outils en ligne de commande.** *Le texte, les filtres et les
 motifs* présente les conventions communes à ces programmes et les expressions
 régulières. *`grep`, `sed` et `awk`* traite des trois outils qui font
-l'essentiel du travail sur le texte. *Fichiers, formats et objets* aborde les
+l'essentiel du travail sur le texte. *Fichiers et formats* aborde les
 données qui ne sont pas du texte et les outils qui lisent les formats
 structurés. *Piloter le système* montre jusqu'où la ligne de commande
 permet de commander la machine, et où elle s'arrête.

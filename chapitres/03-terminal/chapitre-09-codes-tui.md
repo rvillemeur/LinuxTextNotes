@@ -428,7 +428,7 @@ Une TUI est plus contrainte qu'une interface graphique. La grille de
 caractères est son unité indivisible : pas de demi-colonne, pas de pixel. Les
 attributs sont fixes : un texte en gras reste un texte en gras, sans qu'on
 puisse redéfinir son apparence comme avec une feuille de style. Les codes du
-terminal sont l'équivalent, douze ans plus tôt, des balises HTML, à ceci près
+terminal sont l'équivalent, une décennie plus tôt, des balises HTML, à ceci près
 qu'il n'existe pas de CSS pour les reprendre.
 
 En échange, elle a trois propriétés que peu d'interfaces graphiques
@@ -515,7 +515,7 @@ de commande.
 
 ---
 
-## 9.3 Première étude de cas : `vi`
+## 9.3 Étude de cas : `vi`
 
 ### Pourquoi `vi`
 

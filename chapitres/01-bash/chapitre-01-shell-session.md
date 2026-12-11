@@ -1172,4 +1172,11 @@ comparaisons incorrectes, les redirections suspectes et quelques dizaines
 d'autres pièges. On peut le lancer à chaque modification d'un script, comme un
 compilateur, ou l'intégrer à l'éditeur.
 
+Les règles d'expansion décrites dans ce chapitre viennent pour l'essentiel du
+shell Bourne de 1977, et elles n'ont pas changé : trop de scripts en
+dépendent. Ce qui a changé, ce sont les outils qui aident à les respecter.
+`shellcheck`, écrit en 2012, tourne aujourd'hui dans les éditeurs et dans les
+chaînes d'intégration continue, et il relit aussi bien un script écrit à la
+main qu'une commande proposée par un modèle de langage.
+
 ---

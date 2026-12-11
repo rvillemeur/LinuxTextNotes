@@ -3,10 +3,14 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Ce chapitre commence par l'histoire, qui seule explique la forme actuelle du
-terminal. Il décrit ensuite la pile du noyau, faite de trois couches sous un
-seul nom, les trois façons d'obtenir un tty sous Linux, et ce que cette pile
-ajoute aux octets : les sessions, les groupes de processus, les signaux.
+On appuie sur `Ctrl-C`, et la commande en cours s'arrête. Entre la touche et
+l'arrêt, l'octet `0x03` a traversé l'émulateur de terminal, un
+pseudo-terminal, puis un module du noyau qui l'a reconnu et a envoyé un signal
+à tout un groupe de processus. Ce trajet a été fixé pour des téléimprimeurs,
+et c'est par cette histoire que commence le chapitre. Il décrit ensuite la
+pile du noyau, faite de trois couches sous un seul nom, les trois façons
+d'obtenir un tty sous Linux, et ce que cette pile ajoute aux octets : les
+sessions, les groupes de processus, les signaux.
 
 ---
 
@@ -760,6 +764,12 @@ passif. Rien dans ces cinq étapes n'est décidé par le noyau. Le shell
 sauvegarde, restaure, s'installe, signale ; l'éditeur intercepte, range,
 s'arrête, redessine. Le noyau ne fait que transporter les octets et produire
 les signaux qu'on lui demande.
+
+Cette organisation est celle des premiers Unix, et un noyau Linux de 2026 la
+garde presque telle quelle ; le passage des consoles à `kmscon` n'y change
+rien. Reste à voir ce que les programmes écrivent dans ce flux d'octets pour
+placer le texte à l'écran au lieu de l'empiler : c'est le sujet du chapitre
+suivant.
 
 ---
 

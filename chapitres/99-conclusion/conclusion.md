@@ -3,8 +3,8 @@
 > Brouillon de rédaction. Ce fichier est la source de travail de la
 > conclusion ; la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Les raccourcis `Ctrl-A` et `Ctrl-N` viennent des téléscripteurs des années
-soixante. `troff` met en page des documents depuis 1973. Le tube, le
+Le pilote du terminal convertit encore `\n` en `\r\n`, comme pour le
+chariot et le papier des téléscripteurs des années soixante. `troff` met en page des documents depuis 1973. Le tube, le
 `fork` et la sortie standard datent des premières versions d'Unix. Tout cela
 fonctionne encore chaque jour, sur des machines que leurs auteurs
 n'imaginaient pas, et c'est ce que ce livre a voulu montrer.

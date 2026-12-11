@@ -1,17 +1,11 @@
 #!/usr/bin/env perl
 # Convertit un brouillon Markdown du livre en source groff -mom.
 #
-# Cet outil sert à *mesurer*, pas à composer. Il existe parce que les
-# chapitres sont rédigés en Markdown et que la question « combien de pages ? »
-# n'a de réponse qu'après une compilation réelle. Il produit donc un .mom
-# grossier mais compilable, dont le seul but est de faire tomber les pages au
-# bon endroit.
-#
-# Les tableaux passent par tbl (groff -t). Ce qu'il ne fait pas, et qui reste
-# pour la conversion définitive : les illustrations, la table des matières,
-# les macros maison de style.mom, et les liens PDF. Les figures sont absentes,
-# et le résultat est donc un plancher : la version composée sera un peu plus
-# longue.
+# C'est le premier maillon de la composition du livre (voir outils/compose.sh
+# et make livre) : les chapitres sont rédigés en Markdown, et ce script les
+# traduit en -mom. L'en-tête qu'il écrit porte toute la mise en page :
+# réglages de -mom et quelques macros (md*recto, md*filet...). Les tableaux
+# passent par tbl (groff -t), les figures par pic (groff -p).
 #
 # Il écarte ce qui ne sera pas imprimé : la bannière « Brouillon de
 # rédaction » en tête de fichier et les notes de production en fin de

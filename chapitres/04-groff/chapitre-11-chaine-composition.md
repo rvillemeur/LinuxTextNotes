@@ -3,8 +3,11 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Le chapitre précédent montrait comment se servir de groff. Celui-ci décrit
-les outils qui l'accompagnent : les préprocesseurs, qui appliquent à la typographie l'idée
+Une page de ce livre passe par six programmes avant d'arriver dans le PDF :
+`md2mom.pl` traduit le Markdown en macros, `preconv` convertit l'encodage,
+`pic` dessine les figures, `tbl` compose les tableaux, `troff` met en page et
+`gropdf` écrit le fichier. Aucun ne connaît les autres. Ce chapitre décrit
+ces programmes : les préprocesseurs, qui appliquent à la typographie l'idée
 des tubes, le dessin, la chaîne d'outils qui produit ce livre, et enfin la
 place de groff parmi les outils de composition de 2026.
 
@@ -333,8 +336,7 @@ vers les chapitres est converti, puis groff résout lui-même les inclusions,
 *après* la conversion. Les chapitres arrivent donc avec leurs octets UTF-8
 bruts, et chaque caractère accentué devient deux caractères : `é`, codé
 `0xC3 0xA9`, s'affiche `Ã©`. La solution consiste à aplatir d'abord, puis à
-convertir, et c'est pourquoi le Makefile de ce livre appelle lui-même
-`soelim` en premier :
+convertir, en appelant soi-même `soelim` en premier :
 
 ```bash
 soelim main.mom | preconv -e utf8 | groff -M . -mom -Tpdf > document.pdf
@@ -471,7 +473,7 @@ La seconde passe par une image externe : un script, avec Cairo, Python ou
 Inkscape, produit un PDF contenant le dégradé, que le document inclut :
 
 ```
-.ILLUSTRATION chapitres/04-groff/assets/degrade.pdf "Dégradé calculé" 120
+.PDF_IMAGE -C degrade.pdf 340p 120p
 ```
 
 C'est la meilleure solution, pour trois raisons : elle fonctionne avec
@@ -497,70 +499,107 @@ Pour produire le PDF, la chaîne utilise :
 
 | Outil | Rôle dans la chaîne |
 |---|---|
+| `vi` | rédaction des chapitres, en Markdown |
 | `git` | versionnement des sources |
 | `make` | ordonnancement des dépendances |
-| `inotifywait` | déclenchement sur modification de fichier |
-| `soelim` | aplatissement des inclusions |
+| `md2mom.pl` | traduction du Markdown en macros `-mom` |
 | `preconv` | conversion d'encodage |
-| `groff` | composition |
+| `pic`, `tbl` | figures et tableaux |
+| `groff`, `pdfmom` | composition, en deux passes pour la table des matières |
 | `gropdf` | pilote de sortie PDF |
-| `grep` | lecture du journal d'avertissements |
-| `rsvg-convert` | conversion des figures SVG en PDF |
-| `magick` | conversion des images bitmap en EPS |
-| `install-font.sh` | installation d'une police |
-| `m4` | génération de source, si nécessaire |
+| `bibliographie.pl` | bibliographie, lue dans une base au format de `refer` |
+| `index.pl` | index, à partir des pages que groff écrit dans son journal |
+| `veuves.pl`, `pdftotext` | repérage des lignes restées seules en haut de page |
+| `signets.pl` | retouche des signets du PDF |
+| `fontforge`, `afmtodit` | préparation des polices du code |
+| `source-highlight` | coloration du code, pour l'édition en couleur |
 
 Aucun de ces programmes ne connaît les autres. Chacun lit des fichiers ou un
 flux, écrit des fichiers ou un flux, et renvoie un code de retour : il n'en
 faut pas plus pour les combiner.
 
-### Le `Makefile`
+Cinq d'entre eux, les scripts Perl en `.pl`, ont été écrits pour ce livre.
+Chacun fait une seule chose, et ils tiennent ensemble en moins de mille cinq
+cents lignes. Ils ont été écrits avec l'aide d'un modèle de langage, comme le
+raconte la section *Des outils anciens redevenus abordables*.
 
-```make
-PDF    = document.pdf
-SOURCE = main.mom style.mom \
-         $(wildcard chapitres/*/index.mom)
-ASSETS = $(wildcard chapitres/*/assets/*)
+### Du Markdown aux macros : `md2mom.pl`
 
-all: $(PDF)
+groff ne lit pas le Markdown. Le Markdown a pourtant un avantage pour écrire :
+il se lit tel quel, sans un point en début de ligne tous les trois mots. Le
+livre est donc rédigé en Markdown, et un script le traduit en `-mom` au moment
+de la composition. Un fichier comme celui-ci :
 
-$(PDF): $(SOURCE) $(ASSETS)
-	soelim main.mom | preconv -e utf8 | groff -M . -mom -Tpdf > $(PDF) 2>groff.log
-	@if [ -s groff.log ]; then \
-	  echo "=== Avertissements groff ===" ; cat groff.log ; fi
+```
+## 1.1 Un exemple
 
-watch:
-	while inotifywait -e modify $(SOURCE); do make; done
-
-clean:
-	rm -f $(PDF) groff.log
-
-.PHONY: all watch clean
+Le shell lit une **ligne**, puis lance `grep`.
 ```
 
-Ces quatorze lignes méritent qu'on s'y arrête.
+devient, pour l'essentiel :
 
-La liste des sources est construite par `$(wildcard)` : ajouter un chapitre ne
-demande pas de modifier le `Makefile`. Les figures sont une dépendance au même
-titre que le texte, par `$(ASSETS)` : remplacer un schéma recompile le
-document.
+```
+.HEADING 2 "1.1 Un exemple"
+.PP
+Le shell lit une \f[B]ligne\f[R], puis lance \f[CR]grep\f[R].
+```
 
-La recette est la ligne de commande vue dans la section *Les commandes de
-base*, sans modification : le `Makefile` ne cache pas la commande, il la
-reprend telle quelle. C'est utile quand la compilation échoue : on peut copier
-la ligne et la relancer à la main, étage par étage, avec `-Z` ou un `head`
-intercalé.
+Un titre devient `.HEADING`, un paragraphe `.PP`, le gras et le code des
+changements de police. Un tableau devient un bloc `.TS`/`.TE` pour `tbl`, et
+une image renvoie à sa source `pic`, que le script insère entre `.PS` et
+`.PE`. Les notes de travail qui accompagnent chaque chapitre dans les sources
+sont écartées.
 
-Le test `[ -s groff.log ]` n'affiche le journal que s'il n'est pas vide :
-c'est la convention Unix du silence en cas de succès.
+Le script est aussi l'endroit où vivent les décisions de mise en page :
+paragraphes sans retrait séparés d'une demi-ligne, titres de chapitre
+soulignés, code en DejaVu Sans Mono de 8 points, blocs de code courts qui ne
+se coupent pas d'une page à l'autre. Il les écrit en tête du fichier `-mom`
+qu'il produit, sous forme de réglages et de quelques macros. Les chapitres,
+eux, ne contiennent aucune instruction de mise en page.
 
-La cible `watch` est une boucle `while` sur `inotifywait`, le même schéma que
-dans la première partie : un programme qui attend un événement, et une boucle
-shell qui réagit. Il n'y a ni démon, ni configuration, ni service.
+### Le `Makefile` et `compose.sh`
+
+La cible principale du `Makefile` tient en deux lignes :
+
+```make
+livre.pdf: $(LIVRE_DEPS)
+	outils/compose.sh $@ $(LIVRE_MD)
+```
+
+`LIVRE_MD` est la liste des fichiers Markdown dans l'ordre de lecture,
+construite par `$(wildcard)` : ajouter un chapitre ne demande pas de modifier
+le `Makefile`. `LIVRE_DEPS` ajoute les scripts, la bibliographie et les
+polices : modifier `md2mom.pl` recompose le livre.
+
+`compose.sh` est un script shell d'une centaine de lignes, qui enchaîne les
+étapes dans l'ordre :
+
+1. traduire chaque chapitre avec `md2mom.pl`, et mettre les résultats bout à
+   bout ;
+2. composer une première fois sans rien produire (`groff -z`), pour relever
+   dans le journal les pages où tombent les entrées d'index ;
+3. écrire l'index avec `index.pl` et la bibliographie avec `bibliographie.pl` ;
+4. composer le livre avec `pdfmom`, qui fait deux passes pour placer la table
+   des matières ;
+5. lire le PDF avec `pdftotext` et demander à `veuves.pl` si une dernière
+   ligne de paragraphe se retrouve seule en haut d'une page ; si oui, forcer
+   le saut une ligne plus tôt et recommencer à l'étape 2.
+
+L'étape 5 tourne en général deux ou trois fois. Elle remplace ce que groff ne
+sait pas faire seul, comme on le verra plus loin avec TeX : revenir sur une
+page déjà composée.
+
+Chaque étape lit des fichiers et en écrit, dans le répertoire `.livre/`.
+Quand la composition échoue, on peut donc reprendre une étape à la main, sur
+les fichiers qu'a laissés la précédente, avec `-Z` ou un `head` intercalé.
+Les avertissements de groff vont dans `livre.log`, qui reste vide quand tout
+va bien : c'est la convention Unix du silence en cas de succès.
 
 ### Convertir les figures
 
-Pour une sortie PDF, groff accepte deux formats d'image : EPS et PDF. Ni SVG,
+Les figures de ce livre sont toutes décrites en `pic`, et n'ont pas besoin de
+conversion. Une photographie ou un schéma venu d'ailleurs en a besoin : pour
+une sortie PDF, groff accepte deux formats d'image : EPS et PDF. Ni SVG,
 ni PNG, ni JPEG. Ce n'est pas un oubli, mais une conséquence de
 l'architecture : `gropdf` incorpore l'image telle quelle, et ne contient aucun
 décodeur.
@@ -597,24 +636,24 @@ La dépendance des figures dans la cible principale fait le reste.
 
 ### Installer une police
 
-Pour installer une police TrueType ou OpenType, il faut générer les tables de
+Pour utiliser une police TrueType ou OpenType, il faut générer les tables de
 largeurs dont le formateur a besoin : c'est le fichier de description, hérité
-de 1973, qui rend la mise en page indépendante du périphérique. Peter
-Schaffter, l'auteur de `-mom`, distribue pour cela un script shell,
-`install-font.sh`.
+de 1973, qui rend la mise en page indépendante du périphérique.
 
-```bash
-./install-font.sh -F Libertinus LibertinusSerif-Regular.otf
-```
-
-Le script appelle `fontforge` pour convertir en Type42 et Type1, génère la
-police groff, la range dans `site-font/devps/`, l'inscrit dans le fichier
-`download`, et la rend disponible à `gropdf`.
+Ce livre en a eu besoin pour le code. Les polices de base du PDF n'ont pas les
+traits de boîte (`├─┐`) des arborescences et des tableaux dessinés, et le code
+est donc composé en DejaVu Sans Mono. Le script `polices.sh` du livre prépare
+cette police en trois commandes : `fc-match` trouve le fichier TrueType
+installé sur le système, `fontforge` le convertit en Type 1, et `afmtodit`,
+livré avec groff, écrit la description de la police. Le résultat va dans un
+répertoire `polices/` que l'option `-F` désigne à groff. Peter Schaffter,
+l'auteur de `-mom`, distribue un script plus complet, `install-font.sh`, qui
+fait le même travail pour une famille entière.
 
 Dans ce système de composition qu'on dit archaïque, l'installation d'une
-police est donc un script bash de sept cents lignes qui enchaîne des
-programmes existants, sans format d'extension, sans API, sans service. On peut
-le lire, le modifier, et comprendre ce qu'il fait.
+police est donc un script shell qui enchaîne des programmes existants, sans
+format d'extension, sans API, sans service. On peut le lire, le modifier, et
+comprendre ce qu'il fait.
 
 ### Générer du contenu depuis le shell
 
@@ -757,8 +796,11 @@ Trois pièges sont à connaître :
    deux peuvent coexister dans une même chaîne, et il faut choisir à chaque
    inclusion.
 
-Ce livre n'utilise pas `m4` : `.so` et `-mom` suffisent, et chaque couche
-supplémentaire est une couche de plus à déboguer. Mais la question se pose dès
+Ce livre n'utilise pas `m4`. Ses éditions en noir et blanc et en couleur
+viennent pourtant d'une seule source : `md2mom.pl` lit une variable
+d'environnement et choisit les figures et la police du code en conséquence.
+Chaque couche supplémentaire est une couche de plus à déboguer, et `m4`
+n'aurait rien ajouté ici. La question se pose pourtant dès
 qu'un document doit exister en plusieurs éditions à partir d'une seule source,
 ou qu'une partie de son contenu est répétitive et structurée. `m4` est
 installé sur toutes les machines Unix, n'a aucune dépendance, et ne sait rien
@@ -766,14 +808,15 @@ de groff, ce qui permet justement de l'utiliser avec lui.
 
 ### Pas d'application de publication
 
-Reprenons le tableau du début de la section : douze programmes, dont aucun n'a
-été écrit pour ce livre ni ne connaît les onze autres, produisent ensemble un
-ouvrage composé.
+Reprenons le tableau du début de la section : une quinzaine de programmes,
+dont aucun ne connaît les autres, produisent ensemble un ouvrage composé.
+Ceux qui manquaient ont été écrits pour l'occasion, chacun pour une seule
+tâche.
 
 Aucune application de publication ne figure dans cette liste. Il n'y a pas de
 projet, pas de base de données de document, pas de format de sauvegarde, pas
-de version de fichier à migrer : seulement des fichiers texte, un `Makefile`
-de quatorze lignes, et des programmes qui lisent et écrivent des flux.
+de version de fichier à migrer : seulement des fichiers texte, un `Makefile`,
+un script shell, et des programmes qui lisent et écrivent des flux.
 
 ---
 

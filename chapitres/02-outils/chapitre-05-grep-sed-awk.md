@@ -845,4 +845,10 @@ Dans ces trois cas, Python ou Perl sont plus lisibles et plus faciles à
 maintenir. Mais le seuil est plus haut qu'on ne le croit : bien des scripts
 Python d'une centaine de lignes pourraient s'écrire en dix lignes d'`awk`.
 
+`grep`, `sed` et `awk` datent tous trois des années soixante-dix, et ils
+évoluent encore : `sed -E` est entré dans POSIX en 2024, `awk` lit le CSV et
+l'UTF-8 depuis 2023, et `ripgrep` a repris l'idée de `grep` pour les
+arborescences de code. Le chapitre suivant quitte les lignes de texte pour les
+fichiers eux-mêmes, et pour les formats qui demandent un vrai analyseur.
+
 ---

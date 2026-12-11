@@ -55,29 +55,34 @@ l'apparence : c'est la séparation du contenu et du rendu, menée jusqu'au bout.
 ### Un livre composé avec groff
 
 Ce livre est composé avec groff, avec le paquet de macros `-mom` et une sortie
-PDF. Sa source est une arborescence de fichiers texte :
+PDF. Il n'est pourtant pas écrit en langage groff : chaque chapitre est un
+fichier Markdown, rédigé avec vi dans un terminal, et un script Perl,
+`md2mom.pl`, le traduit en macros `-mom`. La source est une arborescence de
+fichiers texte :
 
 ```
-main.mom                       ← fichier maître : métadonnées, appels .so
-style.mom                      ← mise en page, macros maison
-chapitres/00-avant-propos/     ← avant-propos
-chapitres/01-bash/             ← ouverture de partie + trois chapitres
-chapitres/02-outils/           ← ouverture de partie + quatre chapitres
-chapitres/03-terminal/         ← ouverture de partie + trois chapitres
-chapitres/04-groff/            ← ouverture de partie + deux chapitres
-chapitres/05-evolution/        ← ouverture de partie + deux chapitres
-chapitres/99-conclusion/       ← conclusion, hors partie
+chapitres/00-avant-propos/avant-propos.md   ← un fichier Markdown par chapitre
+chapitres/01-bash/partie-1.md               ← la page d'ouverture d'une partie
+chapitres/01-bash/assets/*.pic              ← les figures, décrites en pic
+bibliographie.ref                           ← la bibliographie, au format de refer
+outils/md2mom.pl                            ← Markdown vers macros -mom
+outils/compose.sh                           ← assemble et compose le livre entier
+Makefile                                    ← make livre
 ```
 
-La commande qui produit le PDF tient sur une ligne :
+Pour un seul chapitre, une commande suffit :
 
 ```bash
-soelim main.mom | preconv -e utf8 | groff -M . -mom -Tpdf > document.pdf 2>groff.log
+outils/md2mom.pl chapitres/99-conclusion/conclusion.md \
+    | preconv -e utf8 | groff -mom -p -t -Tpdf > conclusion.pdf
 ```
 
-Trois programmes reliés par des tubes, une redirection pour le résultat, une
-autre pour le journal. Rien dans cette ligne n'est propre à l'édition : c'est
-la forme habituelle d'un traitement Unix, décrite dans la première partie.
+Trois programmes reliés par des tubes et une redirection pour le résultat.
+Rien dans cette ligne n'est propre à l'édition : c'est la forme habituelle
+d'un traitement Unix, décrite dans la première partie. Le livre entier
+s'obtient par `make livre`, qui ajoute à cette ligne la table des matières,
+l'index et la bibliographie. La section *Tout piloter depuis la ligne de
+commande*, au chapitre suivant, décrit cette chaîne.
 
 Tout ce que ce chapitre dit de groff peut donc se vérifier en compilant le
 livre.
@@ -819,21 +824,21 @@ du contenu et du rendu tient ici en une macro.
 
 ### Les défauts de `-mom`
 
-`-mom` a aussi ses défauts, et le fichier `main.mom` de ce livre en garde la
-trace dans ses commentaires. En voici deux.
+`-mom` a aussi ses défauts, et la composition de ce livre en a rencontré
+plusieurs. En voici deux.
 
 La macro `.DATE` ne fonctionne pas avec `DOCTYPE DEFAULT` dans `-mom` 1.23.0 :
 elle est prévue pour `DOCTYPE LETTER`, et son appel ouvre la diversion
 `LETTERHEAD1` sans la refermer, ce qui avale tout le document. On obtient un
-PDF vide, sans message d'erreur. Le projet contourne le problème en omettant
-la date de l'en-tête et en l'écrivant à la main dans l'avant-propos.
+PDF vide, sans message d'erreur.
 
-Une page de titre séparée demande `DOCTYPE CHAPTER` ou `NAMED`, ce qui impose
-de restructurer chaque fichier de chapitre. Le compromis retenu est l'en-tête
-automatique en haut de la première page.
+`-mom` ne sait pas souligner un titre qui tient sur deux lignes : le filet
+barre la seconde ligne au lieu de passer dessous. Les titres de chapitre de ce
+livre sont soulignés, et les plus longs ont donc demandé une petite macro de
+plus, qui mesure la plus longue des deux lignes et trace le filet elle-même.
 
-Ces deux décisions sont expliquées en commentaire dans la source, à l'endroit
-exact où elles s'appliquent. La méthode vaut au-delà de groff : quand un outil
+Ces contournements sont expliqués en commentaire dans la source, à l'endroit
+exact où ils s'appliquent. La méthode vaut au-delà de groff : quand un outil
 impose un compromis, le commentaire se place là où quelqu'un se posera la
 question, et non dans un fichier de notes séparé.
 
@@ -879,9 +884,6 @@ Le chapitre n'a aucune illustration et n'en demande pas : ses figures sont
 les blocs de code eux-mêmes. Les figures de la partie sont listées dans la
 note de production du chapitre *La chaîne de composition autour de groff*.
 
-L'arbre de la section *Un livre composé avec groff* décrit l'état réel du
-dépôt, où les chapitres sont des brouillons Markdown sous `chapitres/`. La
-conversion en `.mom` (un `index.mom` par répertoire, appelé par `.so` depuis
-`main.mom`) est une étape de production à venir, décidée après la relecture du
-texte. La macro `.PARTIE` de `style.mom` et les lignes `.so` de `main.mom`
-restent donc à écrire, et l'arbre sera à revérifier à ce moment-là.
+L'arbre et la commande de la section *Un livre composé avec groff* décrivent
+la chaîne réelle (Markdown, `md2mom.pl`, `make livre`), mise à jour le
+11 décembre 2026 ; la commande d'un chapitre seul a été exécutée.

@@ -924,6 +924,13 @@ On choisit donc `#!/usr/bin/env bash` dès qu'on utilise l'une de ces
 fonctionnalités, et `#!/bin/sh` seulement quand la portabilité est un
 objectif, en vérifiant alors le script avec `shellcheck -s sh`.
 
+Ces limites sont connues depuis longtemps, et bash ne les a pas corrigées. Il
+n'a jamais eu à rivaliser avec Python sur le calcul, seulement à lancer
+Python, `awk` ou `jq` quand il le fallait. C'est pourquoi on le trouve encore
+partout où il s'agit d'enchaîner des programmes : scripts de démarrage,
+recettes d'intégration continue, `Containerfile`, et la plupart des commandes
+qu'un agent logiciel lance sur une machine.
+
 ---
 
 ## Pour aller plus loin

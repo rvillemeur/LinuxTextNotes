@@ -178,7 +178,8 @@ dit explicitement : le format `--porcelain` ne changera pas de façon
 incompatible d'une version de Git à l'autre, ni selon la configuration de
 l'utilisateur. Quand ce format a dû évoluer, Git a ajouté `--porcelain=v2` au
 lieu de modifier le premier. C'est sur cette garantie que s'appuie `magit`,
-comme on l'a vu dans la section *magit et le programme git*.
+l'interface de Git dans Emacs (voir l'annexe *Emacs, un environnement texte à
+part*).
 
 Pour les listes de noms, une option qui sépare les éléments par un octet nul
 (`-0`, `-z`, `--null`) règle le problème des espaces et des sauts de ligne
@@ -288,6 +289,11 @@ lignes pour les mettre en place.
 | Idempotence | `mkdir -p`, `ln -sf` | lancer deux fois |
 | Pas de question sans terminal | `--yes`, `-f` | `cmd < /dev/null` |
 | `--help` sur stdout, code 0 | GNU | `cmd --help \| head` |
+
+Aucune de ces conventions ne demande de bibliothèque, ni d'accord avec les
+auteurs des autres commandes. Une commande qui les suit peut être appelée par
+une personne au clavier, par un script ou par un agent, sans rien savoir
+d'aucun des trois.
 
 ---
 

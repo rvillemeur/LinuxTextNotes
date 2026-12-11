@@ -1,4 +1,4 @@
-# Chapitre 6 — Fichiers, formats et objets
+# Chapitre 6 — Fichiers et formats
 
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
@@ -362,5 +362,10 @@ analyseur dès que le format en a un : du JSON se lit avec `jq` plutôt qu'avec
 > **Note.** `mlr --icsv join …` produit du DKVP, et non du CSV : `--icsv` ne
 > fixe que le format d'entrée. Pour obtenir du CSV en sortie, il faut `--c2c`
 > ou `--ocsv`.
+
+Ces outils récents n'ont rien remplacé : `jq` et Miller lisent l'entrée
+standard, écrivent sur la sortie standard, et prennent place dans un pipeline
+à côté de `sort` et d'`awk`. Le chapitre suivant montre que cette même ligne
+de commande suffit pour piloter le reste du système.
 
 ---

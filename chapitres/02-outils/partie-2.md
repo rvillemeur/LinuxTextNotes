@@ -11,8 +11,7 @@ installés avec le système, dont aucun ne connaît les autres.
 Les trois premiers chapitres portent sur le texte. Une installation Linux
 contient de quoi le filtrer, le découper, le réécrire, le trier, le joindre et
 le compter. Trois outils font l'essentiel du travail : `grep` filtre, `sed`
-modifie un flux, `awk` traite des champs. Le chapitre *Fichiers, formats et
-objets* montre aussi comment lire du JSON, du CSV ou du YAML sans quitter le
+modifie un flux, `awk` traite des champs. Le chapitre *Fichiers et formats* montre aussi comment lire du JSON, du CSV ou du YAML sans quitter le
 tube.
 
 Le chapitre *Piloter le système* montre que la même interface suffit pour

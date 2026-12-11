@@ -22,7 +22,7 @@ sans entrée de table des matières de niveau 1.
 | II | `02-outils/partie-2.md` | Partie II — Les outils en ligne de commande |
 | 4 | `02-outils/chapitre-04-texte-interface.md` | Le texte, les filtres et les motifs |
 | 5 | `02-outils/chapitre-05-grep-sed-awk.md` | `grep`, `sed` et `awk` |
-| 6 | `02-outils/chapitre-06-fichiers-formats.md` | Fichiers, formats et objets |
+| 6 | `02-outils/chapitre-06-fichiers-formats.md` | Fichiers et formats |
 | 7 | `02-outils/chapitre-07-piloter-systeme.md` | Piloter le système |
 | III | `03-terminal/partie-3.md` | Partie III — Le terminal |
 | 8 | `03-terminal/chapitre-08-tty.md` | Du télétype au pseudo-terminal |

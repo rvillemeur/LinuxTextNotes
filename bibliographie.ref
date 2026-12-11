@@ -16,14 +16,6 @@
 %T Writing a TUI in BASH
 %u https://github.com/dylanaraps/writing-a-tui-in-bash
 
-%A W. Brian Arthur
-%T Competing Technologies, Increasing Returns, and Lock-In by Historical Events
-%J The Economic Journal
-%V 99
-%N 394
-%D 1989
-%P 116-131
-
 %A Jon Bentley
 %A Brian W. Kernighan
 %T GRAP: A Language for Typesetting Graphs
@@ -48,14 +40,6 @@
 %I O'Reilly
 %C Sebastopol
 %D 2005
-
-%A Paul A. David
-%T Clio and the Economics of QWERTY
-%J The American Economic Review
-%V 75
-%N 2
-%D 1985
-%P 332-337
 
 %A Thomas E. Dickey
 %T XTerm Control Sequences

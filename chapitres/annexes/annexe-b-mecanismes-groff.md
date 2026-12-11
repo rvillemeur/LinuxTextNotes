@@ -292,7 +292,7 @@ familles.
 ```
 .de VERIFIE_FIGURE
 .if !r FIG_LARGEUR \{\
-.  tm \\n[.F]:\\n[.c]: ILLUSTRATION sans largeur
+.  tm \\n[.F]:\\n[.c]: figure sans largeur
 .\}
 ..
 ```
@@ -491,8 +491,8 @@ un italique pour l'impression.
 ### Ouvrir et fermer un bloc
 
 Un bloc qui a un début et une fin s'écrit avec deux macros, ou avec une seule
-qui examine son premier argument. Le fichier de style de ce livre utilise la
-seconde solution :
+qui examine son premier argument. Voici la seconde solution, pour un bloc de
+code :
 
 ```
 .de BLOC_CODE
@@ -529,145 +529,97 @@ La même macro a deux comportements, selon la valeur de son argument. À
 l'ouverture, elle passe en chasse fixe, en corps 9 points avec un interligne
 de 11 points, avec un retrait de 8 millimètres, et coupe le remplissage. À la
 fermeture, elle rétablit les valeurs du corps de texte. Elle les rétablit *en
-dur*, sans sauvegarde, parce que dans ce livre un bloc de code n'en contient
-jamais un autre ; c'est un choix, et il est noté dans le fichier.
+dur*, sans sauvegarde, ce qui suppose qu'un bloc de code n'en contienne
+jamais un autre ; c'est un choix, qu'il faut noter en commentaire.
 
-### Le fichier de style du livre
+### Les macros de ce livre
 
-Le projet définit six macros. Les voici telles qu'elles figurent dans
-`style.mom`, parce qu'elles forment un exemple complet et court de ce que veut
-dire « personnaliser un document ».
+Ce livre définit lui-même très peu de macros. Ses chapitres sont écrits en
+Markdown, et `md2mom.pl` place en tête de chaque fichier qu'il produit les
+réglages de mise en page et quatre macros (voir la section *Du Markdown aux
+macros : `md2mom.pl`*). Deux d'entre elles montrent les mécanismes de cette
+annexe à l'œuvre.
 
-Deux macros inline, qui ne font qu'envelopper du texte dans une police :
-
-```
-.de CMD
-\f[CB]\\$1\f[]
-..
-.de TERM
-\f[BI]\\$1\f[]
-..
-```
-
-`.CMD ls` compose `ls` en chasse fixe grasse. `.TERM groff` compose le terme
-en gras italique, pour sa première apparition. Ces macros s'insèrent dans la
-phrase parce qu'elles ne contiennent aucune rupture : en mode remplissage, les
-sauts de ligne autour de l'appel deviennent des espaces.
+La première fait commencer chaque partie et chaque chapitre sur une page de
+droite, c'est-à-dire une page impaire :
 
 ```
-La commande
-.CMD soelim
-aplatit les inclusions.
-```
-
-Une troisième dans le même esprit, avec de la décoration :
-
-```
-.de TOUCHE
-[\f[CB]\\$1\f[]]
-..
-```
-
-`.TOUCHE Ctrl-C` donne `[Ctrl-C]`. Les crochets sont dans la macro, pas dans
-le texte : si on décide plus tard de dessiner une vraie touche de clavier, un
-seul endroit change.
-
-Deux macros de bloc, `BLOC_CODE` vue plus haut et `NOTE`, sur le même patron
-mais en jouant sur la longueur de ligne et le retrait des deux côtés :
-
-```
-.de NOTE
-.if '\\$1'END' \{\
+.de md*recto
 .  br
-.  ll +1.2c
-.  in -1.2c
-.  ft R
-.  sp 8p
-.\}
-.if !'\\$1'END' \{\
-.  br
-.  sp 8p
-.  in +1.2c
-.  ll -1.2c
-.  ft I
-.\}
+.  ie \\n[nl]>\\n[#T_MARGIN] \{\
+.    if (\\n%+\\n[md*decalage])%2 .BLANKPAGE 1
+.    NEWPAGE
+.  \}
+.  el .if !(\\n%+\\n[md*decalage])%2 \{\
+\&
+.    NEWPAGE
+.  \}
 ..
 ```
 
-Ici, les modifications sont *relatives* (`.in +1.2c` puis `.in -1.2c`). C'est
-la façon la plus sûre de revenir à l'état initial sans registre de sauvegarde,
-à condition que les deux appels aillent toujours par paire.
+Elle lit deux registres d'état : `\n[nl]`, la position verticale de la
+dernière ligne, et `\n%`, le numéro de page. Si du texte a déjà été posé sur
+la page (`nl` plus bas que la marge du haut, que `-mom` garde dans
+`#T_MARGIN`), elle ajoute une page blanche quand la page en cours est
+impaire, puis passe à la suivante. Si la page est encore vide, parce que le
+chapitre précédent s'est terminé tout juste en bas de la page d'avant, elle
+ne fait rien quand cette page vide est déjà à droite. Le registre
+`md*decalage` corrige le calcul de la parité pour les pages de la table des
+matières, insérées après coup.
 
-La sixième est la plus instructive, parce qu'elle fait un vrai calcul :
+La seconde souligne un titre de chapitre écrit sur deux lignes, ce que `-mom`
+ne sait pas faire :
 
 ```
-.de ILLUSTRATION
-.\" $1=chemin  $2=légende  $3=largeur_mm
-.nr mom*illus*w (\\$3*2835/1000)
-.sp 8p
-.PDFPIC -C -W \\n[mom*illus*w]p \\$1
-.if !'\\$2'' \{\
-.  br
-.  sp 4p
-.  ce 1
-.  ft I
-.  ps 9
-\\$2
-.  ps 11
-.  ft R
-.\}
-.sp 8p
+.de md*filet
+.  ev md*filet
+.  evc 0
+.  in 0
+.  nf
+.  ft B
+.  ps +5
+.  nr md*l \\w"\\$1"
+.  if \\w"\\$2">\\n[md*l] .nr md*l \\w"\\$2"
+\v'-27p'\D't .6p'\D'l \\n[md*l]u 0'
+.  ev
+.  sp -1v
 ..
 ```
 
-Trois points sont à remarquer.
-
-D'abord la conversion d'unité. L'auteur veut indiquer une largeur en
-millimètres, parce que c'est ce qu'on a en tête pour placer une figure sur une
-page A4, alors que `.PDFPIC` attend des points. Le facteur est de 2,835 points
-par millimètre, et comme groff ne calcule qu'en entiers, on écrit
-`(\\$3*2835/1000)` : la multiplication d'abord, la division ensuite, pour ne
-pas perdre les décimales.
-
-Ensuite l'argument facultatif. `.if !'\\$2''` se lit « si l'argument 2 n'est
-pas la chaîne vide ». La légende est donc facultative : `.ILLUSTRATION fig.pdf
-"" 120` place l'image sans texte en dessous.
-
-Enfin l'interface. L'appel ressemble à ceci :
-
-```
-.ILLUSTRATION chapitres/04-groff/assets/pipeline.pdf "Pipeline de compilation" 150
-```
-
-Un chemin, une légende, une largeur : aucune mention de police, de centrage,
-d'espacement ou de taille de légende. Si la maquette change, avec une légende
-en 8 points au lieu de 9 ou une image alignée à gauche au lieu d'être centrée,
-on modifie une macro et les cent illustrations du livre suivent.
+Elle ouvre un environnement à elle et y copie l'état courant (`.evc 0`), pour
+prendre la police et la taille du titre sans toucher à celles du texte. Elle
+mesure les deux lignes avec `\w`, garde la plus longue dans un registre,
+remonte de 27 points et trace un filet de cette longueur. Puis elle rend
+l'environnement et annule l'interligne qu'elle a consommé. On y retrouve, en
+douze lignes, un environnement, une mesure, un registre et un tracé.
 
 ### Quatre règles
 
 La démarche se résume en quatre règles, qui valent au-delà de groff.
 
-**Nommer les intentions, pas les apparences.** La macro s'appelle `TERM` parce
-que le texte veut dire « ceci est un terme technique introduit ici », et non
-`GRAS_ITALIQUE`. Si le rendu change, le nom reste juste.
+**Nommer les intentions, pas les apparences.** Les chapitres de ce livre
+disent « ceci est un titre », « ceci est du code », avec la syntaxe de
+Markdown, et jamais « Times 15 points souligné ». Si le rendu change, le texte
+reste juste.
 
 **Un seul endroit par décision.** Le corps du texte ne contient aucun
-`\f[CB]`, aucun `.ps 9`, aucun `.in 0.8c`. Ces valeurs sont dans `style.mom`,
-et nulle part ailleurs.
+`\f[CB]`, aucun `.ps 9`, aucun `.in 0.8c`. Ces valeurs sont dans l'en-tête que
+produit `md2mom.pl`, et nulle part ailleurs : pour changer la taille du
+code, on ne touche à aucun chapitre.
 
-**Noter les compromis là où ils s'appliquent.** Le fichier de style du livre
-explique en commentaire pourquoi le filet vertical à gauche des blocs de code
-n'est pas implémenté : il faudrait des primitives PostScript embarquées, ou
-une compilation en deux passes pour connaître à l'avance la hauteur du bloc.
-Le retrait et la chasse fixe ont été retenus à la place. La question se
-reposera, et la réponse est déjà là.
+**Noter les compromis là où ils s'appliquent.** Chacune des macros ci-dessus
+est précédée d'un commentaire qui dit pourquoi elle existe : `md*filet`
+explique que `-mom` barre la seconde ligne d'un titre au lieu de la souligner.
+La question se reposera à la prochaine version de `-mom`, et la réponse est
+déjà là.
 
-**Préfixer tout ce qui est privé.** `mom*illus*w` ne risque pas d'entrer en
-conflit avec un registre de `-mom` ni avec un autre des nôtres.
+**Préfixer tout ce qui est privé.** `md*l` et `md*decalage` ne risquent pas
+d'entrer en conflit avec un registre de `-mom`, dont beaucoup de noms privés
+commencent par `#`, ni avec un autre des nôtres.
 
 Les paquets livrés avec groff appliquent ces quatre règles à une autre
-échelle : `s.tmac` est fait comme `style.mom`, en plus long.
+échelle : `s.tmac` est fait comme l'en-tête de `md2mom.pl`, en beaucoup plus
+long.
 
 ---
 

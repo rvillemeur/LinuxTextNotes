@@ -303,7 +303,7 @@ part-il pas ? » : elle donne l'interface, l'adresse source choisie et la
 passerelle pour une destination donnée.
 
 L'option `-j` produit du JSON, que l'on traite comme dans le chapitre
-*Fichiers, formats et objets* :
+*Fichiers et formats* :
 
 ```bash
 ip -j addr | jq -r '.[] | "\(.ifname) \(.addr_info[0].local // "—")"'
@@ -924,7 +924,7 @@ podman ps --format '{{.Names}} {{.Status}}'     # ou le format intégré
 Les commandes récentes ont presque toutes une option `--format json` : la
 sortie lisible par un humain reste la sortie par défaut, et une sortie
 structurée est disponible pour les programmes, comme le décrit le chapitre
-*Fichiers, formats et objets*.
+*Fichiers et formats*.
 
 ### Construire une image
 
@@ -1164,7 +1164,7 @@ compris les moteurs et leurs performances. Les manuels GNU de `grep`, `sed` et
 
 **La ligne de commande en général.** *The Linux Command Line* de William
 Shotts, libre et régulièrement mis à jour, est la meilleure introduction
-d'ensemble ; une copie est dans les références de ce livre. *Classic Shell
+d'ensemble. *Classic Shell
 Scripting* de Robbins et Beebe pour l'écriture de scripts portables. *The Art
 of Unix Programming* d'Eric Raymond pour la philosophie, à lire avec un peu de
 recul critique.
