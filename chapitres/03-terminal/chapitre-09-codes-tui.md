@@ -489,7 +489,8 @@ l'interface texte progressivement, sans rupture.
 Le multiplexeur de terminaux est l'outil de base de ce domaine : `tmux`
 (licence BSD) et `screen` (projet GNU) affichent plusieurs environnements
 shell dans une seule fenêtre, côte à côte : un éditeur, une exécution, une
-surveillance. La section *Les trois familles de terminaux* explique comment
+surveillance. La section *`tmux` : des pseudo-terminaux qui survivent à la
+déconnexion* explique comment
 ils fonctionnent, et pourquoi la session survit à la déconnexion. Leur
 vocabulaire (*session*, *window*, *pane*) et leurs raccourcis sont un sujet en
 soi.

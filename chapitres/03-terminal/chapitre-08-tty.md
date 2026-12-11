@@ -448,19 +448,56 @@ Pseudo-terminal will not be allocated because stdin is not a terminal
 Ce message n'indique pas une erreur : `ssh` constate qu'il n'y a pas de
 terminal à relayer, et n'en alloue donc pas à l'autre bout.
 
-Enfin, le même mécanisme s'empile. Un multiplexeur comme `tmux` ou `screen`
-tient lui-même les maîtres de plusieurs pseudo-terminaux, et tourne dans un
-pseudo-terminal. Les choses se compliquent encore quand
-on fait tourner des pseudo-terminaux dans des pseudo-terminaux, à la
-manière de `screen(1)` ou de `ssh(1)`. C'est pourtant ce qui fait l'intérêt de
-`tmux` : la session distante survit à la déconnexion, parce que le pty qui
-porte le shell n'est pas celui que `ssh` a fermé.
+### `tmux` : des pseudo-terminaux qui survivent à la déconnexion
+
+Le même mécanisme s'empile. Un multiplexeur comme `tmux` se compose de deux
+programmes. Le serveur n'a pas de terminal : il tient le maître d'un
+pseudo-terminal pour chaque panneau, et lance un shell sur chaque esclave. Le
+client tourne dans le terminal de l'utilisateur, le met en mode brut, et
+communique avec le serveur par une socket Unix rangée dans
+`/tmp/tmux-UID/`. Le serveur fait donc le travail d'un émulateur de
+terminal : il lit ce que les programmes écrivent dans chaque panneau, tient à
+jour une grille de caractères par panneau, et redessine le tout dans le
+terminal du client avec ses propres séquences. C'est pourquoi `TERM` vaut
+`tmux-256color` à l'intérieur, et non le nom de l'émulateur.
+
+La liste des processus montre cette organisation :
+
+```
+$ ps -eo pid,sid,tty,comm | grep -E 'tmux|pts/'
+ 4260  4260 ?        tmux: server
+ 4261  4261 pts/0    bash
+ 4366  4366 pts/2    tmux: client
+```
+
+Le serveur n'a pas de terminal de contrôle (le `?`). Le shell du panneau
+dirige sa propre session, sur son propre pseudo-terminal `pts/0`. Seul le
+client appartient au terminal de l'utilisateur, ici `pts/2`.
+
+Quand la connexion `ssh` tombe, `sshd` ferme le maître du pseudo-terminal
+distant, et le noyau envoie `SIGHUP` aux processus de la session qui en
+dépend. Le client `tmux` en fait partie, et il meurt. Le serveur et les shells
+des panneaux n'en font pas partie : ils ont leurs propres pseudo-terminaux,
+toujours ouverts, et ne reçoivent rien. Il suffit de se reconnecter et de
+lancer un nouveau client :
 
 ```bash
 tmux new -s travail      # créer une session nommée
-# déconnexion sauvage, panne de réseau, fermeture du portable…
+# déconnexion, panne de réseau, fermeture du portable…
 tmux attach -t travail   # tout est là, inchangé
 ```
+
+Rien de tout cela n'a demandé de modifier le noyau, `ssh` ou le shell :
+`tmux` utilise les pseudo-terminaux comme n'importe quel émulateur, et les
+sessions comme n'importe quel programme. `screen` procédait déjà ainsi en
+1987.
+
+Ce livre est né d'une curiosité de ce genre. L'auteur travaillait dans `vim`
+et `tmux`, et a voulu comprendre ce qui se passait en dessous. En démontant
+le terminal couche par couche, il a trouvé un ensemble cohérent, alors que
+personne ne l'avait conçu d'un seul tenant : des pièces ajoutées sur
+cinquante ans, qui s'emboîtent parce que chacune respecte les mêmes
+conventions.
 
 ### `kmscon` : la console Linux rejoint les pseudo-terminaux
 

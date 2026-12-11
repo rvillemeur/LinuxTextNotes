@@ -45,7 +45,9 @@ Enfin, une commande ne doit pas poser de question quand personne ne peut y
 répondre. Si l'entrée standard n'est pas un terminal (`test -t 0` échoue), il
 n'y a personne au clavier : la commande applique alors une valeur par défaut
 sans risque, ou s'arrête avec un message qui indique l'option à ajouter,
-comme `--yes` ou `-f`.
+comme `--yes` ou `-f`. Une commande qui a réellement besoin de l'utilisateur
+peut aussi s'adresser directement au terminal, comme le montre la section
+*Dialoguer sans quitter le tube*.
 
 ---
 
@@ -188,7 +190,54 @@ décrit dans la section *La fragilité des pipelines*. `find -print0`,
 
 ---
 
-## 13.4 Des codes de retour qui ont un sens
+## 13.4 Dialoguer sans quitter le tube
+
+Certaines commandes ont besoin de l'utilisateur au milieu d'un pipeline.
+`fzf`, apparu en 2013, en est l'exemple le plus répandu : il lit une liste sur
+son entrée standard, laisse l'utilisateur la filtrer en tapant quelques
+lettres, et écrit la ligne choisie sur sa sortie standard.
+
+```bash
+vim "$(fzf)"                    # ouvrir un fichier choisi dans l'arborescence
+git branch --format='%(refname:short)' | fzf | xargs git switch
+ps -eo pid,comm | fzf --header-lines=1 | awk '{print $1}' | xargs kill
+```
+
+L'entrée et la sortie standard sont occupées par les données. Pour dialoguer,
+`fzf` ouvre `/dev/tty`, qui désigne toujours le terminal de contrôle du
+processus (voir la section *Session, groupes de processus, terminal de
+contrôle*). Il y lit les touches et y dessine sa liste, sans toucher aux deux
+autres descripteurs. Pendant qu'il attend, ses descripteurs le montrent
+(colonnes de droite de `ls -l /proc/PID/fd`) :
+
+```
+0 -> pipe:[4975]
+1 -> /tmp/choix
+2 -> /dev/pts/0
+3 -> /dev/tty
+```
+
+`less` fait de même depuis toujours : dans `ls | less`, l'entrée standard est
+le tube, et les touches arrivent par `/dev/tty`.
+
+Les conventions des sections précédentes restent respectées. Le choix part sur
+la sortie standard, et le code de retour dit ce qui s'est passé : 0 si une
+ligne a été choisie, 1 si rien ne correspondait, 130 si l'utilisateur a
+abandonné avec <kbd>Échap</kbd> ou <kbd>Ctrl-C</kbd>, comme une commande
+interrompue par `SIGINT`. Un script distingue donc un abandon d'une recherche
+sans résultat. Quand le processus n'a pas de terminal de contrôle, il n'y a
+personne à qui parler : `fzf` échoue aussitôt avec le code 2, au lieu
+d'attendre une réponse qui ne viendra pas. Pour un script, enfin,
+`fzf --filter=motif` applique le même tri sans rien demander.
+
+`fzf` ne remplace aucune commande et n'en modifie aucune. Il s'insère entre
+deux étages, et toute commande qui produit une liste devient interactive :
+`git branch`, `ps`, `find`, ou l'historique de bash, que ses raccourcis
+branchent sur <kbd>Ctrl-R</kbd>.
+
+---
+
+## 13.5 Des codes de retour qui ont un sens
 
 0 signifie le succès, toute autre valeur un échec. Beaucoup de commandes
 distinguent en plus deux sortes d'échec : « rien trouvé » et « erreur ».
@@ -207,7 +256,7 @@ l'essentiel est que les codes soient documentés et ne changent pas.
 
 ---
 
-## 13.5 Des messages d'erreur qui disent quoi faire
+## 13.6 Des messages d'erreur qui disent quoi faire
 
 Un bon message d'erreur nomme l'objet en cause et, quand c'est possible, la
 correction :
@@ -227,7 +276,7 @@ texte pour choisir sa prochaine commande, a besoin qu'on le lui écrive.
 
 ---
 
-## 13.6 Simuler avant d'agir, et pouvoir recommencer
+## 13.7 Simuler avant d'agir, et pouvoir recommencer
 
 Une commande qui modifie quelque chose devrait proposer une simulation, qui
 affiche ce qu'elle ferait sans le faire.
@@ -249,7 +298,7 @@ faut.
 
 ---
 
-## 13.7 Documenter en texte, publiquement
+## 13.8 Documenter en texte, publiquement
 
 Les modèles de langage connaissent `awk` parce qu'ils ont lu sa page de
 manuel, des livres et des milliers de réponses sur des forums. Une commande
@@ -269,7 +318,7 @@ lignes pour les mettre en place.
 
 ---
 
-## 13.8 Récapitulatif
+## 13.9 Récapitulatif
 
 | Convention | Exemple | Vérification |
 |---|---|---|
@@ -288,6 +337,7 @@ lignes pour les mettre en place.
 | Simulation | `make -n`, `rsync -n` | comparer avant et après |
 | Idempotence | `mkdir -p`, `ln -sf` | lancer deux fois |
 | Pas de question sans terminal | `--yes`, `-f` | `cmd < /dev/null` |
+| Dialogue par `/dev/tty`, choix sur stdout | `fzf`, `less` | `ls \| cmd \| cat` |
 | `--help` sur stdout, code 0 | GNU | `cmd --help \| head` |
 
 Aucune de ces conventions ne demande de bibliothèque, ni d'accord avec les
