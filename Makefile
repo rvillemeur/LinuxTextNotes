@@ -118,9 +118,23 @@ recueil-couverture.pdf: recueil.pdf outils/recueil-couverture.pl $(POLICES)
 	echo "couverture pour $$n pages, format $$papier (hauteur, largeur)"; \
 	preconv -e utf8 .recueil/couverture.groff | groff -Tpdf -F polices -P-e -P-p$$papier > $@
 
+# Compose dans un conteneur (voir Containerfile), sans installer groff et
+# les autres outils sur l'hôte. L'image est construite au premier appel.
+# Exemple : make conteneur CIBLES="livre couverture"
+MOTEUR = podman
+IMAGE  = linuxtextnotes
+CIBLES = livre
+
+image:
+	$(MOTEUR) build -t $(IMAGE) -f Containerfile .
+
+conteneur:
+	@$(MOTEUR) image exists $(IMAGE) 2>/dev/null || $(MAKE) image
+	$(MOTEUR) run --rm -v "$(CURDIR)":"$(CURDIR)":Z -w "$(CURDIR)" $(IMAGE) make $(CIBLES)
+
 clean:
 	rm -f $(PDF) groff.log livre.pdf livre.log couverture.pdf livre-couleur.pdf livre-couleur.log livre-relief.pdf livre-relief.log
 	rm -f recueil.pdf recueil-couverture.pdf
 	rm -rf .pages .livre .recueil polices site
 
-.PHONY: all watch clean pages livre couverture recueil livre-couleur livre-relief
+.PHONY: all watch clean pages livre couverture recueil livre-couleur livre-relief image conteneur

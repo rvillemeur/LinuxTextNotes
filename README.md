@@ -124,6 +124,33 @@ make livre-couleur livre-relief # les deux variantes
 make site                       # la version HTML, dans site/
 ```
 
+## Composer dans un conteneur
+
+Le `Containerfile` décrit une image Fedora qui contient tous les outils
+nécessaires (groff, fontforge, polices DejaVu et URW, poppler, ghostscript,
+source-highlight, pandoc). Rien n'est alors à installer sur la machine hôte
+en dehors de podman :
+
+```bash
+podman build -t linuxtextnotes .
+podman run --rm -v "$PWD":"$PWD":Z -w "$PWD" linuxtextnotes make livre couverture
+```
+
+Le dépôt est monté au même chemin que sur l'hôte, parce que
+`polices/devpdf/download` enregistre des chemins absolus : une composition
+lancée ensuite hors du conteneur les retrouve. L'option `:Z` donne le bon
+contexte SELinux au dossier monté. Avec podman sans privilèges, les fichiers
+produits appartiennent à l'utilisateur de l'hôte.
+
+Le `Makefile` résume ces deux commandes :
+
+```bash
+make conteneur                          # make livre dans le conteneur
+make conteneur CIBLES="livre-couleur site"
+make image                              # reconstruire l'image
+make conteneur MOTEUR=docker            # avec docker plutôt que podman
+```
+
 ## Version HTML
 
 `make site` produit une version HTML du livre pour un site Jekyll (GitHub
