@@ -41,7 +41,7 @@ grep -m5 motif fichier          # s'arrêter après 5 correspondances
 grep -f motifs.txt fichier      # lire les motifs dans un fichier
 ```
 
-Quatre de ces options méritent un exemple.
+Certaines de ces options méritent un exemple.
 
 **`-q`, pour tester.** `grep -q` n'affiche rien et renvoie 0 s'il a trouvé.
 C'est la bonne façon d'écrire un test dans un script, et il s'arrête à la
@@ -394,17 +394,15 @@ une, à peu de frais, et permet aussitôt de calculer dessus.
 
 ### Le modèle
 
-Le modèle d'`awk` repose sur trois idées.
+Pour `awk`, l'entrée est une suite d'enregistrements. Par défaut, un
+enregistrement est une ligne. Le séparateur est la variable `RS`, qu'on peut changer.
 
-**L'entrée est une suite d'enregistrements.** Par défaut, un enregistrement
-est une ligne. Le séparateur est la variable `RS`, qu'on peut changer.
-
-**Chaque enregistrement est découpé en champs.** Les champs sont `$1`, `$2`,
+Chaque enregistrement est découpé en champs : les champs sont `$1`, `$2`,
 etc., et `$0` est l'enregistrement entier. Le séparateur est `FS`, par défaut
 « toute suite d'espaces et de tabulations ». `NF` donne le nombre de champs :
 `$NF` désigne le dernier champ et `$(NF-1)` l'avant-dernier.
 
-**Un programme `awk` est une liste de règles `motif { action }`.** Pour chaque
+Un programme `awk` est une liste de règles `motif { action }`. Pour chaque
 enregistrement, `awk` évalue chaque motif et exécute l'action de ceux qui sont
 vrais. Un motif sans action signifie « afficher » ; une action sans motif
 s'applique à tous les enregistrements.
@@ -780,7 +778,7 @@ awk 'NR==FNR {bloque[$1]; next} $1 in bloque' liste.txt access.log
 awk -F';' 'NR==FNR {lib[$1]=$2; next} {print $0 ";" lib[$1]}' codes.csv data.csv
 ```
 
-### Deux exemples complets
+### Exemples complets
 
 **Analyser un journal web.** Compter les requêtes par code de réponse, avec le
 volume transféré, en une seule lecture du fichier :

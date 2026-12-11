@@ -448,7 +448,7 @@ et sa profondeur après cette mesure, `\Z` dessine le cadre sans bouger, puis
 le texte est écrit par-dessus. Ces cinq lignes montrent pourquoi `pic`
 existe : personne ne veut dessiner ses figures de cette façon.
 
-### Deux limites
+### Courbes et dégradés
 
 **Pas de courbe de Bézier cubique exacte.** `\D'~'` trace une B-spline, qui
 passe près des points de contrôle et non par eux : c'est un autre objet.
@@ -784,7 +784,7 @@ La chaîne vide s'y écrit `[[]]`, et non `[]` : avec des citations de deux
 caractères, `[]` est une paire de crochets littéraux, que `m4` recopie dans
 la sortie.
 
-Trois pièges sont à connaître :
+`m4` a ses pièges :
 
 1. L'ordre d'expansion n'est pas intuitif : `m4` développe les arguments
    avant la macro, sauf s'ils sont cités. Une macro qui en contient une autre
@@ -826,15 +826,14 @@ groff a des limites, et d'autres outils les traitent mieux.
 
 ### groff et TeX
 
-On compare souvent les deux, mais la comparaison est souvent mal posée : il ne
-s'agit pas de deux mises en œuvre d'une même idée, mais de deux idées
+On compare souvent les deux, alors qu'ils reposent sur deux idées
 différentes.
 
-**groff remplit ligne par ligne.** Il accumule des mots jusqu'à ce que la
+groff remplit ligne par ligne : il accumule des mots jusqu'à ce que la
 ligne soit pleine, la coupe, puis passe à la suivante. La décision est locale
 et définitive : une seule passe, un état courant, pas de retour en arrière.
 
-**TeX traite le paragraphe comme un tout.** Donald Knuth, en 1978, pose le
+TeX traite le paragraphe comme un tout. Donald Knuth, en 1978, pose le
 problème autrement : parmi toutes les façons de découper un paragraphe en
 lignes, trouver celle qui minimise une mesure globale de laideur (espaces trop
 étirés, césures trop nombreuses, césures sur deux lignes consécutives). C'est
@@ -907,10 +906,10 @@ Sa limite tient à sa chaîne : le PDF est produit par un navigateur sans
 interface, Puppeteer. La typographie fine est donc celle de CSS, bien
 meilleure qu'il y a dix ans, mais toujours en dessous d'un moteur dédié.
 
-### Quatre générations d'outils
+### Les générations d'outils
 
-Le plus éclairant n'est pas de comparer les fonctions, mais les problèmes que
-chaque outil a voulu résoudre.
+Plutôt que leurs fonctions, on peut comparer les problèmes que chaque outil a
+voulu résoudre.
 
 | Génération | Outil | Problème résolu |
 |---|---|---|
@@ -919,9 +918,8 @@ chaque outil a voulu résoudre.
 | 2023 | Typst | rendre l'écriture et le débogage supportables |
 | 2025 | Quarkdown | produire tous les formats depuis une source |
 
-Chacun a résolu son problème, et garde les faiblesses de ne pas avoir traité
-les autres. Le plus récent ne remplace pas les précédents : ce sont des
-réponses à des questions différentes, posées à cinquante ans d'écart.
+Chacun a résolu son problème et garde les faiblesses de ceux qu'il n'a pas
+traités. Le plus récent ne remplace donc pas les précédents.
 
 ### Dans quels cas utiliser groff
 
@@ -946,23 +944,22 @@ sous Linux, et il aurait été étrange de le composer avec autre chose.
 
 La première partie présentait bash comme un langage pour enchaîner des
 commandes, et la partie *Le terminal* le terminal comme un empilement de
-couches qui s'ignorent. groff complète cette série, et il en ressort cinq
-observations.
+couches qui s'ignorent. groff prolonge cette série.
 
-**Le texte brut se conserve.** Les sources de ce livre sont des fichiers que
+Le texte brut se conserve. Les sources de ce livre sont des fichiers que
 n'importe quel éditeur ouvre, que `diff` compare, que `git` versionne, que
 `grep` fouille et qu'on lit sans outil. Elles seront encore lisibles dans
 trente ans, puisqu'il n'y a rien à décoder. Ce n'est pas le cas des formats de
 traitement de texte des années quatre-vingt-dix, et une partie des documents
 écrits avec eux est déjà perdue.
 
-**Séparer le contenu du rendu demande un effort au départ** : nommer ses
+Séparer le contenu du rendu demande un effort au départ : nommer ses
 intentions, écrire un fichier de style, s'abstenir de mettre un `\f[B]` dans
 le texte. Cet effort est récompensé à chaque changement de maquette, à chaque
 nouveau format de sortie, et chaque fois qu'on reprend le document après six
 mois.
 
-**Une architecture claire survit à son matériel.** La boucle registres,
+La boucle registres,
 environnements, diversions, trappes, décrite dans l'annexe *Les mécanismes
 internes de groff*, a été conçue pour une photocomposeuse de 1973 qui
 n'existe plus, et elle fonctionne toujours. Chacun des quatre
@@ -970,19 +967,17 @@ mécanismes répond à une question précise et indépendante des autres : mesur
 avant de décider, isoler l'état typographique, déclencher du code à une
 position donnée, exposer l'état interne en lecture.
 
-**L'assemblage de petits outils s'étend facilement.** On peut ajouter à groff
-un domaine entier, formules, tableaux, schémas, graphes ou molécules, sans
+On peut aussi ajouter à groff un domaine entier, formules, tableaux, schémas, graphes ou molécules, sans
 toucher une ligne du formateur : il suffit d'écrire un programme qui produit
 son langage. La chaîne `grap | pic | tbl | eqn | groff` compte quatre étages
 de traduction, dont aucun ne connaît les autres, exactement comme les tubes de
 la première partie.
 
-**groff répond à sa propre question.** Ce n'est pas un TeX de moindre qualité,
-mais la réponse à une autre question, posée cinq ans plus tôt : comment
-organiser un flux de texte en pages, sur une machine lente, avec une sortie
-interchangeable, tout en restant combinable avec le reste du système ? Pour
-cette question, il reste la meilleure réponse, et elle tient en quelques
-mégaoctets, installés partout.
+Enfin, groff n'est pas un TeX de moindre qualité. Il répond à une autre
+question, posée cinq ans plus tôt : comment organiser un flux de texte en
+pages, sur une machine lente, avec une sortie interchangeable, tout en restant
+combinable avec le reste du système ? Il y répond toujours bien, en quelques
+mégaoctets installés partout.
 
 ---
 
@@ -1059,19 +1054,16 @@ ls   /usr/share/doc/groff/              # le manuel en texte, les sources -ms et
 ls   /usr/share/doc/groff/examples/     # chem, hdtbl, et un jeu complet pour -mom
 ```
 
-### Deux livres
+### Livres
 
 *Unix Text Processing*, écrit en 1987 par Dale Dougherty et Tim O'Reilly, est
 entièrement consacré à la chaîne `vi`, `nroff`, `troff`, `tbl`, `eqn`, `sed`
 et `awk`, c'est-à-dire au sujet du présent ouvrage. Sa version 1.0 est
 librement distribuable et se trouve en ligne.
 
-*The Unix Programming Environment*, de Brian Kernighan et Rob Pike (Prentice
-Hall, 1984), le complète. Son chapitre 9 compose un document complet avec
-troff, `tbl` et `eqn`, en partant du principe qui guide toute cette partie :
-le formateur est un programme de plus dans un tube, et la mise en page se fait
-en combinant de petits langages. Ses huit premiers chapitres sont la référence
-de la première partie de ce livre. On le trouve encore.
+*The Unix Programming Environment*, de Brian Kernighan et Rob Pike, déjà cité
+dans la première partie, le complète : son chapitre 9 compose un document avec
+troff, `tbl` et `eqn`.
 
 ---
 

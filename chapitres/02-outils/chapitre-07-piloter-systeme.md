@@ -194,8 +194,7 @@ rpm -qa --queryformat '%{LICENSE}\n' | sort | uniq -c | sort -rn | head
 
 Aucune de ces trois questions n'est prévue par `rpm`. Elles sont possibles
 parce que `rpm` sait écrire du texte dans le format qu'on lui demande, et que
-`sort`, `uniq` et `awk` savent lire du texte. Une interface minimale se
-combine avec des usages que personne n'avait prévus.
+`sort`, `uniq` et `awk` savent lire du texte.
 
 ### `dnf` et les dépôts
 
@@ -571,10 +570,9 @@ journalctl -p err -S "2 hours ago"       # les erreurs des deux dernières heure
 journalctl -u nom.service -o json | jq -r .MESSAGE   # en JSON
 ```
 
-`journalctl -o json` montre qu'une interface minimale peut aussi produire une
-sortie plus riche à la demande. Le journal de `systemd` est un format binaire
-indexé, mais il sait sortir en JSON, en texte simple ou au format syslog,
-parce que ses auteurs savaient qu'un pipeline voudrait le lire.
+Le journal de `systemd` est un format binaire indexé, mais `journalctl` sait
+le restituer en JSON, en texte simple ou au format syslog, pour qu'un script
+puisse le lire.
 
 ### Le bureau
 
@@ -664,7 +662,7 @@ la machine, pour les services privilégiés (réseau, alimentation, montages), e
 un **bus de session** par utilisateur connecté, pour les applications de
 bureau.
 
-Quatre notions suffisent à s'en servir.
+Quelques notions suffisent à s'en servir.
 
 | Notion | Ce que c'est | Exemple |
 |---|---|---|
@@ -954,7 +952,7 @@ podman build -t mon-env:1 -f Containerfile.dev .
 podman history mon-env:1          # les couches, avec leur taille
 ```
 
-Deux pièges sont à connaître.
+La construction d'une image a ses pièges.
 
 **Une couche est immuable.** Un fichier supprimé par une instruction `RUN`
 ultérieure reste dans la couche où il a été créé : il continue d'occuper de la
@@ -1093,44 +1091,35 @@ dont on se méfie, la machine virtuelle est le bon outil.
 Les outils de cette partie, du traitement du texte au pilotage du système, ont
 plusieurs points communs.
 
-### Cinq constats
+Le premier tient à l'interface minimale. Un flux d'octets ne porte ni type,
+ni schéma, ni nom de champ. C'est un défaut, décrit dans la section *Texte ou
+objets typés : bash et PowerShell*, mais c'est aussi ce qui permet à deux
+commandes écrites à vingt ans d'écart de se brancher l'une derrière l'autre
+sans que leurs auteurs se soient concertés.
 
-**L'interface minimale permet la composition.** Un flux d'octets ne porte ni
-type, ni schéma, ni nom de champ. C'est un défaut, décrit dans la section
-*Texte ou objets typés : bash et PowerShell*. Mais c'est aussi pourquoi `jq`, écrit en 2012,
-se branche derrière `curl`, publié sous ce nom en 1998, sans qu'aucun des deux
-ait eu à connaître l'autre. Une interface riche demande une convention
-préalable ; une interface minimale n'en demande aucune.
-
-**Chaque outil sait formater sa sortie.** `find -printf`, `stat -c`, `rpm
+Chaque outil sait par ailleurs formater sa sortie : `find -printf`, `stat -c`, `rpm
 --queryformat`, `nmcli -t -f`, `podman --format`, `ip -j`, `curl -w`,
 `journalctl -o json`, `ffprobe -print_format json`. Un outil qui écrit dans un
 tube doit laisser l'appelant choisir la forme de sa sortie, sinon l'appelant
-doit l'analyser. Les outils des années 2010 et 2020 sont allés jusqu'au JSON,
-ce qui montre que le texte brut avait une limite, et qu'on pouvait la dépasser
-sans changer le tube.
+doit l'analyser. Les outils des années 2010 et 2020 sont allés jusqu'au JSON :
+le texte brut avait une limite, et on a pu la dépasser sans changer le tube.
 
-**Le noyau n'a pas d'interface réservée.** `/proc` et `/sys` exposent l'état
+Le noyau n'a pas d'interface réservée : `/proc` et `/sys` exposent l'état
 du système sous forme de fichiers texte. Une application graphique qui affiche
 une température lit le même fichier que `cat` : les programmes graphiques
-n'ont aucun accès privilégié.
-
-**Les services de l'espace utilisateur annoncent leur interface.** D-Bus est
-introspectable : un service décrit ses méthodes, et un client en ligne de
+n'ont aucun accès privilégié. Les services de l'espace utilisateur, eux,
+annoncent leur interface. D-Bus est introspectable : un service décrit ses méthodes, et un client en ligne de
 commande les appelle comme n'importe quel autre client. `busctl monitor`
 montre le message envoyé lors d'un clic sur une icône, et ce message peut être
 réémis. D-Bus n'est pas du texte, mais aucun accès n'y est réservé.
 
-**Les mécanismes sont plus petits qu'on ne croit.** Un conteneur repose sur
+Enfin, les mécanismes sont souvent plus petits qu'on ne le croit. Un conteneur repose sur
 deux fonctionnalités du noyau, observables dans `/proc` et déclenchables par
 `unshare`. La gestion de paquets, c'est une base de données locale et un
 format de requête. La configuration de KDE, ce sont des fichiers `.ini`. Sous
-chaque interface, on trouve un mécanisme plus simple qu'elle, et qui se pilote
-lui aussi.
+chaque interface, on trouve un mécanisme plus simple, qui se pilote lui aussi.
 
 ### La conséquence pratique
-
-Il en découle une méthode.
 
 Quand on se demande si une chose est automatisable sous Linux, la réponse est
 presque toujours oui, et le chemin pour la trouver est toujours le même :
@@ -1143,12 +1132,6 @@ interface commune* et le `comm -13` de l'audit réseau de la section *Réseau*.
 Le même `awk` qui calcule un salaire moyen compte les codes de réponse HTTP,
 et le même `sort` trie des noms de paquets par taille : ces outils ne
 dépendent d'aucun domaine, seulement de la forme de leur entrée.
-
-Ces outils ont en commun des programmes petits, une interface commune, aucun
-accès réservé, et une compatibilité qui se compte en décennies. Un choix fait
-en 1973, faire circuler des octets plutôt que des structures, permet encore
-des usages que ses auteurs n'avaient pas imaginés : `jq`, `podman` et `wpctl`
-s'y branchent comme les outils d'origine.
 
 ---
 

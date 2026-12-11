@@ -36,7 +36,8 @@ find . -name '*.log' -printf '%s %p\n'     # format personnalisé
 find . -path './cache' -prune -o -print    # exclure une branche
 ```
 
-Trois points demandent un peu plus d'explication.
+Les actions, le format de `-printf` et l'ordre des opérateurs demandent
+quelques explications.
 
 **Les actions.** `find` peut exécuter lui-même une commande, sous deux formes
 qui ne sont pas équivalentes :

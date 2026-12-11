@@ -126,16 +126,16 @@ un texte en devanagari ou en arabe s'y affiche correctement, alors que la
 plupart des émulateurs le déforment (voir la section *Les contraintes et ce
 qu'elles donnent*).
 
-La boucle est ainsi bouclée. L'environnement texte (terminal, shell, ligne de
+L'environnement texte (terminal, shell, ligne de
 commande, interfaces en mode caractère) a donné naissance à une application
 devenue graphique, qui reconstruit en elle-même le terminal dont elle est
 issue, et se déclare dans le même registre public que lui.
 
 ---
 
-## A.2 Trois clients d'outils extérieurs : magit, dired, tramp
+## A.2 magit, dired et tramp, clients d'outils extérieurs
 
-Trois composants d'Emacs comptent parmi les meilleurs clients des outils
+`magit`, `dired` et `tramp` comptent parmi les meilleurs clients des outils
 qu'ils pilotent, et aucun des trois n'a demandé la moindre modification à ces
 outils. Ce sont des exemples de composition sans accord préalable, à
 l'échelle d'applications complètes que des milliers de personnes utilisent
@@ -151,7 +151,7 @@ des objets, ne connaît pas la structure du répertoire `.git` et n'est lié à
 aucun code du projet Git. Il lance le programme `git` et lit ce que celui-ci
 écrit sur sa sortie standard.
 
-On peut le vérifier en remplaçant, dans l'Emacs de mesure, le chemin du
+On peut le vérifier en remplaçant, dans Emacs, le chemin du
 programme `git` par un script qui enregistre ses arguments avant de passer la
 main au vrai `git` :
 
@@ -164,8 +164,7 @@ EOF
 chmod +x /tmp/trace/git
 ```
 
-puis en demandant à `magit` deux informations simples sur le dépôt de ce
-livre :
+puis en demandant à `magit` deux informations simples sur un dépôt :
 
 ```bash
 emacs -Q --batch --eval '
@@ -175,15 +174,12 @@ emacs -Q --batch --eval '
        (terpri)
        (princ (format "%S" (magit-git-lines "status" "--porcelain"))))'
 # f0fd48f
-# (" M chapitres/01-bash/chapitre-01-shell-session.md" …
-#  "?? RELECTURE.md")
+# (" M chapitres/01-bash/chapitre-01-shell-session.md" …)
 ```
 
-Les deux réponses sont justes : `f0fd48f` est bien la révision courante du
-dépôt du livre, et les fichiers signalés comme modifiés sont bien les
-chapitres en cours de relecture le jour de la mesure, le fichier non suivi
-étant le plan de cette relecture. La seconde réponse change donc à chaque
-exécution, puisqu'elle reflète l'état du répertoire de travail. Le journal du
+Les deux réponses sont justes : la première est la révision courante du
+dépôt, la seconde la liste des fichiers modifiés ou non suivis, qui change à
+chaque exécution puisqu'elle reflète l'état du répertoire de travail. Le journal du
 script montre par où ces réponses sont passées :
 
 ```
@@ -244,9 +240,9 @@ ajoute à la fin du listage une ligne de commentaire qui donne la position
 exacte de chaque nom de fichier dans le texte, pour qu'un programme n'ait pas
 à les retrouver par analyse. Elle existe dans GNU `coreutils` pour Emacs,
 comme son nom l'indique. C'est donc un cas où un outil de la chaîne a été
-modifié pour un client, une entorse à la composition sans accord préalable.
+modifié pour un client.
 
-Cette entorse reste modeste. Elle ajoute une ligne à la fin d'une sortie
+Cette exception reste modeste. Elle ajoute une ligne à la fin d'une sortie
 existante sans rien changer au reste ; un programme qui ignore cette ligne
 fonctionne comme avant ; et `dired` fonctionne aussi sans elle, moins vite et
 moins sûrement avec des noms de fichiers inhabituels. Une interface typée
@@ -257,8 +253,8 @@ recompiler les deux côtés.
 
 `tramp` permet d'ouvrir, de modifier et d'enregistrer un fichier situé sur une
 autre machine comme s'il était local, avec la complétion des chemins,
-l'exécution de commandes distantes, `dired` et `magit` à distance. L'Emacs de
-mesure connaît trente-sept méthodes d'accès :
+l'exécution de commandes distantes, `dired` et `magit` à distance. Emacs 30.2
+connaît trente-sept méthodes d'accès :
 
 ```bash
 emacs -Q --batch --eval \
@@ -309,7 +305,7 @@ réimplémente.
 
 `eshell` n'est ni un émulateur de terminal, ni `bash` lancé dans un tampon.
 C'est un interpréteur de commandes écrit en Lisp, avec ses propres commandes
-internes. Dans l'Emacs de mesure, cinquante-six commandes portent un nom de la
+internes. Dans Emacs 30.2, cinquante-six commandes portent un nom de la
 forme `eshell/`*nom* : elles sont implémentées en Lisp au lieu d'être
 déléguées au programme du même nom.
 
@@ -416,7 +412,7 @@ emacs -Q --batch --eval '
 # fonctions : 8779
 ```
 
-Cette taille fait la force d'Emacs, et elle a un prix.
+Cette taille a un prix.
 
 ---
 
@@ -478,7 +474,7 @@ règles sont de même nature que « tout est un fichier » et « tout communique
 par des octets » : une matière unique et une façon unique d'appeler. Une
 commande qui trie des lignes trie aussi bien celles d'un listage de répertoire
 que celles d'un courrier, parce que les deux sont des tampons. Emacs applique
-donc le principe de ce livre à un niveau supérieur, avec d'autres briques :
+ainsi le principe de ce livre à un autre niveau, avec d'autres briques :
 des tampons au lieu de fichiers, des appels de fonction au lieu de processus.
 
 La chaîne d'outils et le programme unique appliquent donc le même principe, le
@@ -495,7 +491,7 @@ Un programme extérieur peut-il piloter Emacs ?
 
 Oui, et le mécanisme est public. Un Emacs lancé en mode serveur écoute sur une
 socket, et le programme `emacsclient` lui envoie des expressions à évaluer.
-L'Emacs de mesure a été lancé ainsi, puis interrogé depuis un shell
+On lance ici un Emacs de cette façon, puis on l'interroge depuis un shell
 ordinaire :
 
 ```bash
@@ -553,9 +549,7 @@ stabilité ne le protège.
 On retrouve donc, vue de l'extérieur, la même asymétrie qu'à l'intérieur.
 Emacs donne un pouvoir maximal à qui accepte d'apprendre sa langue, et un
 pouvoir limité aux autres. La chaîne donne un pouvoir modeste mais immédiat à
-tout le monde, sans rien exiger d'autre que de savoir écrire des octets. Les
-deux interfaces se distinguent par l'étendue des conventions qu'elles
-supposent.
+tout le monde, sans rien exiger d'autre que de savoir écrire des octets.
 
 ---
 
@@ -623,11 +617,6 @@ pour un rendu qui ne suivra pas le Web.
 commande : une matière unique, le tampon, et une façon unique d'appeler, la
 commande nommée. Et quand il a eu besoin d'analyser du code, il a lancé un
 programme extérieur et lui a parlé par un tube.
-
-Ce qui compte est donc moins la séparation des processus que la simplicité des
-conventions, rapportée au nombre de participants qui doivent les respecter.
-Emacs, l'environnement le plus complet que le monde du texte ait produit, suit
-cette règle comme les autres outils de ce livre.
 
 ---
 

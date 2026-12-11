@@ -135,7 +135,7 @@ second :
 grep motif fichier 'pas un fichier' > journal 2>&1
 ```
 
-**Bash traite les redirections de gauche à droite.** D'abord, `stdout` est
+Bash traite les redirections de gauche à droite. D'abord, `stdout` est
 branché sur `journal`. Ensuite, `2>&1` *duplique* le FD 1 et place la copie
 dans le FD 2. Les deux descripteurs partagent alors la même position
 d'écriture, et leurs écritures s'enchaînent proprement.
@@ -338,7 +338,7 @@ commande | tee -a journal.txt | grep ERREUR
 
 #### Chaque étape est un sous-shell
 
-**L'opérateur de tube crée un sous-shell pour chaque commande.** Une variable
+L'opérateur de tube crée un sous-shell pour chaque commande : une variable
 modifiée ou créée dans la seconde commande reste inchangée en dehors.
 
 ```bash

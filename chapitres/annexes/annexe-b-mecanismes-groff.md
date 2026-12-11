@@ -440,8 +440,7 @@ Registres, chaînes et macros sont **globaux**. Une macro qui modifie `\n[.in]`
 sans le restaurer casse la mise en page de tout ce qui suit. Une macro qui
 pose un registre nommé `i` écrase celui du voisin.
 
-Deux habitudes compensent cette absence, et il faut les appliquer
-systématiquement.
+Deux habitudes compensent cette absence.
 
 **Sauvegarder et restaurer explicitement**, comme dans `ENCADRE` ci-dessus :
 on copie l'état dans un registre à soi, on le modifie, et la macro de
@@ -593,9 +592,9 @@ remonte de 27 points et trace un filet de cette longueur. Puis elle rend
 l'environnement et annule l'interligne qu'elle a consommé. On y retrouve, en
 douze lignes, un environnement, une mesure, un registre et un tracé.
 
-### Quatre règles
+### Quelques règles
 
-La démarche se résume en quatre règles, qui valent au-delà de groff.
+La démarche suit quelques règles, qui valent au-delà de groff.
 
 **Nommer les intentions, pas les apparences.** Les chapitres de ce livre
 disent « ceci est un titre », « ceci est du code », avec la syntaxe de
@@ -617,7 +616,7 @@ déjà là.
 d'entrer en conflit avec un registre de `-mom`, dont beaucoup de noms privés
 commencent par `#`, ni avec un autre des nôtres.
 
-Les paquets livrés avec groff appliquent ces quatre règles à une autre
+Les paquets livrés avec groff appliquent ces règles à une autre
 échelle : `s.tmac` est fait comme l'en-tête de `md2mom.pl`, en beaucoup plus
 long.
 

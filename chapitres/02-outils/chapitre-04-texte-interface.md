@@ -140,9 +140,9 @@ dix mille lignes pour n'en montrer que dix.
 > il n'y a pas de planificateur de requêtes, c'est à vous d'ordonner les
 > étages.
 
-### Trois propriétés du tube
+### Le tampon, les codes de retour, le parallélisme
 
-**Le tube a un tampon.** Le noyau alloue en général 64 Kio par tube. Un
+Le tube a un tampon : le noyau alloue en général 64 Kio par tube. Un
 programme qui écrit peu continue donc à tourner alors que rien n'apparaît
 encore à l'écran. La bibliothèque C ajoute un second tampon : elle écrit par
 blocs quand sa sortie n'est pas un terminal, et ligne par ligne quand c'en est
@@ -155,16 +155,15 @@ tail -f journal.log | grep --line-buffered "ERREUR"
 commande_bavarde | stdbuf -oL grep "ERREUR"
 ```
 
-**Le tube ne transmet pas les codes de retour, sauf si on le demande.** Un
+Le tube ne transmet pas les codes de retour, sauf si on le demande : un
 pipeline renvoie par défaut le code du *dernier* étage. Si `grep` échoue au
 premier étage mais que `wc -l` réussit, le pipeline réussit. C'est pour cela
 que la section *Le filet de sécurité : `set -euo pipefail`* recommandait cette
 option, et que `${PIPESTATUS[@]}` existe.
 
-**Tous les étages tournent en même temps.** Les processus d'un pipeline
-s'exécutent en parallèle, reliés par des tubes. Quand `head -3` s'arrête, il
-ferme son entrée, et le producteur en amont reçoit `SIGPIPE` et se termine :
-c'est ce qui rend `yes | head -3` instantané. Un autre piège tient à l'ordre
+Enfin, les processus d'un pipeline s'exécutent tous en même temps. Quand
+`head -3` s'arrête, le producteur en amont reçoit `SIGPIPE` et se termine
+(voir la section *Les signaux*). Un autre piège tient à l'ordre
 des opérations : on ne peut pas écrire dans le fichier qu'on est en train de
 lire.
 
@@ -371,7 +370,7 @@ sort -t',' -k3,3n a.csv    # CSV, champ 3, numérique
 sort -z                    # enregistrements séparés par NUL
 ```
 
-Trois de ces options évitent souvent d'écrire un script.
+Certaines de ces options évitent d'écrire un script.
 
 Le tri numérique, d'abord. Sans `-n`, `sort` compare des chaînes, et `"10"`
 passe avant `"9"` parce que `1` précède `9` :
@@ -555,7 +554,7 @@ find . -name '*.png' -print0 | xargs -0 -P4 -I{} optimiser {}  # 4 en parallèle
 xargs -p rm < a_supprimer.txt              # confirmation interactive
 ```
 
-Deux options sont presque indispensables.
+Deux options servent presque à chaque fois.
 
 **`-0` avec `find -print0`.** Par défaut, `xargs` découpe sur les espaces : un
 fichier nommé `mon rapport.txt` devient deux arguments, et `rm` essaie de
@@ -613,7 +612,7 @@ iconv -f utf-8 -t utf-8 fichier.txt > /dev/null     # valider l'encodage
 iconv -l                                            # lister les encodages
 ```
 
-Deux formes sont à retenir. `//TRANSLIT` translittère au lieu d'échouer, ce
+Deux usages sont utiles. `//TRANSLIT` translittère au lieu d'échouer, ce
 qui sert à fabriquer des noms de fichiers sans accents. Et `iconv -f utf-8 -t
 utf-8` ne convertit rien mais **valide** : si le fichier contient une séquence
 UTF-8 invalide, `iconv` échoue en indiquant la position de l'octet fautif.
@@ -634,7 +633,7 @@ il suffit donc de les apprendre une fois. Une expression régulière décrit un
 **ensemble de chaînes** au moyen d'un motif ; c'est l'outil qui décide de ce
 qu'il en fait (afficher, remplacer, découper).
 
-### Trois syntaxes
+### BRE, ERE et PCRE
 
 Pour des raisons historiques, il existe trois syntaxes, et beaucoup d'erreurs
 viennent de ce qu'on utilise l'une en croyant écrire l'autre.

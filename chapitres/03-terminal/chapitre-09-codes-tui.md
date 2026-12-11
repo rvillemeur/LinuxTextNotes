@@ -227,7 +227,7 @@ D'où la possibilité du **sondage dans le flux** : l'application écrit une
 question dans son flux de sortie, et lit la réponse dans son flux d'entrée,
 comme si l'utilisateur l'avait tapée.
 
-### Trois façons de mesurer le terminal
+### Mesurer le terminal
 
 C'est par ce sondage qu'un programme peut apprendre la taille réelle de
 l'écran. La méthode la plus directe consiste à envoyer le curseur dans le coin
@@ -403,7 +403,7 @@ while IFS= read -rsn1 touche; do
 done
 ```
 
-Quatre éléments de ce squelette reviennent dans tous les programmes du genre.
+Plusieurs éléments de ce squelette reviennent dans tous les programmes du genre.
 
 D'abord, le `trap restaurer EXIT`. Un programme qui change le régime du
 terminal **doit** le rendre, sur toutes les sorties, y compris les sorties en
@@ -568,7 +568,7 @@ La différence entre connaître `vi` et savoir s'en servir tient à une idée,
 bien formulée dans un message célèbre de StackOverflow intitulé « Votre
 problème avec Vim, c'est que vous ne comprenez pas vi » :
 
-> Le « Zen » de `vi`, c'est que vous parlez une langue.
+> Tout l'esprit de `vi` est là : on y parle une langue.
 
 Les commandes forment une grammaire à combiner, plutôt qu'une liste à
 mémoriser. Elle a des verbes, des sujets, des objets, des adjectifs.
@@ -830,9 +830,7 @@ une lettre, ni tourner inchangé sur une liaison série.
 
 ## 9.4 Ce que le terminal nous apprend
 
-Trois constats se dégagent de ce chapitre.
-
-**La séparation des responsabilités tient toujours.** Le noyau s'occupe de
+La séparation des responsabilités tient toujours. Le noyau s'occupe de
 la ligne, l'application s'occupe de l'écran. Cette séparation, décidée parce
 que les téléimprimeurs du marché étaient incompatibles, a produit une architecture où
 la discipline de ligne, les sessions et les signaux sont communs à toutes les
@@ -846,24 +844,21 @@ ni `termios`, ni la discipline de ligne, ni les sessions, ni les signaux.
 L'émulation pouvait sortir du noyau sans que les couches supérieures s'en
 aperçoivent.
 
-**Une grammaire minimale porte loin.** `ESC`, un crochet, des nombres, une
-lettre : cet alphabet minimal commande l'affichage *et* décrit l'entrée, dans
-les deux sens, depuis près de cinquante ans. Ni l'émetteur ni le récepteur
-n'ont eu besoin d'une convention préalable, d'une négociation de version ou
-d'un catalogue d'interfaces. C'est la même économie que celle des flux
+La grammaire des séquences d'échappement est minimale : `ESC`, un crochet,
+des nombres, une lettre. Cet alphabet commande l'affichage *et* décrit
+l'entrée, dans les deux sens, depuis près de cinquante ans, sans négociation de
+version ni catalogue d'interfaces. C'est la même économie que celle des flux
 d'octets de la première partie, et c'est pourquoi on peut encore écrire une
 interface complète en bash, avec `printf` pour seul moteur graphique.
 
-**L'automate tolère tout.** L'automate du terminal n'a aucune sortie
-« erreur » : l'inconnu est ignoré, le malformé abandonné, l'octet invalide
-remplacé. Une interface publique, sans version, dont l'émetteur peut être un
-programme de 1979 ou de l'an prochain, l'exige.
+L'automate du terminal, enfin, n'a aucune sortie « erreur » : l'inconnu est
+ignoré, le malformé abandonné, l'octet invalide remplacé. Une interface
+publique et sans version, dont l'émetteur peut être un programme de 1979 ou de
+l'an prochain, ne peut pas fonctionner autrement.
 
 Ces qualités ont une contrepartie : la grille conçue pour l'alphabet latin n'a
 jamais su afficher les écritures complexes, et la compatibilité qui assure sa
-durée empêche de la changer. L'environnement texte sous Linux tient sa
-richesse de ses **interfaces minimales**, stables et partagées, plus que de la
-puissance de ses programmes, et ses limites viennent du même endroit.
+durée empêche de la changer.
 
 ---
 

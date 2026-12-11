@@ -33,8 +33,8 @@ plus sûrs que celui qui les ignore.
 ## Une interface toujours vivante
 
 Pourtant, de nouveaux outils continuent d'arriver, et ils passent tous par la
-même interface. `jq`, écrit en 2012, lit la sortie de `curl` sans que l'un
-ou l'autre ait été modifié. DuckDB lit un CSV sur son entrée standard et
+même interface. `ripgrep`, écrit en 2016, prend la place de `grep` dans un
+pipeline sans que les autres étages changent. DuckDB lit un CSV sur son entrée standard et
 écrit son résultat sur sa sortie standard. `journalctl -o json` et
 `ip -j` produisent du JSON pour qu'un script puisse les lire. Les serveurs de
 langage utilisés par les éditeurs modernes communiquent par `--stdio`, et

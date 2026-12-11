@@ -86,11 +86,11 @@ celui de la langue que parlent les terminaux.
 
 Les téléimprimeurs et les terminaux vidéo ont pratiquement disparu, mais ce
 qui reste porte leur nom et leur forme. Dans « The TTY demystified »,
-l'article qui a inspiré ce chapitre, Linus Åkesson écrit que l'héritage de ces
-« vieilles bêtes en métal » continue de rôder sous la surface. Il prévient
-aussi que le sous-système tty n'est pas particulièrement élégant (« un petit
-fouillis tortueux de cas particuliers »), tout en rappelant qu'il est central
-dans la conception de Linux et d'Unix en général.
+l'article qui a inspiré ce chapitre, Linus Åkesson rappelle que l'héritage de ces
+lourdes machines est toujours là, juste sous la surface. Il reconnaît aussi
+que le sous-système tty n'a rien d'élégant, qu'il est fait d'un enchevêtrement
+de cas particuliers, et pourtant central dans la conception de Linux et d'Unix
+en général.
 
 ---
 
@@ -361,7 +361,7 @@ Les deux noms désignent une **position**, pas une hiérarchie. Le maître n'a
 aucune autorité sur l'esclave : il est simplement du côté de l'écran, et
 l'esclave du côté du programme. La fonction `ptsname(3)` donne, depuis le
 descripteur du maître, le nom du fichier esclave correspondant. Les fonctions
-`openpty(3)` et `forkpty(3)` font l'ensemble de la cérémonie en un appel.
+`openpty(3)` et `forkpty(3)` font tout cela en un seul appel.
 
 > **Note.** `man 4 pts` décrit ces fichiers : `/dev/ptmx` est de type
 > caractère, majeur 5, mineur 2, en mode 0666, et les esclaves apparaissent
@@ -429,7 +429,7 @@ contrôle, une session, des groupes de processus.
 
 Entre les deux, le canal SSH chiffré ne fait que relayer des octets.
 
-Trois conséquences se lisent directement sur ce schéma.
+Ce schéma explique plusieurs comportements.
 
 - L'écho visible en session distante est produit par la machine **distante**.
   C'est pourquoi on « sent » la latence du réseau à la frappe : chaque
@@ -624,9 +624,9 @@ contrôle, et c'est elle qui explique le comportement de `Ctrl-C`, de
 `Ctrl-Z`, de `&`, et des commandes `jobs`, `fg` et `bg` vues au chapitre
 *Processus, orchestration et signaux*.
 
-### Trois niveaux d'appartenance
+### Processus, groupe, session
 
-Un processus Unix appartient à trois collectivités emboîtées.
+Un processus Unix appartient à trois ensembles emboîtés.
 
 - Le **processus** lui-même, identifié par son PID.
 - Le **groupe de processus**, qui est l'unité du contrôle des tâches. Un
@@ -706,10 +706,6 @@ tâches n'en envoie pas. `^Z` déclenche `SIGTSTP`, que l'application *peut*
 intercepter, ce qui lui laisse l'occasion de ranger l'écran avant de
 s'arrêter, comme le montre l'exemple ci-dessous.
 
-`SIGPIPE` est l'explication de `yes | head` : `head` affiche dix lignes puis
-se termine, et `yes`, qui écrit dans un tube désormais sans lecteur, reçoit
-`SIGPIPE` et meurt. Sans ce signal, `yes` tournerait indéfiniment.
-
 `SIGTTOU` explique le réglage `tostop` essayé plus haut. Par défaut, un job
 d'arrière-plan peut écrire sur le terminal, d'où les sorties qui s'intercalent
 dans l'invite. Avec `stty tostop`, il est suspendu à sa première écriture.
@@ -719,9 +715,6 @@ un terminal **arrêté par le contrôle de flux** bloque le processus, alors
 qu'écrire depuis un job **d'arrière-plan** produit un `SIGTTOU`.
 L'explication : le pilote tty raisonne sur des jobs entiers, non sur des
 processus individuels.
-
-Les signaux d'Unix ne forment donc pas un mécanisme propre et général :
-chaque signal est un cas particulier, qu'il faut étudier pour lui-même.
 
 Enfin, le **contrôle de flux** par caractères survit : `^S` (ASCII 19) suspend
 l'affichage, `^Q` (ASCII 17) le reprend. C'est l'explication la plus fréquente

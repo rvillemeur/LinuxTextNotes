@@ -20,19 +20,19 @@ chargent ne remplacent pas pour autant le tube : la plupart s'y branchent.
 ### Les gros volumes de données
 
 `awk` traite un enregistrement à la fois : il lit une ligne, l'analyse, puis
-l'oublie. Il peut ainsi lire un fichier plus grand que la mémoire, mais trois
-choses le ralentissent quand le volume grandit.
+l'oublie. Il peut ainsi lire un fichier plus grand que la mémoire, mais il
+ralentit quand le volume grandit.
 
-**L'analyse est refaite à chaque lecture.** Un fichier CSV de cent gigaoctets
+D'abord, l'analyse est refaite à chaque lecture : un fichier CSV de cent gigaoctets
 lu par dix pipelines est analysé dix fois. Un format colonnaire typé, comme
 Parquet ou ORC, est analysé une fois, à l'écriture.
 
-**Les colonnes inutiles sont lues quand même.** Pour extraire le troisième
+Ensuite, les colonnes inutiles sont lues quand même. Pour extraire le troisième
 champ, un pipeline lit chaque ligne en entier. Un format colonnaire ne lit que
 la colonne demandée : sur une table de quarante colonnes dont on utilise
 trois, les entrées-sorties sont divisées par dix.
 
-**Le traitement est scalaire.** `awk` traite une valeur à la fois et convertit
+Enfin, `awk` traite une valeur à la fois et convertit
 sans cesse du texte en nombre, puis le nombre en texte. Un moteur vectorisé
 (DuckDB, ClickHouse, Polars) traite des blocs de quelques milliers de valeurs
 déjà typées, sur plusieurs cœurs.
@@ -180,8 +180,7 @@ ans.
 ## 12.3 Texte ou objets typés : bash et PowerShell
 
 Les objets typés, comme ceux de PowerShell, transportent plus d'information
-qu'un flux de texte. Voyons ce que coûte le texte, et ce que chaque approche
-apporte.
+qu'un flux de texte, mais le texte a d'autres avantages.
 
 ### Ce que coûte le texte
 
@@ -197,31 +196,15 @@ nouveau pour comparer. `uniq -c` le relit. `sort -rn` le relit et le convertit
 en nombres. `head` le relit. Cinq analyses, pour des données qui n'ont pas
 changé de nature.
 
-Le temps perdu n'est pas le seul problème. Quatre autres en découlent.
-
-**Les types sont perdus à chaque étage.** `sort` ne sait pas que la troisième
-colonne est un nombre : il faut le lui dire avec `-n`. Si on l'oublie, le tri
-est faux et rien ne le signale. Le `10` placé avant `9` de la section *Trier :
-`sort`* n'est pas une bizarrerie de `sort` : un flux de texte ne porte
-simplement pas de type.
-
-**La structure est une convention, sans garantie.** « Le champ 11 est
-l'adresse IP » reste vrai jusqu'au jour où le format du journal change, où une
-ligne contient un espace de plus, où un nom d'utilisateur contient un espace.
-Rien ne vérifie cette hypothèse, et le pipeline donne simplement un résultat
-faux. Le CSV à guillemets de la section *Ce qu'une expression régulière ne
-peut pas faire* en est l'exemple classique : le texte *ressemble* à une table,
-mais n'en est pas une.
-
-**Les caractères spéciaux cassent les pipelines.** Un nom de fichier contenant
-un espace, un saut de ligne ou un guillemet suffit à casser un pipeline écrit
-sans précaution. C'est pour cela que `find -print0` et `xargs -0` existent, et
-que `IFS` est la variable la plus dangereuse de bash : le séparateur peut
-apparaître dans les données, et rien ne le protège.
-
-**L'encodage n'est pas dans le flux.** Un fichier n'indique pas s'il est en
-UTF-8 ou en Latin-1 ; `file` devine et `iconv` convertit, mais aucun des deux
-ne le *sait*.
+Le temps perdu n'est pas le seul problème. Les types sont perdus à chaque
+étage : `sort` ne sait pas que la troisième colonne est un nombre, il faut le
+lui dire avec `-n`, et le `10` placé avant `9` de la section *Trier : `sort`*
+vient de là. La structure n'est qu'une convention : « le champ 11 est
+l'adresse IP » reste vrai jusqu'au jour où le format du journal change, et
+rien ne vérifie cette hypothèse. Le séparateur peut apparaître dans les
+données, et l'encodage n'est pas dans le flux : un fichier n'indique pas s'il
+est en UTF-8 ou en Latin-1. La section *La fragilité des pipelines* décrit ces
+faiblesses avec des exemples.
 
 ### Ce qu'apporte PowerShell
 
@@ -234,7 +217,7 @@ Get-Process | Where-Object { $_.CPU -gt 100 } | Sort-Object WorkingSet -Descendi
 
 Il n'y a ici aucune analyse de texte. `CPU` est un nombre, `WorkingSet` se
 trie numériquement sans qu'on le demande, et le nom du champ ne dépend pas de
-sa position à l'affichage. Cela apporte quatre avantages concrets :
+sa position à l'affichage. Les avantages sont concrets :
 
 1. **pas de réanalyse** : les données traversent le pipeline sous leur forme
    native ;
@@ -256,27 +239,24 @@ objet typé se décrit lui-même.
 Les avantages du texte sont d'une autre nature : ils se voient moins sur un
 exemple que sur la durée.
 
-**Aucun accord préalable n'est nécessaire.** Pour s'intégrer pleinement à un
-pipeline PowerShell, un outil doit produire des objets .NET, donc être écrit
-pour cet environnement. Pour entrer dans un pipeline Unix, il suffit d'écrire
-sur la sortie standard. C'est pourquoi `jq`, écrit en 2012, se branche
-derrière `curl`, publié sous ce nom en 1998, sans que l'un ou l'autre ait été
-modifié.
+Pour s'intégrer pleinement à un pipeline PowerShell, un outil doit produire
+des objets .NET, donc être écrit pour cet environnement. Pour entrer dans un
+pipeline Unix, il suffit d'écrire sur la sortie standard. C'est pourquoi
+`jq`, écrit en 2012, se branche derrière `curl`, publié sous ce nom en 1998,
+sans que l'un ou l'autre ait été modifié. N'importe quel langage convient : un
+programme de dix lignes en Python, en Rust, en Go ou en bash qui lit l'entrée
+standard et écrit sur la sortie standard s'insère dans un pipeline comme
+n'importe quelle commande, sans SDK ni enregistrement.
 
-**La compatibilité se compte en décennies.** Un script `awk` de 1985
+La compatibilité se compte aussi en décennies. Un script `awk` de 1985
 fonctionne aujourd'hui. Le format `diff` unifié de 1990 est celui de `git`.
 `grep` accepte les mêmes options qu'il y a quarante ans. Comme il n'y a pas
 d'interface typée à faire évoluer, il n'y a rien à casser. Un format d'objets
 a des versions, et les versions ont des incompatibilités.
 
-**Le débogage est simple.** On peut toujours insérer `| tee /tmp/etape3 |` au
-milieu d'un pipeline et regarder ce qui passe avec un éditeur de texte. Un
-pipeline d'objets demande un outil d'inspection.
-
-**N'importe quel langage convient.** Un programme de dix lignes en Python, en
-Rust, en Go ou en bash qui lit l'entrée standard et écrit sur la sortie
-standard s'insère dans un pipeline comme n'importe quelle commande, sans SDK,
-sans déclaration, sans enregistrement.
+Le débogage, enfin, reste simple : on peut toujours insérer
+`| tee /tmp/etape3 |` au milieu d'un pipeline et regarder ce qui passe avec un
+éditeur de texte. Un pipeline d'objets demande un outil d'inspection.
 
 ### Les deux approches
 
@@ -295,16 +275,12 @@ propriété au détriment d'une autre.
 | Compatibilité dans le temps | des décennies | liée à une plateforme |
 | Débogage | lecture directe | outil dédié |
 
-Un pipeline typé est plus sûr pour le travail en vue duquel il a été conçu. Un
-pipeline de texte accepte un travail que personne n'avait prévu, avec un outil
-que personne n'avait écrit.
-
 Pendant quarante ans, chaque programme a inventé son format de sortie, et
 chaque utilisateur a écrit son propre analyseur à coups d'expressions
 régulières. Des options comme `--format json`, `ip -j` ou `journalctl -o
 json` sont venues tard corriger ce défaut, connu depuis le début.
 
-Le tube n'a pas changé : `jq`, écrit en 2012, et Miller se sont ajoutés aux
+Le tube n'a pas changé : `jq` et Miller se sont ajoutés aux
 extrémités, et des outils anciens ont reçu une option de plus. On a pu
 compléter le modèle sans le remplacer. La section *Lire les formats
 structurés* donne des exemples de ces outils.
@@ -316,7 +292,7 @@ structurés* donne des exemples de ces outils.
 Depuis 2024, des modèles de langage pilotent des machines, et ils le font
 surtout par la ligne de commande.
 
-### Trois opérations de base
+### Lire, écrire, lancer une commande
 
 Un agent logiciel qui travaille sur une machine dispose, dans toutes les
 implémentations actuelles, des trois mêmes capacités :
@@ -336,30 +312,25 @@ qui communique par des tubes**, le mécanisme décrit dans la première partie.
 
 ### Pourquoi le shell plutôt qu'une API objet
 
-**La documentation existe, et elle fait partie des données d'entraînement.**
 Un modèle a lu les pages de manuel, quarante ans de questions-réponses et des
-millions de scripts. Il connaît `awk` et `sed` mieux que n'importe quelle
-bibliothèque publiée en 2023.
-
-**Le résultat est lisible.** Une commande renvoie du texte, et ce texte
-contient à la fois le résultat et son explication. Quand `rm: cannot remove
+millions de scripts : il connaît `awk` et `sed` mieux que n'importe quelle
+bibliothèque publiée en 2023. Ce que renvoie une commande est en outre
+lisible, et contient à la fois le résultat et son explication. Quand `rm: cannot remove
 'x': Permission denied` s'affiche, le diagnostic est dans la réponse ; un code
 d'erreur numérique renvoyé par une API oblige à consulter une table.
 
-**La composition se fait à l'exécution.** Un agent peut écrire un pipeline
-qu'aucun auteur d'outil n'avait prévu, sans compiler ni redémarrer quoi que ce
-soit.
-
-**L'état peut être inspecté et restauré.** Les fichiers sont là, `git diff`
-montre ce qui a changé, et un commit permet de revenir en arrière.
+Un agent peut aussi écrire un pipeline qu'aucun auteur d'outil n'avait prévu,
+sans compiler ni redémarrer quoi que ce soit. Enfin, l'état de la machine se
+lit et se restaure : les fichiers sont là, `git diff` montre ce qui a changé,
+et un commit permet de revenir en arrière.
 
 ### Un écosystème renforcé par les modèles
 
 Les modèles sont entraînés sur ce qui existe déjà. Ils sont donc à l'aise
 avec `sed`, `awk` et `make`, et moins avec un outil sorti l'an dernier. Une part
 croissante du code est écrite avec leur aide et ressemble donc au code
-existant : l'IA renforce l'écosystème texte. Comme le poids de l'existant,
-cela garantit la durée de ces outils, pas leur qualité.
+existant, ce qui renforce l'écosystème texte. Comme le poids de l'existant,
+cela assure la durée de ces outils, pas leur qualité.
 
 Le revers est un renouvellement plus lent : `nushell` a de bonnes idées, mais
 un modèle écrira du `bash` par défaut. Un outil nouveau n'a qu'un moyen de

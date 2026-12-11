@@ -99,9 +99,9 @@ d'erreur sont laconiques, l'installation d'une police demande un script, et sa
 documentation, très complète, suppose qu'on connaisse déjà le vocabulaire.
 
 La section *Les limites de groff et les autres outils* revient sur chacun de
-ces points. groff n'est pas le meilleur outil de composition de 2026. Mais il
-montre que du texte brut, transformé par quelques programmes, suffit pour
-produire un livre, et il le fait depuis cinquante ans.
+ces points. groff n'est pas le meilleur outil de composition de 2026, mais il
+compose des livres à partir de texte brut, avec quelques programmes, depuis
+cinquante ans.
 
 ---
 
@@ -325,17 +325,12 @@ procédures à arguments. L'auteur peut construire ses propres abstractions.
 la droite de cette boîte vers le haut de ce cercle », et non deux paires de
 coordonnées. Le programme résout la géométrie.
 
-Aucun de ces six principes n'allait de soi à l'époque. Tous sont devenus des
+Aucun de ces principes n'allait de soi à l'époque. Tous sont devenus des
 évidences, et chacun a été réinventé au moins une fois sous un autre nom.
-C'est en ce sens précis que ces outils étaient en avance : pas seulement
-anciens et respectables, mais justes avant les autres, et pour de bonnes
-raisons.
 
 ---
 
 ## 10.3 Les commandes de base
-
-Passons à la pratique.
 
 ### Vérifier l'installation
 
@@ -473,7 +468,7 @@ sans aucun composant graphique dans la chaîne.
 
 ---
 
-## 10.4 Trois niveaux de syntaxe
+## 10.4 Les niveaux de syntaxe
 
 Ce qui gêne le plus pour lire une source groff, ce n'est pas le nombre de
 commandes, mais le fait qu'il en existe trois sortes, qui se ressemblent sans

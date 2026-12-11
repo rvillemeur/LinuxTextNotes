@@ -141,16 +141,13 @@ Nous suivons plutôt l'ordre dans lequel un utilisateur *rencontre* ses
 responsabilités : ce que bash prépare avant la première frappe, puis ce que
 nous lui demandons au clavier, enfin ce qu'il exécute seul dans un script.
 
-Le schéma qui suit regroupe les huit étapes en cinq phases. Il appelle deux
-remarques.
-
-**Les étapes 3, 4 et 5 forment un tout.** Elles ne sont pas trois moments
-distincts : un seul appui sur <kbd>Entrée</kbd> les déclenche toutes, toujours
+Le schéma qui suit regroupe les huit étapes en cinq phases. Les étapes 3, 4
+et 5 ne sont pas trois moments distincts : un seul appui sur <kbd>Entrée</kbd> les déclenche toutes, toujours
 dans le même ordre. Cet ordre explique la plupart des comportements de bash
 qui semblent inexplicables, comme une variable vide qui fait disparaître un
 argument, ou un `*` transmis tel quel à la commande.
 
-**Le mode d'exécution (interactif ou batch) change ce qui est accessible.**
+Le mode d'exécution, interactif ou batch, change aussi ce qui est accessible.
 En mode interactif, devant un clavier, bash offre l'historique, la
 complétion et le contrôle des tâches ; un script n'en dispose pas. À
 l'inverse, l'orchestration et les `trap` ne prennent leur sens que dans un
@@ -266,7 +263,7 @@ $ command -v python3
 /usr/bin/python3
 ```
 
-Trois pièges classiques :
+Les pièges classiques :
 
 ```bash
 # 1. Ajouter en préservant l'existant, jamais PATH="/mon/bin" seul
@@ -288,9 +285,7 @@ gardé l'ancien chemin en mémoire. `hash -r` vide cette mémoire.
 ### Le répertoire courant
 
 Le répertoire courant est un attribut du **processus**, pas une variable.
-C'est pour cette raison que `cd` est obligatoirement une commande interne : un
-programme externe ne peut changer que son propre répertoire courant, et il
-meurt aussitôt après.
+C'est pourquoi `cd` est une commande interne.
 
 ```bash
 cd /etc           # chemin absolu
@@ -637,8 +632,7 @@ appels système :
 
 Cette séquence explique plusieurs comportements. Les redirections sont
 appliquées *avant* le lancement de la commande, par le shell et non par elle.
-L'enfant n'hérite que de l'environnement exporté. `cd` ne peut pas être une
-commande externe. Enfin, chaque commande externe coûte un `fork()`, ce qui
+L'enfant n'hérite que de l'environnement exporté. Enfin, chaque commande externe coûte un `fork()`, ce qui
 rend le shell lent pour le calcul intensif.
 
 `exec` sans `fork` remplace le shell lui-même. Les scripts d'enveloppe
@@ -745,7 +739,7 @@ doubles les désactivent toutes les deux. La règle « mettez vos variables entr
 guillemets » vient directement de cet ordre : `"$fichier"` reste un seul mot,
 même si le nom contient une espace ou un `*`.
 
-Deux conséquences surprennent souvent :
+Cet ordre a des conséquences qui surprennent :
 
 ```bash
 # Le résultat d'une expansion n'est pas re-développé comme du code
@@ -1056,8 +1050,8 @@ echo $((16#ff))            # 255 — hexadécimal
 echo $((10#08))            # 8 — forcer la base 10
 ```
 
-Deux limites à connaître. D'abord, **bash ne fait que de l'arithmétique
-entière** : `$((7 / 2))` vaut 3, et il n'y a pas de virgule flottante. Il faut
+L'arithmétique de bash a ses limites. D'abord, **bash ne fait que de
+l'arithmétique entière** : `$((7 / 2))` vaut 3, et il n'y a pas de virgule flottante. Il faut
 sortir du shell :
 
 ```bash
@@ -1091,7 +1085,7 @@ echo "Il y a $(( $(ls | wc -l) )) entrées"    # imbrication possible
 La forme `` `commande` `` est l'ancienne syntaxe. `$( )` lui est préférable :
 elle s'imbrique sans échappement et se lit mieux.
 
-Deux comportements sont à connaître. **Tous les retours à la ligne finaux sont
+La substitution a ses particularités. **Tous les retours à la ligne finaux sont
 supprimés**, ce qui est en général souhaitable, mais empêche de capturer un
 fichier à l'identique. Et la substitution s'exécute dans un **sous-shell** :
 ce qu'elle modifie est perdu.

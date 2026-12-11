@@ -405,8 +405,6 @@ if valeur=$(mon_outil fichier.txt); then
 fi
 ```
 
-Trois règles résument leur fonctionnement.
-
 **La portée est globale par défaut.** Une variable affectée dans une fonction
 modifie la variable globale. Seul `local` limite la variable à la fonction.
 
@@ -698,7 +696,7 @@ trap 'echo "Interruption demandée" >&2; exit 130' INT TERM
 # … corps du script …
 ```
 
-Quatre précautions évitent des erreurs fréquentes :
+Quelques précautions évitent des erreurs fréquentes :
 
 **Capturer `$?` en première ligne du gestionnaire.** La moindre commande
 l'écrase, `echo` compris.
