@@ -79,14 +79,17 @@ print "${h1}\$ $curseur\n";
 print vpos(9.5 * 72 / 2.54), "\n.ft CB\n.ps 34\n.vs 41p\n.gcolor blanc\n";
 print "$h1$_\n" for "L'environnement", 'texte', 'sous Linux';
 print ".sp 0.8c\n.ft CR\n.ps 12\n${h1}\\m[violet]\\D'l 2.6c 0'\\m[]\n.vs 17p\n.sp 0.5c\n.gcolor sous\n";
-print "${h1}Bash, terminal et ligne de commande\n${h1}Cinquante ans, toujours vivant\n.vs 41p\n";
+print "${h1}Bash, terminal et ligne de commande\n${h1}Plus de cinquante ans au compteur,\n${h1}toujours d'actualité à l'heure de l'IA\n.vs 41p\n";
 print vpos($h - 2.8 * 72 / 2.54), "\n.ps 12\n.gcolor blanc\n${h1}Renaud de Villemeur\n";
 
 # Quatrième de couverture.
 my $h4 = "\\h'" . p($x_quatrieme) . "'";
 print vpos(2.8 * 72 / 2.54), "\n.ft CB\n.ps 14\n.vs 21p\n.gcolor blanc\n";
 print $h4, g($titre), "\n.sp 0.3c\n.ft CR\n.ps 10\n.gcolor sous\n";
-print map { $h4 . g($_) . "\n" } split /\.\s+/, $sous_titre =~ s/\.$//r if defined $sous_titre;
+# Une phrase trop longue pour la ligne est coupée à sa dernière virgule.
+print map { $h4 . g($_) . "\n" }
+      map { length > 45 && /, / ? /^(.*,)\s+(.*)$/ : $_ }
+      split /\.\s+/, $sous_titre =~ s/\.$//r if defined $sous_titre;
 print ".sp 0.4c\n${h4}\\m[violet]\\D'l 2.6c 0'\\m[]\n.sp 0.9c\n";
 print ".po ", p($x_quatrieme), "\n.ll ", p($ligne), "\n.fi\n.ad l\n.hy 0\n";
 print ".ft CR\n.ps 9.5\n.vs 15p\n.gcolor blanc\n";

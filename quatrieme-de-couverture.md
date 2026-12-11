@@ -1,6 +1,6 @@
 # Quatrième de couverture
 
-*L'environnement texte sous Linux. Bash, terminal et ligne de commande. Cinquante ans, toujours vivant*
+*L'environnement texte sous Linux. Bash, terminal et ligne de commande. Plus de cinquante ans au compteur, toujours d'actualité à l'heure de l'IA*
 
 Le terminal a cinquante ans. On y tape encore `grep`, `sort` et `awk` comme en
 1979, on y compose des livres avec un programme né en 1973, et depuis peu des

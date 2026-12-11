@@ -1,7 +1,8 @@
 # LinuxTextNotes
 
 Manuscrit du livre *L'environnement texte sous Linux. Bash, terminal et ligne
-de commande. Cinquante ans, toujours vivant*, écrit en français.
+de commande. Plus de cinquante ans au compteur, toujours d'actualité à l'heure
+de l'IA*, écrit en français.
 
 Le livre décrit l'environnement texte de Linux, du shell au terminal et à la
 composition de documents. Il montre que cette interface, malgré son âge et les

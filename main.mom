@@ -15,7 +15,7 @@
 .\"
 .\" --- Métadonnées du document ---
 .TITLE    "L'environnement texte sous Linux"
-.SUBTITLE "Bash, terminal et ligne de commande. Cinquante ans, toujours vivant"
+.SUBTITLE "Bash, terminal et ligne de commande. Plus de cinquante ans au compteur, toujours d'actualité à l'heure de l'IA"
 .AUTHOR   "Renaud de Villemeur"
 .\" Note : .DATE n'est pas supporté avec DOCTYPE DEFAULT dans -mom 1.23.0
 .\" (il est conçu pour DOCTYPE LETTER).  Son utilisation ouvre la diversion
