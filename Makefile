@@ -54,7 +54,7 @@ $(POLICES): outils/polices.sh
 	outils/polices.sh polices
 
 LIVRE_DEPS = $(LIVRE_MD) outils/md2mom.pl outils/index.pl outils/index.txt \
-             outils/bibliographie.pl outils/compose.sh outils/liminaires.mom outils/veuves.pl outils/signets.pl \
+             outils/bibliographie.pl outils/compose.sh outils/rendu-ms.sh outils/liminaires.mom outils/veuves.pl outils/signets.pl \
              bibliographie.ref $(POLICES) Makefile
 
 livre.pdf: $(LIVRE_DEPS)
@@ -135,6 +135,6 @@ conteneur:
 clean:
 	rm -f $(PDF) groff.log livre.pdf livre.log couverture.pdf livre-couleur.pdf livre-couleur.log livre-relief.pdf livre-relief.log
 	rm -f recueil.pdf recueil-couverture.pdf
-	rm -rf .pages .livre .recueil polices site
+	rm -rf .pages .livre .recueil .rendus polices site
 
 .PHONY: all watch clean pages livre couverture recueil livre-couleur livre-relief image conteneur

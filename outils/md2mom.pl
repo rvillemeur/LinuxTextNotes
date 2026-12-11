@@ -424,13 +424,17 @@ sub dessin {
     return @l;
 }
 
-# Rendu d'un exemple ```pic ou ```eqn, composé sous sa source. pic passe
-# par dessin() ; eqn tourne ici, sur le seul exemple : appliqué au livre
-# entier, un « delim $$ » ferait des formules de tous les $ du shell. Les
-# lignes de texte d'un exemple eqn sont gardées, sans ses .PP.
+# Rendu d'un exemple ```pic, ```eqn ou ```ms, composé sous sa source. pic
+# passe par dessin() ; eqn tourne ici, sur le seul exemple : appliqué au
+# livre entier, un « delim $$ » ferait des formules de tous les $ du shell.
+# Les lignes de texte d'un exemple eqn sont gardées, sans ses .PP. Un
+# document -ms est composé à part, sur une page A6 (outils/rendu-ms.sh),
+# incluse réduite et centrée (gropdf, \X'pdf: pdfpic').
+our $RENDU_MS_ECHELLE = 0.8;
 sub rendu {
     my ($langage, @l) = @_;
     return dessin(join("\n", @l) . "\n", "un exemple $langage") if $langage eq 'pic';
+    return rendu_ms(@l) if $langage eq 'ms';
     my $eqn = join "\n", grep { !/^\.PP\b/ } @l;
     $eqn .= "\n.EQ\ndelim off\n.EN" if $eqn =~ /^delim (?!off)/m;
     require File::Temp;
@@ -442,6 +446,29 @@ sub rendu {
     die "$0 : eqn a échoué sur un exemple\n" if $?;
     chomp @sortie;
     return '.br', '.sp .3v', grep({ !/^\.lf\b/ } @sortie), '.br', '.sp .5v';
+}
+
+sub rendu_ms {
+    my @l = @_;
+    require Digest::MD5;
+    require Encode;
+    require File::Temp;
+    my $src = join("\n", @l) . "\n";
+    mkdir '.rendus';
+    my $pdf = '.rendus/ms-' . Digest::MD5::md5_hex(Encode::encode('UTF-8', $src)) . '.pdf';
+    my $tmp = File::Temp->new(SUFFIX => '.ms');
+    binmode $tmp, ':encoding(UTF-8)';
+    print $tmp $src;
+    close $tmp;
+    (my $outils = $0) =~ s{[^/]*$}{};
+    system("${outils}rendu-ms.sh", $tmp->filename, $pdf) == 0
+        or die "$0 : groff -ms a échoué sur un exemple\n";
+    # A6 : 10,5 × 14,8 cm, réduit.
+    my ($l, $h) = map { sprintf '%.2fc', $_ * $RENDU_MS_ECHELLE } 10.5, 14.8;
+    return '.br', '.sp .5v', ".nr md*ms-l (u;$l)", ".nr md*ms-h (u;$h)",
+           '.ne \\n[md*ms-h]u+1v',
+           "\\h'(\\n[.l]u-\\n[.i]u-\\n[md*ms-l]u)/2u'\\X'pdf: pdfpic $pdf -L \\n[md*ms-l]z \\n[md*ms-h]z'",
+           '.br', '.sp \\n[md*ms-h]u', '.sp .5v';
 }
 
 # Une ligne de code plus longue que la ligne de texte est coupée. Un
@@ -749,7 +776,7 @@ sub convertit {
             # Un bloc ```pic ou ```eqn est un exemple : sa source est
             # suivie de son rendu.
             if ($dans_code) {
-                ($rendu) = $s =~ /^```(pic|eqn)\s*$/;
+                ($rendu) = $s =~ /^```(pic|eqn|ms)\s*$/;
                 @bloc = ();
                 ($langage_code) = $s =~ /^```(\w+)/;
                 @lignes_code = ();

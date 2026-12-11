@@ -10,7 +10,7 @@
 #     (mêmes polices, voir outils/polices.sh), recadrée par gs puis
 #     convertie en SVG par pdftocairo ; la variante x-couleur.pic est
 #     préférée quand elle existe ;
-#   - les exemples ```pic et ```eqn sont suivis de leur rendu, comme dans
+#   - les exemples ```pic, ```eqn et ```ms sont suivis de leur rendu, comme dans
 #     le livre ;
 #   - le code est coloré par GNU source-highlight (classes CSS) ; dans une
 #     session « $ commande », seules les commandes sont colorées ;
@@ -176,6 +176,15 @@ sub rendu {
     my ($langage, $page, @l) = @_;
     my $nom = sprintf '%s-exemple-%d', $page, ++$exemples;
     my $src;
+    if ($langage eq 'ms') {
+        # Un document -ms : sa page entière, bordée, comme dans le livre
+        # (outils/rendu-ms.sh), réduite à 0,8 comme dans le livre.
+        ecrire("$TMP/$nom.ms", join("\n", @l) . "\n");
+        system("$RACINE/outils/rendu-ms.sh", "$TMP/$nom.ms", "$TMP/$nom.pdf") == 0
+            && system('pdftocairo', '-svg', "$TMP/$nom.pdf", "$SORTIE/figures/$nom.svg") == 0
+            or do { warn "$0 : rendu -ms échoué pour $nom\n"; return '' };
+        return balise_figure($nom, 297.64 * 0.8, undef) =~ s/class="figure"/class="figure rendu"/r;
+    }
     if ($langage eq 'pic') {
         $src = join("\n", @l) . "\n";
     } else {
@@ -288,7 +297,7 @@ sub page {
                 push @sortie, "$retrait```{=html}",
                               (map { "$retrait$_" } split /\n/, bloc_code($langage, @l)),
                               "$retrait```";
-                if ($langage && $langage =~ /^(pic|eqn)$/) {
+                if ($langage && $langage =~ /^(pic|eqn|ms)$/) {
                     my $r = rendu($langage, $nom, @l);
                     push @sortie, '', "$retrait```{=html}", "$retrait$r", "$retrait```" if $r;
                 }

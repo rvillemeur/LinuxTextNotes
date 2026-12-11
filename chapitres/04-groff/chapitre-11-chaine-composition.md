@@ -310,7 +310,9 @@ au formateur.
 
 `pic` passe avant `tbl` parce qu'un schéma peut se trouver dans une cellule de
 tableau, et `soelim` le plus tôt possible, parce que n'importe lequel de ces
-blocs peut venir d'une inclusion.
+blocs peut venir d'une inclusion : `soelim` *aplatit* les inclusions, en
+remplaçant chaque ligne `.so fichier` par le contenu du fichier, et tous les
+étages suivants voient un seul flux.
 
 L'ordre exact n'est écrit nulle part en toutes lettres, mais `groff -V`
 l'affiche, en montrant le tube qu'il aurait exécuté.
@@ -324,9 +326,59 @@ Cette ligne réserve une surprise : `preconv` passe **avant** `soelim`. C'est
 ce qu'indique groff(1) : « A preprocessor unique to GNU roff is preconv(1) […]
 When used, it is run before any other preprocessors. » Conséquence directe, et
 pénible à découvrir soi-même : les fichiers inclus par `.so` ne passent jamais
-par la conversion d'encodage. C'est pourquoi le Makefile de ce livre appelle
-lui-même `soelim` en premier, et ne transmet à `preconv` qu'un flux déjà
-aplati.
+par la conversion d'encodage.
+
+Le symptôme est déroutant. Un fichier maître qui ne contient que des `.so`
+vers les chapitres est converti, puis groff résout lui-même les inclusions,
+*après* la conversion. Les chapitres arrivent donc avec leurs octets UTF-8
+bruts, et chaque caractère accentué devient deux caractères : `é`, codé
+`0xC3 0xA9`, s'affiche `Ã©`. La solution consiste à aplatir d'abord, puis à
+convertir, et c'est pourquoi le Makefile de ce livre appelle lui-même
+`soelim` en premier :
+
+```bash
+soelim main.mom | preconv -e utf8 | groff -M . -mom -Tpdf > document.pdf
+```
+
+Chacun des trois programmes a un rôle distinct. `soelim` résout les inclusions
+et ignore tout de l'encodage. `preconv` convertit l'encodage et ignore tout de
+la mise en page. `groff` reçoit un flux aplati et converti, sans savoir d'où
+vient le texte. Comme aucun étage ne dépend des autres, on peut réparer la
+chaîne étage par étage.
+
+On peut observer le problème d'encodage sans construire de document complet,
+avec un simple tableau contenant un accent :
+
+```bash
+cat > t.tr <<'EOF'
+.TS
+tab(;) allbox;
+lb lb
+l l.
+Outil;Rôle
+tbl;tableaux
+pic;schémas
+.TE
+EOF
+
+tbl t.tr | groff -Tutf8            # sans conversion
+groff -k -t -Tutf8 t.tr            # avec conversion
+```
+
+Le premier appel ne signale rien. Il affiche `RÃ´le` et `schÃ©mas` : chaque
+octet de la séquence UTF-8 a été pris pour un caractère, et le périphérique
+`utf8` sait les dessiner un par un. Le second appel produit le tableau
+correct. Une seule lettre d'option sépare les deux, et seul le résultat permet
+de voir la différence.
+
+Le même oubli sur un périphérique sans accents, `-Tascii`, se manifeste
+autrement : `troff` affiche `warning: character with input code 195 not
+defined`, et le tableau s'affiche avec des trous, `Rle` et `schmas`. Ajouter
+`-k` ne change que le message, qui devient `warning: special character '^o'
+not defined` : la conversion a bien eu lieu, mais la police du périphérique
+n'a pas le caractère. Un avertissement d'encodage pose donc deux questions :
+l'entrée a-t-elle été convertie, et la sortie peut-elle représenter le
+résultat ?
 
 ![La chaîne de compilation du livre : `soelim` d'abord, puis `preconv`, les
 préprocesseurs au besoin, troff et un pilote de sortie](assets/chaine-compilation.png)

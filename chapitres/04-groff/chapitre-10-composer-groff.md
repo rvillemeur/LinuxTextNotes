@@ -13,7 +13,7 @@ composé ce livre.
 
 Ce chapitre montre ce que groff sait produire et d'où il vient, puis comment
 s'en servir : les commandes de base, les trois niveaux de syntaxe de son
-langage, les paquets de macros, et l'écriture de ses propres macros.
+langage et les paquets de macros, avec un premier document complet.
 
 ---
 
@@ -86,7 +86,7 @@ livre.
 
 groff a aussi des manques, qu'il vaut mieux connaître dès le départ.
 
-Il ne fait pas de dégradés, ni de courbes de Bézier cubiques exactes. Il n'a
+Ses capacités de dessin sont limitées : pas de dégradés, par exemple. Il n'a
 pas d'aperçu interactif ni de réglage à la souris. Son algorithme de
 justification travaille ligne par ligne et non sur le paragraphe entier, ce
 qui le place derrière TeX sur les paragraphes difficiles. Ses messages
@@ -409,73 +409,9 @@ ou du PDF binaire dans le terminal, ce qui n'est jamais ce qu'on voulait.
 Les options `-t -e -p -R -k -s` ne font que construire le tube à votre place :
 `groff -t -e -ms f.ms` et `tbl f.ms | eqn | groff -ms` donnent le même
 résultat. La forme explicite reste utile quand on veut examiner un étage, ou
-insérer un programme que groff ne connaît pas.
-
-### L'ordre des préprocesseurs
-
-On ne peut pas échanger l'ordre des préprocesseurs. L'ordre correct est :
-
-```
-soelim → preconv → refer → pic → tbl → eqn → groff
-```
-
-`soelim` vient en premier parce qu'il *aplatit* les inclusions : il remplace
-chaque ligne `.so fichier` par le contenu du fichier, récursivement. Tous les
-étages suivants voient donc un seul flux.
-
-C'est la raison de l'ordre retenu pour ce livre, et elle mérite une
-explication, car le symptôme est déroutant. Le fichier maître `main.mom` ne
-contient presque pas de texte, seulement des `.so` vers les chapitres. Avec
-`groff -Kutf8 main.mom`, la conversion d'encodage s'applique à `main.mom`,
-puis groff résout lui-même les `.so`, *après* la conversion. Les chapitres
-arrivent donc avec leurs octets UTF-8 bruts, et chaque caractère accentué
-devient deux caractères : `é`, codé `0xC3 0xA9`, s'affiche `Ã©`.
-
-La solution consiste à aplatir d'abord, puis à convertir :
-
-```bash
-soelim main.mom | preconv -e utf8 | groff -M . -mom -Tpdf > document.pdf
-```
-
-Chacun des trois programmes a un rôle distinct. `soelim` résout les inclusions
-et ignore tout de l'encodage. `preconv` convertit l'encodage et ignore tout de
-la mise en page. `groff` reçoit un flux aplati et converti, sans savoir d'où
-vient le texte. Comme aucun étage ne dépend des autres, on peut réparer la
-chaîne étage par étage.
-
-On peut observer le problème d'encodage sans construire de document complet,
-avec un simple tableau contenant un accent :
-
-```bash
-cat > t.tr <<'EOF'
-.TS
-tab(;) allbox;
-lb lb
-l l.
-Outil;Rôle
-tbl;tableaux
-pic;schémas
-.TE
-EOF
-
-tbl t.tr | groff -Tutf8            # sans conversion
-groff -k -t -Tutf8 t.tr            # avec conversion
-```
-
-Le premier appel ne signale rien. Il affiche `RÃ´le` et `schÃ©mas` : chaque
-octet de la séquence UTF-8 a été pris pour un caractère, et le périphérique
-`utf8` sait les dessiner un par un. Le second appel produit le tableau
-correct. Une seule lettre d'option sépare les deux, et seul le résultat permet
-de voir la différence.
-
-Le même oubli sur un périphérique sans accents, `-Tascii`, se manifeste
-autrement : `troff` affiche `warning: character with input code 195 not
-defined`, et le tableau s'affiche avec des trous, `Rle` et `schmas`. Ajouter
-`-k` ne change que le message, qui devient `warning: special character '^o'
-not defined` : la conversion a bien eu lieu, mais la police du périphérique
-n'a pas le caractère. Un avertissement d'encodage pose donc deux questions :
-l'entrée a-t-elle été convertie, et la sortie peut-elle représenter le
-résultat ?
+insérer un programme que groff ne connaît pas. L'ordre de ces étages, et le
+piège d'encodage qu'il cache, sont décrits dans la section *L'ordre de la
+chaîne* du chapitre suivant.
 
 ### Lire le journal
 
@@ -612,7 +548,8 @@ Par convention, les macros s'écrivent en majuscules et les requêtes en
 minuscules. Ce n'est qu'une convention : groff distingue la casse, et `.PP`,
 `.pp` et `.Pp` sont trois macros différentes, qui peuvent coexister. Rien
 n'empêche non plus de définir `.sp` et de masquer la requête, ce qui est un
-vrai piège, sur lequel revient la section *Écrire ses propres macros*.
+vrai piège, sur lequel revient la section *Écrire ses propres macros*, en
+annexe.
 
 Appeler une macro de paquet sans charger le paquet est l'erreur de débutant la
 plus fréquente. Avec l'option `-ww`, groff signale `macro 'PP' not defined` ;
@@ -713,7 +650,8 @@ liste, note, figure) et se charge de la mise en page.
 Un paquet de macros est un simple fichier de code groff, nommé `nom.tmac` et
 rangé dans `/usr/share/groff/<version>/tmac/`. L'option `-mnom` le charge. Il
 n'y a aucune différence de nature entre un paquet livré avec groff et celui
-que vous écrirez à la section *Écrire ses propres macros*.
+qu'on écrit soi-même (voir la section *Écrire ses propres macros*, en
+annexe).
 
 ### Les cinq paquets courants
 
@@ -751,30 +689,56 @@ ans. Son vocabulaire est court et facile à retenir :
 .1C / .2C       une colonne, deux colonnes
 ```
 
-Un document `-ms` complet tient en quinze lignes :
+Un document `-ms` complet tient en une trentaine de lignes : un titre, un
+auteur, deux sections numérotées, des paragraphes, une liste et une note de
+bas de page. Voici sa source, `rapport.ms`, suivie de la page qu'il produit :
 
-```
+```ms
 .TL
 Rapport d'avancement
 .AU
 Renaud de Villemeur
-.AB
-Résumé en deux phrases, composé en bloc étroit sous le titre.
-.AE
 .NH 1
 Contexte
 .PP
-Premier paragraphe, avec alinéa automatique. La césure et la
-justification sont assurées par le paquet.
+Ce premier paragraphe reçoit un alinéa. La césure et la
+justification sont assurées par le paquet de macros.\**
+.FS
+Une note de bas de page, numérotée et placée par -ms.
+.FE
+.PP
+Le second paragraphe annonce une liste :
+.IP \(bu 2
+une source en texte brut ;
+.IP \(bu
+une commande pour la composer ;
+.IP \(bu
+un PDF prêt à imprimer.
 .NH 2
 Détail
 .PP
-Un deuxième paragraphe, dans une sous-section numérotée 1.1.
+Une sous-section, numérotée 1.1 sans intervention de l'auteur.
 ```
 
+Une seule commande compose le document :
+
 ```bash
-groff -ms rapport.ms -Tpdf > rapport.pdf
+groff -k -ms -mfr -Tpdf rapport.ms > rapport.pdf
 ```
+
+`-k` convertit les caractères accentués (voir la section *L'ordre de la
+chaîne* au chapitre suivant), `-ms` charge le paquet de macros et `-mfr` les
+règles de césure du français. La page ci-dessus a été composée au format A6,
+avec des marges réduites en conséquence.
+
+Quelques détails de la source méritent un mot. Les lignes de texte ne
+correspondent pas aux lignes de la page : groff remplit et justifie les
+paragraphes lui-même, et l'on peut couper ses lignes source où l'on veut, par
+exemple après chaque phrase, ce qui donne des différences `git` lisibles.
+`\**` place l'appel de note et le numérote ; le texte de la note, entre `.FS`
+et `.FE`, descend en bas de la page. `.IP` ouvre un paragraphe en retrait
+avec une étiquette, ici une puce, `\(bu`, sur deux cadratins. Les numéros
+de section, `1.` et `1.1.`, viennent de `.NH`, sans que l'auteur les écrive.
 
 Le défaut de `-ms` n'est pas technique mais pratique : son interface a
 cinquante ans. Les noms font deux lettres, et les réglages passent par des
@@ -890,340 +854,6 @@ trappe de bas de page, `fn@div` pour la diversion des notes, `kp@div!0` pour
 la file des flottants.
 
 Ces conventions ont une raison : en groff, il n'y a pas de portée locale.
-
----
-
-## 10.6 Écrire ses propres macros
-
-Le principe est simple, mais demande de la rigueur : **on n'écrit pas de mise
-en page dans le texte**. On écrit des macros qui nomment des intentions, on
-les rassemble dans un fichier de style, et le texte n'appelle plus que ces
-noms.
-
-### Définir une macro
-
-```
-.de NOM
-.   requêtes et texte
-.   autant de lignes qu'on veut
-..
-```
-
-`.de` ouvre la définition, et `..` seul sur sa ligne la ferme. La variante
-`.de1` définit la macro avec le mode de compatibilité désactivé, ce qui est
-préférable pour du code neuf.
-
-Les arguments sont repérés par leur position, et c'est le premier point
-d'attention :
-
-```
-\$1 … \$9       arguments 1 à 9
-\$[10]          argument 10 et au-delà
-\$*             tous les arguments, séparés par des espaces
-\$@             tous les arguments, chacun entre guillemets
-\$#             nombre d'arguments reçus
-\$0             nom sous lequel la macro a été appelée
-```
-
-Dans le corps d'une macro, ces séquences s'écrivent avec un antislash
-**doublé** : `\\$1` et non `\$1`. Le paragraphe suivant explique pourquoi.
-
-Un argument contenant des espaces doit être passé entre guillemets à l'appel :
-`.TITRE "Un titre long"`. Sans guillemets, `Un`, `titre` et `long` sont trois
-arguments.
-
-### Le piège du doublement de l'antislash
-
-Dans un corps de macro, il faut écrire `\\$1` et non `\$1`, `\\n[reg]` et non
-`\n[reg]`. La raison est que le corps est lu une première fois à la définition
-et une seconde à l'appel. Un `\` simple est consommé au moment de la
-définition ; le doubler le fait survivre jusqu'à l'appel.
-
-Voici l'erreur et son effet. Une macro d'encadré qui sauvegarde la géométrie
-avant de la modifier, écrite avec un seul antislash :
-
-```
-.ll 60n
-.de ENCADRE
-.br
-.nr enc*in \n[.i]
-.nr enc*ll \n[.l]
-.in +4n
-.ll -4n
-..
-.de ENCADRE_FIN
-.br
-.in \n[enc*in]u
-.ll \n[enc*ll]u
-..
-```
-
-À la compilation, le texte qui suit `.ENCADRE_FIN` sort en colonne, un mot par
-ligne, précédé d'une avalanche de `warning: cannot break line`.
-L'explication : `\n[.l]` a été évalué au moment de la *définition* de la
-macro, et non à son appel. Le registre `enc*ll` contient donc une valeur sans
-rapport, et la restauration ramène la longueur de ligne presque à zéro.
-
-La correction est de doubler les antislashs, et rien d'autre :
-
-```
-.de ENCADRE
-.br
-.nr enc*in \\n[.i]
-.nr enc*ll \\n[.l]
-.in +4n
-.ll -4n
-.sp 0.5v
-..
-.de ENCADRE_FIN
-.br
-.sp 0.5v
-.in \\n[enc*in]u
-.ll \\n[enc*ll]u
-..
-```
-
-On retrouve le rendu attendu : un bloc en retrait des deux côtés, puis le
-retour à la pleine largeur.
-
-Dans le corps d'une macro, tout `\` qui doit agir *à l'appel* se double. La
-seule exception courante est le commentaire `\"`, qu'on veut voir disparaître
-dès la définition.
-
-### Il n'y a pas de portée locale
-
-Registres, chaînes et macros sont **globaux**. Une macro qui modifie `\n[.in]`
-sans le restaurer casse la mise en page de tout ce qui suit. Une macro qui
-pose un registre nommé `i` écrase celui du voisin.
-
-Deux habitudes compensent cette absence, et il faut les appliquer
-systématiquement.
-
-**Sauvegarder et restaurer explicitement**, comme dans `ENCADRE` ci-dessus :
-on copie l'état dans un registre à soi, on le modifie, et la macro de
-fermeture le rétablit.
-
-**Préfixer les noms.** Tout registre interne porte un préfixe qui désigne son
-propriétaire, avec un séparateur qu'on n'utilise pas dans un nom public :
-`enc*in`, `nh*hl`, `pg@bottom`. Les caractères `*`, `@` et `:` sont les
-séparateurs traditionnels, parce qu'ils ne gênent pas l'analyseur et signalent
-au lecteur que le nom est privé.
-
-Il ne faut jamais définir une macro portant le nom d'une requête que les
-outils eux-mêmes envoient. Définir `.sp`, `.ft` ou `.ll` masque la requête
-d'origine : le document compile toujours, mais la mise en page devient
-inexplicable.
-
-### Contrôle de flux
-
-```
-.if condition action                     exécution conditionnelle
-.ie condition action                     si-alors…
-.el action                               …sinon
-.if cond \{\                             bloc multi-lignes
-.   plusieurs lignes
-.\}
-.while condition \{\                     boucle
-.   corps
-.\}
-```
-
-Les conditions prennent plusieurs formes, et les plus utiles sont :
-
-| Forme | Vrai si |
-|---|---|
-| `\\n[X]>10` | comparaison numérique |
-| `'\\$1'FIN'` | l'argument 1 vaut exactement `FIN` |
-| `n` | sortie en mode terminal (nroff) |
-| `t` | sortie en mode composition (troff) |
-| `d MACRO` | la macro est définie |
-| `r REG` | le registre existe |
-| `!cond` | négation |
-
-Les conditions `n` et `t` sont la forme la plus ancienne de rendu
-conditionnel : la même source peut choisir un soulignement pour le terminal et
-un italique pour l'impression.
-
-### Ouvrir et fermer un bloc
-
-Un bloc qui a un début et une fin s'écrit avec deux macros, ou avec une seule
-qui examine son premier argument. Le fichier de style de ce livre utilise la
-seconde solution :
-
-```
-.de BLOC_CODE
-.if '\\$1'END' \{\
-.  fi
-.  in 0
-.  fam T
-.  ps 11
-.  vs 15p
-.  sp 6p
-.\}
-.if !'\\$1'END' \{\
-.  sp 6p
-.  in 0.8c
-.  fam C
-.  ps 9
-.  vs 11p
-.  nf
-.\}
-..
-```
-
-Ce qui donne, à l'usage :
-
-```
-.BLOC_CODE
-for f in *.mom; do
-    soelim "$f" | preconv -e utf8
-done
-.BLOC_CODE END
-```
-
-La même macro a deux comportements, selon la valeur de son argument. À
-l'ouverture, elle passe en chasse fixe, en corps 9 points avec un interligne
-de 11 points, avec un retrait de 8 millimètres, et coupe le remplissage. À la
-fermeture, elle rétablit les valeurs du corps de texte. Elle les rétablit *en
-dur*, sans sauvegarde, parce que dans ce livre un bloc de code n'en contient
-jamais un autre ; c'est un choix, et il est noté dans le fichier.
-
-### Le fichier de style du livre
-
-Le projet définit six macros. Les voici telles qu'elles figurent dans
-`style.mom`, parce qu'elles forment un exemple complet et court de ce que veut
-dire « personnaliser un document ».
-
-Deux macros inline, qui ne font qu'envelopper du texte dans une police :
-
-```
-.de CMD
-\f[CB]\\$1\f[]
-..
-.de TERM
-\f[BI]\\$1\f[]
-..
-```
-
-`.CMD ls` compose `ls` en chasse fixe grasse. `.TERM groff` compose le terme
-en gras italique, pour sa première apparition. Ces macros s'insèrent dans la
-phrase parce qu'elles ne contiennent aucune rupture : en mode remplissage, les
-sauts de ligne autour de l'appel deviennent des espaces.
-
-```
-La commande
-.CMD soelim
-aplatit les inclusions.
-```
-
-Une troisième dans le même esprit, avec de la décoration :
-
-```
-.de TOUCHE
-[\f[CB]\\$1\f[]]
-..
-```
-
-`.TOUCHE Ctrl-C` donne `[Ctrl-C]`. Les crochets sont dans la macro, pas dans
-le texte : si on décide plus tard de dessiner une vraie touche de clavier, un
-seul endroit change.
-
-Deux macros de bloc, `BLOC_CODE` vue plus haut et `NOTE`, sur le même patron
-mais en jouant sur la longueur de ligne et le retrait des deux côtés :
-
-```
-.de NOTE
-.if '\\$1'END' \{\
-.  br
-.  ll +1.2c
-.  in -1.2c
-.  ft R
-.  sp 8p
-.\}
-.if !'\\$1'END' \{\
-.  br
-.  sp 8p
-.  in +1.2c
-.  ll -1.2c
-.  ft I
-.\}
-..
-```
-
-Ici, les modifications sont *relatives* (`.in +1.2c` puis `.in -1.2c`). C'est
-la façon la plus sûre de revenir à l'état initial sans registre de sauvegarde,
-à condition que les deux appels aillent toujours par paire.
-
-La sixième est la plus instructive, parce qu'elle fait un vrai calcul :
-
-```
-.de ILLUSTRATION
-.\" $1=chemin  $2=légende  $3=largeur_mm
-.nr mom*illus*w (\\$3*2835/1000)
-.sp 8p
-.PDFPIC -C -W \\n[mom*illus*w]p \\$1
-.if !'\\$2'' \{\
-.  br
-.  sp 4p
-.  ce 1
-.  ft I
-.  ps 9
-\\$2
-.  ps 11
-.  ft R
-.\}
-.sp 8p
-..
-```
-
-Trois points sont à remarquer.
-
-D'abord la conversion d'unité. L'auteur veut indiquer une largeur en
-millimètres, parce que c'est ce qu'on a en tête pour placer une figure sur une
-page A4, alors que `.PDFPIC` attend des points. Le facteur est de 2,835 points
-par millimètre, et comme groff ne calcule qu'en entiers, on écrit
-`(\\$3*2835/1000)` : la multiplication d'abord, la division ensuite, pour ne
-pas perdre les décimales.
-
-Ensuite l'argument facultatif. `.if !'\\$2''` se lit « si l'argument 2 n'est
-pas la chaîne vide ». La légende est donc facultative : `.ILLUSTRATION fig.pdf
-"" 120` place l'image sans texte en dessous.
-
-Enfin l'interface. L'appel ressemble à ceci :
-
-```
-.ILLUSTRATION chapitres/04-groff/assets/pipeline.pdf "Pipeline de compilation" 150
-```
-
-Un chemin, une légende, une largeur : aucune mention de police, de centrage,
-d'espacement ou de taille de légende. Si la maquette change, avec une légende
-en 8 points au lieu de 9 ou une image alignée à gauche au lieu d'être centrée,
-on modifie une macro et les cent illustrations du livre suivent.
-
-### Quatre règles
-
-La démarche se résume en quatre règles, qui valent au-delà de groff.
-
-**Nommer les intentions, pas les apparences.** La macro s'appelle `TERM` parce
-que le texte veut dire « ceci est un terme technique introduit ici », et non
-`GRAS_ITALIQUE`. Si le rendu change, le nom reste juste.
-
-**Un seul endroit par décision.** Le corps du texte ne contient aucun
-`\f[CB]`, aucun `.ps 9`, aucun `.in 0.8c`. Ces valeurs sont dans `style.mom`,
-et nulle part ailleurs.
-
-**Noter les compromis là où ils s'appliquent.** Le fichier de style du livre
-explique en commentaire pourquoi le filet vertical à gauche des blocs de code
-n'est pas implémenté : il faudrait des primitives PostScript embarquées, ou
-une compilation en deux passes pour connaître à l'avance la hauteur du bloc.
-Le retrait et la chasse fixe ont été retenus à la place. La question se
-reposera, et la réponse est déjà là.
-
-**Préfixer tout ce qui est privé.** `mom*illus*w` ne risque pas d'entrer en
-conflit avec un registre de `-mom` ni avec un autre des nôtres.
-
-Les paquets livrés avec groff appliquent ces quatre règles à une autre
-échelle : `s.tmac` est fait comme `style.mom`, en plus long.
 
 ---
 
