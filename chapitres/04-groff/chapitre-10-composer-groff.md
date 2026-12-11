@@ -856,9 +856,15 @@ conventions de nommage internes du paquet : le préfixe `@` pour les macros
 privées (`@NH`, `@AU`, `@error`), et des espaces de noms en suffixe pour les
 registres : `nh*hl` pour le niveau de titre courant, `pg@bottom` pour la
 trappe de bas de page, `fn@div` pour la diversion des notes, `kp@div!0` pour
-la file des flottants.
+la file des flottants. Tous les noms étant globaux, ces préfixes évitent les
+conflits entre paquets ; l'annexe *Les mécanismes internes de groff* y revient
+à la section *Il n'y a pas de portée locale*.
 
-Ces conventions ont une raison : en groff, il n'y a pas de portée locale.
+Avec un paquet de macros et une commande, on a désormais de quoi composer un
+document complet, du rapport de quelques pages au livre. Le chapitre suivant
+décrit les programmes qui s'assemblent autour du formateur : les
+préprocesseurs pour les tableaux, les formules et les schémas, le dessin, et
+la chaîne de fabrication qui produit ce livre.
 
 ---
 
