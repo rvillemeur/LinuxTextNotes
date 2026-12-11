@@ -103,6 +103,7 @@ FIN
 
 my ($CORPS, $PLOMB)      = (10.5, 3);   # taille et interligne du texte courant
 my ($CODE, $PLOMB_CODE)  = (8, 2);    # taille et interligne des blocs de code
+my $CODE_INSECABLE = 15;              # un bloc de code jusqu'à 15 lignes ne se coupe pas
 my $TABLEAU              = 9;         # taille des rangées de tableau
 
 # Code en ligne, comme en CommonMark : ouvert et fermé par le même nombre
@@ -756,11 +757,15 @@ sub convertit {
                               ".PT_SIZE $CODE", ".AUTOLEAD $PLOMB_CODE";
             } else {
                 push @sortie, colorise($langage_code, @lignes_code);
-                # Un schéma en traits de boîte (├─┐) ne se coupe pas entre deux
-                # pages : la réserve se fait avant .QUOTE, que -mom compose
-                # dans une diversion.
-                splice @sortie, $debut_code, 0, ".ne " . (@lignes_code * $PLOMB_CODE + @lignes_code * $CODE + 12) . "p"
-                    if grep { defined && /[\x{2500}-\x{257F}]/ } @lignes_code;
+                # Un bloc court, ou un schéma en traits de boîte (├─┐), ne se
+                # coupe pas entre deux pages ; un bloc long garde au moins ses
+                # quatre premières lignes ensemble (jamais un en-tête seul en
+                # bas de page). La réserve se fait avant .QUOTE, que -mom
+                # compose dans une diversion.
+                my $n = @lignes_code;
+                $n = 4 if $n > $CODE_INSECABLE
+                    && !grep { defined && /[\x{2500}-\x{257F}]/ } @lignes_code;
+                splice @sortie, $debut_code, 0, ".ne " . ($n * ($PLOMB_CODE + $CODE) + 12) . "p";
                 push @sortie, ".PT_SIZE $CORPS", ".AUTOLEAD $PLOMB",
                               '.CODE OFF', '.QUOTE OFF';
                 push @sortie, rendu($rendu, @bloc) if $rendu;
