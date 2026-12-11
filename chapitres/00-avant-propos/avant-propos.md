@@ -128,17 +128,12 @@ pour le terminal, et JSON pour les programmes.
 part. *Emacs, un environnement texte à part* suit un éditeur né sur les mêmes
 terminaux que `vi`, devenu application graphique, qui pilote toujours `git`,
 `ls` et `ssh` en lisant leur sortie texte. *Les mécanismes internes de groff*
-décrit les environnements, les diversions, les trappes et les registres
-d'état, pour qui veut écrire ses propres macros.
+décrit les fonctions avancées pour qui veut écrire ses propres macros.
 
 Pour comprendre le fonctionnement sans entrer dans le détail des outils, on
 peut lire la première partie, le chapitre *Le texte, les filtres et les
 motifs*, puis la dernière partie. Pour aller directement à la typographie :
 le chapitre *Redirections et tubes*, puis la partie consacrée à groff.
-
-Les renvois entre chapitres citent le titre des sections et jamais leur
-numéro : un titre reste juste quand un chapitre change de place, un numéro
-non.
 
 ## Un livre composé avec groff
 
