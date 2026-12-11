@@ -62,7 +62,7 @@ my $PANDOC = 'markdown+smart-tex_math_dollars-raw_tex-subscript-superscript'
 # Langages des blocs de code, vers ceux de source-highlight.
 my %LANGAGE = (bash => 'sh', sh => 'sh', awk => 'awk', m4 => 'm4',
                make => 'makefile', sql => 'sql', json => 'json',
-               html => 'html', vim => 'vim', elisp => 'lisp', lisp => 'lisp');
+               html => 'html', vim => 'vim', elisp => 'lisp', lisp => 'lisp', m4 => 'm4');
 
 sub lire {
     my ($f) = @_;
@@ -209,7 +209,10 @@ sub colore {
     binmode $fh, ':encoding(UTF-8)';
     print $fh "$texte\n";
     close $fh;
-    my $r = `source-highlight --src-lang=$langage --outlang-def=$COLORATION/marques.outlang --style-file=$COLORATION/classes.style -i '$f' 2>/dev/null`;
+    # Une définition propre au livre (outils/coloration/x.lang) passe avant
+    # celle de source-highlight, comme dans md2mom.pl.
+    my $choix = -f "$COLORATION/$langage.lang" ? "--lang-def=$COLORATION/$langage.lang" : "--src-lang=$langage";
+    my $r = `source-highlight $choix --outlang-def=$COLORATION/marques.outlang --style-file=$COLORATION/classes.style -i '$f' 2>/dev/null`;
     return undef if $?;
     utf8::decode($r);
     $r =~ s/\n$//;

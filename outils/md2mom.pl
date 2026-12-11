@@ -509,7 +509,7 @@ sub coupe_code {
 # en éléments, marqués par des caractères de contrôle que l'on traduit
 # ensuite en escapes groff.
 my %LANGAGE = (bash => 'sh', sh => 'sh', awk => 'awk', make => 'makefile',
-               sql => 'sql', json => 'json', html => 'html', vim => 'vim');
+               sql => 'sql', json => 'json', html => 'html', vim => 'vim', m4 => 'm4');
 my %TEINTE = (kw => '#1f4e8c', ty => '#1f4e8c', fn => '#1f4e8c', pp => '#2e6b30',
               st => '#8a3b12', sp => '#8a3b12', va => '#6a2c91', nb => '#2e6b30',
               cm => '#5f6b66');
@@ -527,8 +527,12 @@ sub colorise {
     if ($mode && $LANGAGE{$lang}) {
         $langage = $lang;
         require IPC::Open2;
+        # Une définition propre au livre (outils/coloration/x.lang) passe
+        # avant celle de source-highlight.
+        my $def = "$DIR_SH/$LANGAGE{$langage}.lang";
         my $pid = IPC::Open2::open2(my $lit, my $ecrit, 'source-highlight',
-            "--src-lang=$LANGAGE{$langage}", "--outlang-def=$DIR_SH/marques.outlang",
+            (-f $def ? "--lang-def=$def" : "--src-lang=$LANGAGE{$langage}"),
+            "--outlang-def=$DIR_SH/marques.outlang",
             "--style-file=$DIR_SH/classes.style");
         binmode $ecrit, ':encoding(UTF-8)';
         binmode $lit, ':encoding(UTF-8)';

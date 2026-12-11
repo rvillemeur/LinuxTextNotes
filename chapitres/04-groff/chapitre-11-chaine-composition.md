@@ -745,18 +745,17 @@ La chaîne vide s'y écrit `[[]]`, et non `[]` : avec des citations de deux
 caractères, `[]` est une paire de crochets littéraux, que `m4` recopie dans
 la sortie.
 
-Trois pièges sont à connaître.
+Trois pièges sont à connaître :
 
-L'ordre d'expansion n'est pas intuitif : `m4` développe les arguments avant la
-macro, sauf s'ils sont cités. Une macro qui en contient une autre doit donc
-citer son corps.
-
-Un `$1` dans un exemple de shell sera pris pour un argument de macro `m4` s'il
-apparaît dans le corps d'une macro. Il faut le citer ou l'échapper.
-
-Enfin, `include()` n'est pas `.so` : `include()` développe les macros `m4` du
-fichier inclus, alors que `.so` se contente de l'insérer pour groff. Les deux
-peuvent coexister dans une même chaîne, et il faut choisir à chaque inclusion.
+1. L'ordre d'expansion n'est pas intuitif : `m4` développe les arguments
+   avant la macro, sauf s'ils sont cités. Une macro qui en contient une autre
+   doit donc citer son corps.
+2. Un `$1` dans un exemple de shell sera pris pour un argument de macro `m4`
+   s'il apparaît dans le corps d'une macro. Il faut le citer ou l'échapper.
+3. `include()` n'est pas `.so` : `include()` développe les macros `m4` du
+   fichier inclus, alors que `.so` se contente de l'insérer pour groff. Les
+   deux peuvent coexister dans une même chaîne, et il faut choisir à chaque
+   inclusion.
 
 Ce livre n'utilise pas `m4` : `.so` et `-mom` suffisent, et chaque couche
 supplémentaire est une couche de plus à déboguer. Mais la question se pose dès

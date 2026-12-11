@@ -1,0 +1,17 @@
+# m4 pour les exemples du livre : la définition de GNU source-highlight
+# (m4.lang, qui ne colore que dnl, $1 et les chaînes), plus les macros
+# prédéfinies de m4, en mots-clés.
+keyword = "define|undefine|defn|pushdef|popdef|indir|builtin",
+  "ifdef|ifelse|shift|changequote|changecom|changeword",
+  "include|sinclude|divert|undivert|divnum",
+  "len|index|regexp|substr|translit|patsubst|format",
+  "incr|decr|eval|syscmd|esyscmd|sysval|maketemp|mkstemp",
+  "errprint|m4exit|m4wrap|dumpdef|traceon|traceoff|__file__|__line__"
+
+state keyword start "dnl" begin
+  comment = '.+'
+end
+
+comment start "#"
+
+variable = '\$[[:digit:]#*@]+'
