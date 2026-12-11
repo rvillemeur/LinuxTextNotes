@@ -445,8 +445,9 @@ personne n'avait prévu de combiner. La chaîne n'offre rien de tel : deux
 processus n'ont aucune raison de se comporter de la même façon, et chaque
 outil a sa propre idée de la recherche.
 
-Ces avantages ont toutefois une condition : plus une convention concerne de
-participants, plus elle doit rester minimale.
+Ces avantages ont toutefois une condition, celle que résume la conclusion du
+livre : plus une convention concerne de participants, plus elle doit rester
+minimale.
 
 Une convention riche, qui suppose de connaître les noms, les structures et
 l'état interne, n'est tenable qu'au sein d'un ensemble restreint et cohérent :

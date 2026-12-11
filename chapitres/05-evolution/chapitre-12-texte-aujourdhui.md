@@ -157,27 +157,61 @@ interface qui ne promet presque rien casse rarement, ensuite parce qu'ils
 coûtent cher à remplacer. Des millions de scripts dépendent du comportement
 exact de `sort` et de `grep` : on ne peut plus modifier ces outils, et un
 remplaçant doit d'abord être compatible, donc reprendre les défauts qu'il
-voulait corriger. Les coreutils réécrits en Rust, livrés par défaut dans
-Ubuntu depuis la version 25.10, en sont un exemple : leur objectif affiché
-est de passer la suite de tests de GNU, et donc de reproduire ses
-comportements, y compris ceux qu'on aurait aimé changer.
+voulait corriger. Les réécritures récentes de ces outils se donnent d'ailleurs
+pour premier objectif de passer la suite de tests des outils GNU, défauts
+compris.
 
 Les failles de conception apparues avec le temps restent pour la même
 raison. Le comportement de `cut` face aux séparateurs répétés en est
-une : le modifier casserait des scripts. L'absence de `pipefail` par défaut en
-est une autre. La grille du terminal aussi : conçue pour l'alphabet latin,
-elle n'affiche toujours pas correctement le devanagari ou l'arabe, et la
-changer romprait la compatibilité avec des décennies de programmes (voir la
-section *Les contraintes et ce qu'elles donnent*).
+une : le modifier casserait des scripts. L'absence de `pipefail` par défaut en
+est une autre, comme la grille du terminal, conçue pour l'alphabet latin
+(voir la section *Les contraintes et ce qu'elles donnent*).
 
-Pour qui apprend ces outils, la conséquence pratique est qu'ils ne
-disparaîtront pas. Un script écrit avec `sort`, `awk` et `sed` en 1995
-fonctionne encore, et celui qu'on écrit aujourd'hui fonctionnera dans vingt
-ans.
+La conséquence pratique, pour qui apprend ces outils, est qu'ils ne
+disparaîtront pas : un script écrit avec `sort`, `awk` et `sed` en 1995
+fonctionne encore.
 
 ---
 
-## 12.3 Texte ou objets typés : bash et PowerShell
+## 12.3 Au-delà de Linux
+
+Pendant longtemps, cet environnement a semblé réservé aux Unix et à leurs
+utilisateurs. Depuis une dizaine d'années, il s'est installé sur les autres
+systèmes, et le mouvement est venu de leurs éditeurs eux-mêmes.
+
+macOS est un Unix : son terminal lance un shell (zsh par défaut, bash
+auparavant), et les commandes des chapitres précédents y sont présentes, dans
+leurs versions BSD. Les différences d'options entre GNU et BSD, signalées pour
+`sed -i` ou `date`, sont le principal obstacle à un script qui doit tourner
+sur les deux.
+
+Windows a fait un chemin plus long. En 2016, Microsoft a ajouté à Windows 10
+un sous-système capable d'exécuter des programmes Linux sans les recompiler,
+le *Windows Subsystem for Linux* (WSL). Sa deuxième version fait tourner un
+vrai noyau Linux dans une machine virtuelle légère, intégrée au système :
+on y installe une distribution, on y ouvre bash, et `grep`, `awk`, `make` ou
+`groff` s'y comportent comme ailleurs, sur les fichiers de Windows comme sur
+ceux de Linux. Dans le même temps, Windows a reçu `curl`, `tar` et un client
+OpenSSH en ligne de commande, la pseudo-console décrite dans la section
+*Windows adopte le pseudo-terminal*, et un nouveau terminal qui comprend les
+séquences du VT100. Le mouvement inverse existe aussi : PowerShell est devenu
+libre et tourne sous Linux et macOS.
+
+Les conteneurs ont achevé cette diffusion. Une image de conteneur contient
+presque toujours un shell et les commandes de base, si bien qu'un `Containerfile`
+s'écrit de la même façon quel que soit le système qui le construit (voir la
+section *Conteneurs : isoler sans virtualiser*). Les serveurs d'intégration
+continue exécutent leurs étapes dans un shell, et les agents logiciels
+décrits plus loin travaillent souvent dans un conteneur de ce genre.
+
+L'environnement texte n'a donc pas reculé devant les systèmes graphiques : il
+s'y est ajouté. Un développeur peut aujourd'hui retrouver les mêmes commandes,
+les mêmes tubes et le même terminal sur presque toutes les machines qu'il
+utilise.
+
+---
+
+## 12.4 Texte ou objets typés : bash et PowerShell
 
 Les objets typés, comme ceux de PowerShell, transportent plus d'information
 qu'un flux de texte, mais le texte a d'autres avantages.
@@ -287,7 +321,7 @@ structurés* donne des exemples de ces outils.
 
 ---
 
-## 12.4 Les agents logiciels en ligne de commande
+## 12.5 Les agents logiciels en ligne de commande
 
 Depuis 2024, des modèles de langage pilotent des machines, et ils le font
 surtout par la ligne de commande.
@@ -324,6 +358,33 @@ sans compiler ni redémarrer quoi que ce soit. Enfin, l'état de la machine se
 lit et se restaure : les fichiers sont là, `git diff` montre ce qui a changé,
 et un commit permet de revenir en arrière.
 
+### Un utilisateur sans terminal
+
+Un agent ne tape pas ses commandes dans un émulateur. Selon le programme qui
+les exécute pour lui, elles tournent soit sans terminal du tout, avec des
+tubes pour entrée et sortie standard, soit dans un pseudo-terminal ouvert pour
+l'occasion. Dans les deux cas, le shell n'est pas interactif : il ne lit pas
+`~/.bashrc`, et les alias qu'on y a définis n'existent pas pour l'agent (voir
+la section *Interactif ou non interactif*). Les mécanismes décrits dans la
+partie *Le terminal* expliquent alors la plupart des surprises.
+
+Sans terminal, `isatty()` répond non, et les commandes qui suivent les
+conventions de la section *Choisir la sortie d'après sa destination* passent
+d'elles-mêmes en sortie brute, sans couleur ni colonnes : c'est ce qu'un
+programme sait lire. En revanche, une commande qui doit demander un mot de
+passe le cherche sur `/dev/tty`, comme `fzf` dans la section *Dialoguer sans
+quitter le tube*, et ne le trouve pas : `sudo` répond qu'il lui faut un
+terminal, `git` qu'il ne peut pas lire le nom d'utilisateur.
+
+Avec un pseudo-terminal, c'est l'inverse : `git log` ou `systemctl status`
+croient parler à une personne et lancent `less`, qui attend une touche que
+personne ne tapera. D'où les options `--no-pager`, ou la variable
+`PAGER=cat`, qu'on voit souvent dans les commandes d'un agent.
+
+Comprendre pourquoi un agent reste bloqué sur `git log`, ou pourquoi une
+commande se comporte autrement dans sa session que dans un terminal, demande
+donc de savoir ce qu'est un terminal de contrôle et à quoi sert `isatty`.
+
 ### Un écosystème renforcé par les modèles
 
 Les modèles sont entraînés sur ce qui existe déjà. Ils sont donc à l'aise
@@ -346,11 +407,11 @@ laconiques, et peu de gens prennent aujourd'hui le temps de l'étudier pour
 mettre en page un document.
 
 La composition de ce livre en est un exemple. Le texte est écrit en Markdown,
-avec vi, dans un terminal. Une suite de programmes le transforme ensuite en
+avec vim, dans un terminal. Une suite de programmes le transforme ensuite en
 PDF : un script Perl d'environ mille lignes, `md2mom.pl`, traduit le Markdown en
 macros `-mom`, `pic` dessine les figures, `tbl` compose les tableaux et groff
 met en page (voir la section *Tout piloter depuis la ligne de commande*).
-L'auteur a fixé les choix typographiques en regardant les pages
+Les choix typographiques ont été faits à l'œil, en regardant les pages
 composées : paragraphes sans retrait séparés d'une demi-ligne, titres de
 chapitre soulignés, code en DejaVu Sans Mono de 8 points, tableaux courts qui
 ne se coupent pas d'une page à l'autre. Un modèle de langage a écrit les
@@ -378,7 +439,7 @@ mécanismes internes de groff*).
 
 ---
 
-## 12.5 Vérifier plutôt que mémoriser
+## 12.6 Vérifier plutôt que mémoriser
 
 ### Ce qui a perdu de sa valeur
 
@@ -447,7 +508,7 @@ file -i donnees.csv
 
 ---
 
-## 12.6 La traçabilité
+## 12.7 La traçabilité
 
 Quand une machine agit à notre place, il faut pouvoir dire ensuite ce qu'elle
 a fait. Un agent qui travaille avec des commandes et des fichiers laisse
@@ -495,19 +556,19 @@ Ces règles valaient déjà pour les scripts.
 
 ---
 
-## 12.7 Une expertise qui se déplace
+## 12.8 Une expertise qui se déplace
 
 Un modèle se trompe avec assurance. Il invente une option, écrit une
 expression régulière presque juste, confond la syntaxe de GNU sed et celle de
 BSD, et ses erreurs ressemblent aux bonnes réponses. Dit ainsi, c'est une
 mise en garde générale. La fabrication de ce livre en donne trois exemples
 précis, tirés de l'historique de son dépôt. Dans chacun, le modèle a écrit
-vite et presque juste, et c'est l'auteur qui a vu le défaut.
+vite et presque juste, et c'est une relecture humaine qui a trouvé le défaut.
 
 ### Un accent grave qui disparaît
 
-En relisant le PDF du chapitre *Le shell et la session*, l'auteur remarque
-une phrase étrange dans la section sur la substitution de commande : « La
+À la relecture du PDF du chapitre *Le shell et la session*, une phrase
+étrange apparaît dans la section sur la substitution de commande : « La
 forme `commande` est l'ancienne syntaxe ». Il manque les deux accents graves
 qui entourent le mot, et qui sont justement le sujet de la phrase.
 
@@ -538,7 +599,7 @@ vaut souvent `xterm-256color`, « un descendant revendiqué du VT100 ». La
 phrase est courte, sonne bien, et rapproche deux noms que le lecteur
 connaît.
 
-L'auteur n'y voyait pas de lien. Pourquoi un émulateur de terminal récent,
+À la relecture, le lien n'avait rien d'évident. Pourquoi un émulateur de terminal récent,
 qui tourne sous Wayland, se présenterait-il sous le nom d'un programme de
 X Window ? Et en quoi `xterm` descendrait-il du VT100 ? La phrase
 supposait ce qu'elle devait expliquer.
@@ -562,7 +623,7 @@ sur une machine récupérée, et le service des brevets, qui se servait du
 système pour rédiger ses dossiers, lui avait donné sa légitimité aux Bell
 Labs. L'histoire est connue, plausible, et presque juste.
 
-L'auteur a demandé d'où elle venait. Il a suffi de cette question pour que
+Il a suffi de demander d'où elle venait pour que
 le modèle revienne aux sources, l'article de Dennis Ritchie sur l'évolution
 d'Unix et les mémoires de Brian Kernighan, et constate qu'il avait mêlé deux
 machines et deux époques. La machine récupérée est le PDP-7 de 1969. Le
@@ -571,8 +632,8 @@ en 1970 en proposant un système d'édition et de mise en forme de texte. Le
 texte du chapitre suit maintenant cette chronologie, et les deux sources
 figurent dans la bibliographie.
 
-Ici, l'auteur ne connaissait pas la bonne réponse. Il savait seulement qu'une
-anecdote doit avoir une source, et il l'a demandée.
+Ici, la bonne réponse n'était pas connue d'avance. Il suffisait de savoir
+qu'une anecdote doit avoir une source, et de la demander.
 
 ### Ce que les trois épisodes ont en commun
 
@@ -596,9 +657,6 @@ précédents : ce que le shell fait d'une ligne avant de l'exécuter, pourquoi
 `sort` trie `10` avant `9`, ce que vaut le code de retour d'un pipeline,
 comment un terminal interprète les octets qu'on lui envoie. Ils servent moins
 à taper la commande qu'à décider si on la lance.
-
-Une responsabilité, enfin, ne se délègue pas. Un `rm -rf` lancé sur la
-suggestion d'un modèle est lancé par la personne qui a appuyé sur Entrée.
 
 Les outils changent aussi. Ceux qu'un agent utilise bien sont ceux qu'on
 utilisait déjà bien dans un script : sortie structurée sur demande, codes de

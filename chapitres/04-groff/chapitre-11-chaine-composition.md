@@ -959,13 +959,10 @@ le texte. Cet effort est récompensé à chaque changement de maquette, à chaqu
 nouveau format de sortie, et chaque fois qu'on reprend le document après six
 mois.
 
-La boucle registres,
-environnements, diversions, trappes, décrite dans l'annexe *Les mécanismes
-internes de groff*, a été conçue pour une photocomposeuse de 1973 qui
-n'existe plus, et elle fonctionne toujours. Chacun des quatre
-mécanismes répond à une question précise et indépendante des autres : mesurer
-avant de décider, isoler l'état typographique, déclencher du code à une
-position donnée, exposer l'état interne en lecture.
+Le formateur lui-même repose sur quelques mécanismes (registres,
+environnements, diversions, trappes) conçus pour une photocomposeuse de 1973
+qui n'existe plus, et qui fonctionnent toujours ; l'annexe *Les mécanismes
+internes de groff* les décrit.
 
 On peut aussi ajouter à groff un domaine entier, formules, tableaux, schémas, graphes ou molécules, sans
 toucher une ligne du formateur : il suffit d'écrire un programme qui produit

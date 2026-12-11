@@ -306,7 +306,7 @@ garde une copie de l'original.
 
 ### Travailler sur plusieurs lignes
 
-Six commandes permettent de travailler sur plusieurs lignes. C'est la partie
+Les commandes du tableau suivant permettent de travailler sur plusieurs lignes. C'est la partie
 difficile de `sed`, et on s'en sert rarement, mais pour certains traitements
 aucun autre outil n'est aussi direct.
 
@@ -820,8 +820,7 @@ d'`awk`, déjà présent sur le système.
 | `busybox awk` | minimal, pour l'embarqué |
 | `onetrue awk`, `bwk` | l'awk original de Kernighan, maintenu, support UTF-8 depuis 2023 |
 
-Sur Fedora, `awk` est `gawk`, en version 5.3 au moment où ces lignes sont
-écrites. Certaines fonctions qu'on utilise sans y penser n'existent que dans
+Sur beaucoup de distributions, `awk` est `gawk`. Certaines fonctions qu'on utilise sans y penser n'existent que dans
 gawk : `gensub`, `PROCINFO["sorted_in"]`, `nextfile`, `--lint`, les vrais
 tableaux à plusieurs dimensions et les grands nombres avec `-M`. Un script
 destiné à plusieurs systèmes se vérifie avec `gawk --posix` ou avec `mawk`.

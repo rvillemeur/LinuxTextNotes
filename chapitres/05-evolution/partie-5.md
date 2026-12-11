@@ -9,12 +9,12 @@ ont cinquante ans. Ces outils continuent d'évoluer.
 Ils cohabitent avec des outils qui suivent une autre logique : un moteur
 colonnaire pour les gros volumes, un outil déclaratif pour les déploiements,
 un journal stocké en binaire. Chacun se branche sur le tube dès qu'il lit et
-écrit du texte. Ils reçoivent de nouvelles options, comme la sortie JSON. Et
-depuis 2024, des modèles de langage les pilotent : un agent logiciel lit des
+écrit du texte. Ils reçoivent de nouvelles options, comme la sortie JSON, et
+ils ont gagné d'autres systèmes, jusqu'à Windows. Enfin, des modèles de langage les pilotent : un agent logiciel lit des
 fichiers, en écrit, et lance des commandes, ce qui déplace l'expertise de
 l'utilisateur de la mémoire des options vers la vérification.
 
-Le chapitre *L'environnement texte aujourd'hui* décrit ces trois mouvements.
+Le chapitre *L'environnement texte aujourd'hui* décrit ces mouvements.
 Le chapitre *Concevoir de nouvelles commandes* rassemble, pour qui en écrit
 une, les conventions qui lui permettent de trouver sa place à côté des
 anciennes.

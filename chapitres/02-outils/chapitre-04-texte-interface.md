@@ -771,7 +771,8 @@ Le CSV est un piège fréquent : un CSV dont les champs contiennent des
 guillemets et des virgules **ne peut pas être découpé** par `cut -d,` ni par
 `awk -F,`. Le format ressemble à du texte simple, mais il a une grammaire, et
 cette grammaire n'est pas régulière. Pour du CSV réel, il faut un analyseur :
-`csvtool`, `mlr`, `xsv`, ou le module `csv` de Python.
+`csvtool`, `mlr`, `xsv`, `gawk --csv` (voir le chapitre *`grep`, `sed` et
+`awk`*), ou le module `csv` de Python.
 
 Enfin, certains motifs peuvent être extrêmement lents. Les moteurs à retour
 arrière, comme PCRE, peuvent prendre un temps exponentiel sur des motifs à

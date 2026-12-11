@@ -3,10 +3,11 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-Derrière l'invite d'un terminal attend un programme ordinaire. Il tourne avec
-les droits de l'utilisateur, on peut le remplacer, et son travail consiste à
-transformer les lignes tapées en processus. Ce programme est un *shell* ; sur
-presque toutes les distributions Linux, c'est **bash**.
+Le programme qui attend derrière l'invite est un *shell* ; sur presque toutes
+les distributions Linux, c'est **bash**. On peut le remplacer par un autre,
+puisque ce n'est qu'un programme parmi d'autres, mais tous les shells de la
+famille Bourne suivent les mêmes règles pour lire une ligne et la transformer
+en processus.
 
 Les trois chapitres de cette partie suivent bash dans l'ordre où on le
 rencontre, de ce qu'il prépare avant la première frappe jusqu'à ce qu'il

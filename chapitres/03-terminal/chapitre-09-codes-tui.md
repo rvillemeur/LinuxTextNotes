@@ -329,11 +329,10 @@ le moyen de rester portable.
 
 La valeur `linux` de cette liste est un bon exemple de fiche décrivant un
 émulateur contraint : seize couleurs, pas d'écran alternatif, un jeu de
-séquences réduit à ce que le noyau implémente. C'est cette fiche qui perd son
-sens quand la console passe à `kmscon` : l'émulateur n'est plus celui du
-noyau, et ses capacités sont celles de `libtsm`. Vérifier `$TERM` et le
-comparer à `infocmp` est le premier réflexe à avoir sur une console qui
-s'affiche mal après la bascule.
+séquences réduit à ce que le noyau implémente. Cette fiche perd son sens quand
+la console passe à un émulateur en espace utilisateur, dont les capacités sont
+bien plus larges. Sur une console qui s'affiche mal, le premier réflexe est de
+vérifier `$TERM` et de le comparer à ce qu'indique `infocmp`.
 
 Faut-il toujours passer par `tput` ? Pas nécessairement, et l'argument
 contraire est intéressant. On peut s'en passer pour deux raisons : chaque
@@ -431,17 +430,22 @@ puisse redéfinir son apparence comme avec une feuille de style. Les codes du
 terminal sont l'équivalent, une décennie plus tôt, des balises HTML, à ceci près
 qu'il n'existe pas de CSS pour les reprendre.
 
-En échange, elle a trois propriétés que peu d'interfaces graphiques
-partagent :
+En échange, elle s'affiche sur n'importe quel terminal compatible, local,
+série ou distant, sans portage ; elle se contente de quelques kilo-octets de
+trafic et de presque aucune mémoire ; et, à travers `tmux`, elle survit à la
+déconnexion de celui qui la regarde.
 
-- **l'ubiquité** : l'interface s'affiche sur n'importe quel terminal
-  compatible, local, série ou distant, sans portage ;
-- **la frugalité** : quelques kilo-octets de trafic et presque aucune mémoire ;
-- **la survie** : à travers `tmux`, elle survit à la déconnexion de celui qui
-  la regarde.
-
-Et une quatrième, moins souvent dite : la contrainte force à ne montrer que
-l'essentiel.
+L'accessibilité mérite une remarque à part, car elle ne joue pas dans le même
+sens pour la ligne de commande et pour les interfaces plein écran. Une
+commande qui écrit des lignes, l'une après l'autre, produit exactement ce
+qu'un lecteur d'écran ou une plage braille savent restituer : du texte, dans
+l'ordre où il arrive, sans image à décrire ni bouton à nommer. Pour une
+personne aveugle, un terminal et un shell restent l'une des interfaces les
+plus utilisables d'un ordinateur. Une TUI, en revanche, redessine des cases
+dispersées sur la grille : le lecteur d'écran voit changer des caractères à
+divers endroits sans savoir lequel compte. Les programmes qui offrent un mode
+ligne à ligne, ou une sortie sans mise en page quand on la demande, restent
+utilisables dans les deux cas.
 
 Historiquement, les fenêtres des applications textuelles étaient dessinées
 avec les glyphes de la table *Box Drawing* d'Unicode (`─ │ ┌ ┐ └ ┘ ├ ┤`) ou,
@@ -839,7 +843,7 @@ applications, et où l'affichage reste libre. Un éditeur plein écran n'a jamai
 eu à réimplémenter le contrôle des tâches, et le noyau n'a jamais eu à savoir
 ce qu'est une fenêtre.
 
-Le passage des consoles à `kmscon` le montre encore : on remplace l'émulateur
+Le passage des consoles en espace utilisateur le montre encore : on remplace l'émulateur
 de terminal du noyau par un programme ordinaire, et rien au-dessus ne bouge,
 ni `termios`, ni la discipline de ligne, ni les sessions, ni les signaux.
 L'émulation pouvait sortir du noyau sans que les couches supérieures s'en
@@ -879,15 +883,14 @@ la section « Job Control » de la documentation de la glibc (`info libc`).
 terminaux virtuels. Jonathan Corbet, Alessandro Rubini et Greg Kroah-Hartman,
 *Linux Device Drivers*, chapitre 18 (O'Reilly).
 
-**La console en espace utilisateur.** La page de changement de Fedora,
-<https://fedoraproject.org/wiki/Changes/UseKmsconVTConsole>, est la source de
-référence sur la bascule : périmètre, incompatibilités, plan de repli. La
-discussion associée, <https://discussion.fedoraproject.org/t/172602>, donne
-les objections et les cas limites. Le projet lui-même est sur
+**La console en espace utilisateur.** Le projet `kmscon`,
 <https://github.com/dvdhrm/kmscon>, avec `libtsm`, son automate d'émulation
-VT100 à VT520, extrait en bibliothèque séparée. Et `kmscon(1)` pour les
-options (`--vt`, `--login`, `--sb-size`, `--font-engine`, `--xkb-layout`),
-ainsi que `kmscon.conf(5)` pour la configuration persistante.
+VT100 à VT520, extrait en bibliothèque séparée.
+
+**La pseudo-console de Windows.** L'article qui l'a présentée, « Windows
+Command-Line: Introducing the Windows Pseudo Console (ConPTY) », sur le blog
+*Windows Command Line* de Microsoft (août 2018), et la série d'articles qui le
+précède sur l'histoire de la console Windows.
 
 **Séquences d'échappement.** La norme ECMA-48, 5ᵉ édition, pour le cadre
 normatif. Les manuels DEC VT100, VT220 et VT510 pour l'héritage, consultables

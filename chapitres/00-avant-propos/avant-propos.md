@@ -38,6 +38,13 @@ pourquoi il est toujours vivant.
 
 ## Pourquoi un livre de plus
 
+Ce livre est né d'une curiosité. Je travaillais dans `vim` et `tmux`, et j'ai
+voulu comprendre ce qui se passait en dessous : pourquoi `Ctrl-C` arrête une
+commande, comment `tmux` garde une session en vie après une déconnexion, ce
+que reçoit réellement un programme quand on tape une touche. En démontant le
+terminal couche par couche, j'ai trouvé la cohérence décrite plus haut, et
+j'ai voulu suivre ce fil à travers tout l'environnement.
+
 J'aurais aimé lire ce livre il y a vingt-cinq ans, et je ne l'ai pas trouvé.
 Les ouvrages sur le sujet existaient, mais chacun n'en couvrait qu'une
 partie.
@@ -118,7 +125,7 @@ composition en 2026.
 **Partie V — Un environnement qui évolue.** *L'environnement texte
 aujourd'hui* montre comment des outils conçus autrement (moteurs
 colonnaires, outils déclaratifs, journal binaire) se branchent sur le tube,
-compare le flux d'octets aux objets typés de PowerShell, explique comment JSON
+suit sa diffusion au-delà de Linux, jusqu'à Windows, compare le flux d'octets aux objets typés de PowerShell, explique comment JSON
 s'est ajouté aux formats de sortie, et pourquoi les agents
 logiciels pilotent les machines en ligne de commande. *Concevoir de
 nouvelles commandes* rassemble les conventions qui permettent à une commande
@@ -139,12 +146,13 @@ le chapitre *Redirections et tubes*, puis la partie consacrée à groff.
 
 ## Un livre composé avec groff
 
-Ce livre est écrit en texte brut avec vim, dans un terminal, versionné avec
+Ce livre est écrit en Markdown avec vim, dans un terminal, versionné avec
 `git`, mis en page par groff avec le paquet de macros `mom`, et converti en
 PDF par une seule commande. Les figures sont décrites en `pic`, un petit
 langage de dessin de 1984. Aucun maillon de la chaîne n'a d'interface
-graphique. Le chapitre *Composer avec groff* détaille la fabrication, y
-compris les difficultés rencontrées.
+graphique. La section *Tout piloter depuis la ligne de commande* détaille la
+fabrication, et le chapitre *Composer avec groff* les difficultés
+rencontrées.
 
 Ce livre a été rédigé à partir de mes notes et recherches, accompagné d'un
 modèle de langage pour assurer la cohérence de rédaction ainsi que la mise en
@@ -182,7 +190,8 @@ dans les exemples appartiennent aux plages réservées à la documentation (RFC
 5737) et ne désignent aucune machine réelle.
 
 Les exemples sont donnés à titre d'illustration, sans garantie. Ils ont été
-écrits sur Fedora 44, avec bash 5.3, les outils GNU et groff 1.23 ; sur un
+écrits sur une distribution Linux récente, avec bash 5.3, les outils GNU et
+groff 1.23 ; sur un
 autre système ou avec d'autres versions, les options et les sorties peuvent
 différer. Avant de lancer une commande qui modifie ou supprime des fichiers,
 mieux vaut la lire et l'essayer sur une copie.

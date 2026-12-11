@@ -56,7 +56,7 @@ l'apparence : c'est la séparation du contenu et du rendu, menée jusqu'au bout.
 
 Ce livre est composé avec groff, avec le paquet de macros `-mom` et une sortie
 PDF. Il n'est pourtant pas écrit en langage groff : chaque chapitre est un
-fichier Markdown, rédigé avec vi dans un terminal, et un script Perl,
+fichier Markdown, rédigé avec vim dans un terminal, et un script Perl,
 `md2mom.pl`, le traduit en macros `-mom`. La source est une arborescence de
 fichiers texte :
 
@@ -336,7 +336,7 @@ Aucun de ces principes n'allait de soi à l'époque. Tous sont devenus des
 
 La plupart des distributions installent un groff minimal, parce que les pages
 de manuel en dépendent, mais ce minimum ne suffit pas pour produire des PDF.
-Sur Fedora et les distributions de la famille Red Hat :
+Sur les distributions de la famille Red Hat :
 
 ```bash
 dnf install groff          # paquet complet, au-delà du socle man

@@ -418,52 +418,6 @@ Dix mesures et deux moyennes en deux commandes : c'est le pipeline de la
 section *Le texte comme interface commune*, appliqué à la mesure des
 performances du réseau.
 
-### Un exemple complet : découper un réseau local
-
-Prenons un cas réel de planification, entièrement traitable en ligne de
-commande. Un réseau `198.51.100.0/24` doit être coupé en deux moitiés, les
-postes de travail d'un côté et les équipements de l'autre, pour pouvoir
-filtrer le trafic entre les deux. Le découpage en deux `/25` donne
-`198.51.100.0/25` (adresses `.1` à `.126`) et `198.51.100.128/25` (adresses
-`.129` à `.254`).
-
-```bash
-ipcalc 198.51.100.0/25          # vérifier le calcul
-sipcalc 198.51.100.0/24 -s 25   # découper automatiquement
-```
-
-Reste à placer les plages dynamiques. Si le serveur DHCP distribue `.100` à
-`.199` sur le `/24` d'origine, ce choix devient invalide après le découpage,
-parce que la plage chevauche la limite entre les deux sous-réseaux. Il faut
-deux plages, une par moitié : par exemple `.50` à `.120` d'un côté, `.180` à
-`.250` de l'autre, en laissant les adresses basses aux équipements fixes
-(passerelle, serveur DNS, imprimante).
-
-```
-198.51.100.0/25     postes de travail
-  .1                passerelle
-  .2 – .49          réservé, adresses fixes
-  .50 – .120        plage DHCP
-  .121 – .126       réservé
-
-198.51.100.128/25   équipements
-  .129              interface de la passerelle côté équipements
-  .130 – .179       adresses fixes (DNS en .153, imprimante en .160)
-  .180 – .250       plage DHCP
-```
-
-La vérification se fait aussi en ligne de commande : balayer la plage pour
-voir ce qui répond déjà, et comparer à la liste prévue.
-
-```bash
-nmap -sn 198.51.100.0/24 -oG - \
-  | awk '/Up$/ {print $2}' | sort -t. -k4 -n > presents.txt
-comm -13 prevus.txt presents.txt      # ce qui répond sans être prévu
-```
-
-On retrouve ici `comm -13`, présenté dans la section *Fichiers, archives et
-binaires*, appliqué cette fois à un audit réseau.
-
 ---
 
 ## 7.4 Son, périphériques et bureau
@@ -872,8 +826,8 @@ registre : un appel système suffit.
 > quotas d'espaces de noms se lisent dans `/proc/sys/user/`
 > (`max_user_namespaces`, `max_pid_namespaces`, `max_net_namespaces` et leurs
 > voisins), et ils sont larges par défaut sur les distributions récentes. Le
-> `kernel.unprivileged_userns_clone` qu'on voit souvent cité est un ajout de
-> Debian et d'Ubuntu ; il n'existe ni sur Fedora ni dans le noyau amont.
+> réglage `kernel.unprivileged_userns_clone` qu'on voit souvent cité est un
+> ajout de certaines distributions ; il n'existe pas dans le noyau amont.
 >
 > Depuis l'intérieur d'un conteneur, en revanche, seul `unshare --user` passe
 > en général : `--pid`, `--net` et `--uts` sont refusés par la politique du
@@ -886,43 +840,24 @@ Les outils de conteneurisation ajoutent à ces deux mécanismes trois choses qui
 ne sont pas dans le noyau : un format d'image en couches, un registre pour les
 distribuer, et un langage pour les construire.
 
-`docker` est le plus connu. `podman` fait la même chose avec deux différences
-importantes : il n'a **pas de démon** (chaque conteneur est un processus fils
-de la commande qui l'a lancé), et il fonctionne **sans privilèges root**,
-grâce aux espaces de noms d'utilisateurs. Sa ligne de commande est compatible
-avec celle de Docker, au point que `alias docker=podman` suffit en général.
+`docker` est le plus connu. `podman` fait la même chose sans démon (chaque
+conteneur est un processus fils de la commande qui l'a lancé) et sans
+privilèges root, grâce aux espaces de noms d'utilisateurs. Sa ligne de
+commande est compatible avec celle de Docker, au point que `alias
+docker=podman` suffit en général.
 
 ```bash
-podman run -it --rm fedora:latest bash         # un conteneur jetable
-podman run -d --name web -p 8080:80 nginx      # en arrière-plan, avec un port
-podman run -v "$PWD:/travail:Z" -w /travail fedora make  # monter le répertoire courant
+podman run -it --rm debian:stable bash        # un conteneur jetable
+podman run -v "$PWD:/travail:Z" -w /travail debian:stable make
 podman ps                                      # les conteneurs en cours
-podman ps -a                                   # y compris ceux arrêtés
-podman images                                  # les images locales
 podman exec -it web bash                       # entrer dans un conteneur
-podman logs -f web                             # suivre sa sortie
-podman inspect web                             # tout savoir, en JSON
-podman stop web && podman rm web
-podman system prune -a                         # nettoyer
-podman generate systemd --new --name web       # produire une unité systemd
+podman inspect web | jq -r '.[0].State.Status' # tout savoir, en JSON
 ```
 
-L'option `:Z` du montage est propre aux systèmes à SELinux : elle réétiquette
-le répertoire pour que le conteneur y accède. C'est la première chose à
-essayer quand un montage échoue avec « permission denied » sur Fedora.
-
-`podman inspect` produit du JSON, que `jq` sait lire :
-
-```bash
-podman inspect web | jq -r '.[0].NetworkSettings.IPAddress'
-podman ps --format json | jq -r '.[] | "\(.Names[0]) \(.State)"'
-podman ps --format '{{.Names}} {{.Status}}'     # ou le format intégré
-```
-
-Les commandes récentes ont presque toutes une option `--format json` : la
-sortie lisible par un humain reste la sortie par défaut, et une sortie
-structurée est disponible pour les programmes, comme le décrit le chapitre
-*Fichiers et formats*.
+L'option `:Z` du montage sert aux systèmes à SELinux : elle réétiquette le
+répertoire pour que le conteneur y accède. Comme beaucoup de commandes
+récentes, `podman` produit du JSON sur demande (`inspect`, `ps --format
+json`), que `jq` sait lire.
 
 ### Construire une image
 
@@ -931,158 +866,55 @@ deux noms sont reconnus. C'est une suite d'instructions, et chacune produit
 une couche du système de fichiers de l'image.
 
 ```dockerfile
-FROM fedora:43
-
-RUN dnf install -y gcc make git vim-enhanced \
-    && dnf clean all
-
-COPY ./scripts/install-outils.sh /tmp/install-outils.sh
-RUN chmod +x /tmp/install-outils.sh \
-    && /tmp/install-outils.sh \
-    && rm -f /tmp/install-outils.sh
-
+FROM debian:stable
+RUN apt-get update && apt-get install -y gcc make git vim \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /travail
-ENV LANG=fr_FR.UTF-8
 CMD ["bash"]
 ```
 
-```bash
-podman build -t mon-env:1 .
-podman build -t mon-env:1 -f Containerfile.dev .
-podman history mon-env:1          # les couches, avec leur taille
-```
+Une couche est immuable : un fichier supprimé par une instruction `RUN`
+ultérieure reste dans la couche où il a été créé, et on peut encore l'en
+extraire. C'est pourquoi l'installation et le nettoyage tiennent dans la même
+instruction, et pourquoi un secret copié dans une image y reste, même supprimé
+ensuite.
 
-La construction d'une image a ses pièges.
+### Un environnement de développement en conteneur
 
-**Une couche est immuable.** Un fichier supprimé par une instruction `RUN`
-ultérieure reste dans la couche où il a été créé : il continue d'occuper de la
-place dans l'image, et on peut encore l'en extraire. D'où l'enchaînement avec
-`&&` ci-dessus : la copie, l'exécution et la suppression doivent tenir dans
-**la même instruction** `RUN` pour que le fichier n'existe dans aucune couche
-finale. C'est aussi pourquoi un secret passé par `COPY` reste dans l'image
-pour toujours, même supprimé ensuite.
+Cet usage s'est beaucoup répandu, parce qu'il sépare les outils d'un projet de
+la machine qui les héberge. Un projet demande une version précise d'un
+interpréteur ou d'un compilateur, un autre une version incompatible ; à force
+de tout installer sur la même machine, on obtient un environnement que
+personne ne sait reproduire.
 
-**L'ordre détermine le cache.** Chaque instruction est mise en cache, et la
-première qui change invalide toutes les suivantes. On place donc ce qui change
-rarement, comme l'installation des paquets, avant ce qui change souvent, comme
-la copie du code source.
-
-### Les environnements de développement en conteneur
-
-Cet usage s'est beaucoup répandu ces dernières années, parce qu'il règle un
-problème concret : séparer les outils de développement de la machine qui les
-héberge.
-
-Un projet Python demande une version précise de l'interpréteur ; un autre en
-demande une incompatible. Un projet Rust a besoin d'une version de la chaîne
-de compilation ; un autre, d'une plus ancienne. À force de tout installer sur
-la même machine, on obtient un environnement que personne ne sait reproduire,
-et le classique « ça marche chez moi ».
-
-Un conteneur de développement contient la chaîne de compilation et les
-bibliothèques du projet, et rien d'autre. La machine hôte garde l'éditeur, le
-terminal et la configuration personnelle. La séparation est nette : **la
-chaîne de construction est propre au projet, les outils d'édition restent
-locaux.**
-
-Les prérequis sont modestes : SSH suffit, et il est déjà installé partout. Le
-code peut être partagé par un montage du répertoire local, ou vivre
-entièrement dans le conteneur. Dans le premier cas, l'éditeur de l'hôte
-travaille sur les fichiers normalement ; dans le second, on y accède par
-SSHFS, ou on édite à distance avec les fonctions intégrées de l'éditeur, comme
-`netrw` et `:e scp://…` pour Vim.
-
-Il y a deux façons de le mettre en place.
-
-**Avec `devcontainer.json`.** Microsoft a popularisé un fichier de description
-que l'éditeur lit pour construire ou rejoindre l'environnement. La
-spécification est publique, et documentée sur `containers.dev`. VS Code le
-gère par une extension ; d'autres éditeurs par un greffon. Le fichier décrit
-l'image, les montages, les ports, les variables d'environnement, et les
-extensions à charger dans l'éditeur. Derrière, l'éditeur appelle `docker` ou
-`podman` avec un `Containerfile`.
-
-```json
-{
-  "name": "projet-rust",
-  "build": { "dockerfile": "Containerfile" },
-  "workspaceFolder": "/travail",
-  "mounts": ["source=${localWorkspaceFolder},target=/travail,type=bind,Z"],
-  "forwardPorts": [8080],
-  "postCreateCommand": "cargo fetch"
-}
-```
-
-**Sans `devcontainer.json`.** Rien n'oblige à passer par ce fichier. Un
-`Containerfile` et une commande suffisent, et le résultat est plus
-transparent :
+Le conteneur contient la chaîne de compilation et les bibliothèques du projet,
+et rien d'autre. La machine hôte garde l'éditeur, le terminal et la
+configuration personnelle. Un `Containerfile` et une commande suffisent :
 
 ```bash
-podman build -t dev-rust .
-podman run -it --rm \
-    -v "$PWD:/travail:Z" -w /travail \
-    -p 8080:8080 \
-    dev-rust bash
+podman build -t dev-projet .
+podman run -it --rm -v "$PWD:/travail:Z" -w /travail dev-projet bash
 ```
 
-Dans un environnement entièrement textuel, cette forme est la plus simple : il
-n'y a rien à installer dans un éditeur, et la commande est lisible. Deux
-détails de confort sont à prévoir.
+Le code reste dans le répertoire de l'hôte, que l'éditeur ouvre normalement,
+et la compilation se fait dans le conteneur. Certains éditeurs savent lire un
+fichier de description, `devcontainer.json`, qui automatise ces deux
+commandes ; il n'apporte rien qu'une ligne de shell ne sache faire.
 
-Le premier est la configuration du terminal. Si le conteneur héberge le
-travail plutôt que de simplement le compiler, il faut y retrouver son
-`.bashrc`, son `.vimrc` et son `.tmux.conf`. Deux solutions : les inclure dans
-l'image à la construction, ou les monter depuis l'hôte, ce qui permet de les
-modifier sans reconstruire.
+### Conteneur ou machine virtuelle
 
-```bash
-podman run -it --rm \
-    -v "$HOME/.vimrc:/root/.vimrc:ro,Z" \
-    -v "$HOME/.tmux.conf:/root/.tmux.conf:ro,Z" \
-    -v "$PWD:/travail:Z" -w /travail \
-    dev-rust bash
-```
+D'autres outils isolent plus ou moins finement : `chroot`, l'ancêtre, qui ne
+change que la racine ; `bwrap`, sur lequel repose Flatpak, pour un seul
+programme ; `distrobox`, pour utiliser une autre distribution comme un shell de
+plus, avec le répertoire personnel de l'hôte.
 
-Le second est l'outillage d'édition. Le `devcontainer.json` sert entre autres
-à charger dans l'éditeur un serveur de langage, c'est-à-dire un programme qui
-fournit complétion, navigation et diagnostics selon le protocole LSP. En
-console, il faut l'installer dans le conteneur et le configurer dans son
-éditeur. Le site `langserver.org` recense les serveurs disponibles par
-langage, et il y en a pour tous les langages courants.
-
-Le reste est à l'avenant. Le débogueur se connecte par SSH à la cible, la
-compilation se fait dans le conteneur à la demande de l'hôte, le formatage
-peut être local ou distant selon ce qui est installé où. Chaque pièce est un
-programme séparé, reliée aux autres par un protocole texte ou par un socket.
-
-### Les autres façons d'isoler
-
-Les conteneurs ne sont pas le seul outil d'isolation, et ils ne sont pas
-toujours le bon.
-
-| Outil | Pour quoi |
-|---|---|
-| `podman`, `docker` | applications et environnements complets, images distribuables |
-| `systemd-nspawn` | un système complet dans un répertoire, sans image |
-| `bwrap` (bubblewrap) | isoler un seul programme, finement ; la base de Flatpak |
-| `firejail` | isoler une application de bureau, par profils |
-| `chroot` | l'ancêtre : changer la racine, sans autre isolation |
-| `flatpak` | distribuer une application de bureau avec son isolation |
-| `toolbox`, `distrobox` | un conteneur intégré à l'hôte, pour le développement |
-| machine virtuelle (`qemu`) | quand il faut un autre noyau, ou une isolation forte |
-
-Pour l'usage quotidien, `distrobox` crée un conteneur dont le répertoire
-personnel est celui de l'hôte et dont les applications graphiques s'affichent
-normalement. On y installe une autre distribution, par exemple une Debian
-stable sur une Fedora, et on l'utilise comme un shell de plus.
-
-Il faut enfin distinguer un conteneur d'une machine virtuelle. Un conteneur
+Reste à distinguer un conteneur d'une machine virtuelle. Un conteneur
 partage le noyau de l'hôte : il est léger, il démarre en quelques
 millisecondes, et son isolation dépend de la correction du noyau. Une machine
-virtuelle émule le matériel : elle est lourde, elle démarre en quelques
-secondes, et son isolation est beaucoup plus forte. Pour isoler un
-environnement de développement, le conteneur suffit. Pour exécuter du code
-dont on se méfie, la machine virtuelle est le bon outil.
+virtuelle émule le matériel : elle est plus lourde, et son isolation est
+beaucoup plus forte. Pour isoler un environnement de développement, le
+conteneur suffit. Pour exécuter du code dont on se méfie, la machine virtuelle
+est le bon outil.
 
 ---
 
@@ -1127,9 +959,9 @@ identifier le service ou le fichier qui porte l'état, trouver le client en
 ligne de commande qui lui parle, lui demander une sortie structurée, et
 laisser les filtres des chapitres précédents faire le reste.
 
-C'est ce que faisaient le pipeline d'exemple de la section *Le texte comme
-interface commune* et le `comm -13` de l'audit réseau de la section *Réseau*.
-Le même `awk` qui calcule un salaire moyen compte les codes de réponse HTTP,
+C'est ce que faisait le pipeline d'exemple de la section *Le texte comme
+interface commune*, et ce que font `curl -w` et `awk` dans la section
+*Réseau*. Le même `awk` qui calcule un salaire moyen compte les codes de réponse HTTP,
 et le même `sort` trie des noms de paquets par taille : ces outils ne
 dépendent d'aucun domaine, seulement de la forme de leur entrée.
 

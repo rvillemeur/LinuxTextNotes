@@ -333,11 +333,9 @@ Ce sous-système est plutôt rigide. Le nombre de consoles est
 fixé, leur émulation est figée dans le noyau, leurs capacités sont celles que
 le noyau implémente. D'où la troisième famille.
 
-Cette description vaut depuis trente ans, et elle est en train de cesser
-d'être exacte. Fedora est la première distribution majeure à faire passer ses
-consoles à un émulateur en espace utilisateur, `kmscon`. Le mécanisme est
-celui de la troisième famille, appliqué à la deuxième (voir la section
-*`kmscon` : la console Linux rejoint les pseudo-terminaux*).
+Cette description vaut depuis trente ans, mais elle commence à vieillir :
+la console peut aujourd'hui passer par le mécanisme de la troisième famille
+(voir la section *La console rejoint les pseudo-terminaux*).
 
 ### Le pseudo-terminal
 
@@ -492,165 +490,48 @@ Rien de tout cela n'a demandé de modifier le noyau, `ssh` ou le shell :
 sessions comme n'importe quel programme. `screen` procédait déjà ainsi en
 1987.
 
-Ce livre est né d'une curiosité de ce genre. L'auteur travaillait dans `vim`
-et `tmux`, et a voulu comprendre ce qui se passait en dessous. En démontant
-le terminal couche par couche, il a trouvé un ensemble cohérent, alors que
-personne ne l'avait conçu d'un seul tenant : des pièces ajoutées sur
-cinquante ans, qui s'emboîtent parce que chacune respecte les mêmes
-conventions.
-
-### `kmscon` : la console Linux rejoint les pseudo-terminaux
+### La console rejoint les pseudo-terminaux
 
 La deuxième famille est la seule des trois où l'émulation du terminal se fait
-dans le noyau. Cette exception est reconnue depuis longtemps, et elle est en
-train de disparaître. En 2026, Fedora 45 est la première distribution majeure
-à remplacer la console du noyau par un programme ordinaire : **`kmscon`**.
+dans le noyau, et cette exception tend à disparaître. Des programmes comme
+`kmscon` remplacent la console du noyau par un émulateur ordinaire : il
+dessine lui-même les caractères sur la carte graphique, interprète les
+séquences d'échappement en espace utilisateur, et lance `login` sur un
+pseudo-terminal dont il tient le maître. Dans une telle console, la commande
+`tty` répond `/dev/pts/1`, comme dans une fenêtre de bureau, et non
+`/dev/tty3`.
 
-#### Ce qui est remplacé, exactement
-
-Dire que « le noyau n'émule plus de terminal » est presque exact, et la nuance
-compte pour comprendre l'architecture.
-
-Du côté du noyau, deux morceaux distincts se cachent derrière le mot
-« console ». Le sous-système **VT** (`drivers/tty/vt/`) tient les terminaux
-virtuels : il interprète les séquences d'échappement, maintient le tampon de
-caractères et d'attributs, et gère la commutation entre consoles. Le pilote
-**`fbcon`** est le dessinateur : il prend ce tampon et le rend en pixels sur
-le tampon vidéo.
-
-La proposition de changement de Fedora vise `fbcon` nommément (« replace the
-kernel console fbcon with the userspace console kmscon ») et annonce comme
-objectif de plus long terme de déprécier l'émulation `fbcon`/`fbdev` dans le
-noyau, dont elle est « la première étape ». Le projet `kmscon`, lui, se décrit
-depuis ses débuts comme une tentative de remplacer l'implémentation VT du
-noyau par une console en espace utilisateur.
-
-En pratique, aujourd'hui :
-
-- `kmscon` ouvre directement le périphérique DRM/KMS de la carte graphique, et
-  dessine lui-même les caractères. Il ne dépend d'aucune bibliothèque
-  graphique, seulement de `libdrm` ;
-- l'émulation de terminal proprement dite, c'est-à-dire l'automate VT100 à
-  VT520 décrit au chapitre *Codes de contrôle et interfaces texte*, est
-  assurée par la bibliothèque **`libtsm`**, en espace utilisateur ;
-- `kmscon` **occupe** malgré tout un terminal virtuel du noyau, qu'on lui
-  désigne par `--vt=ttyN`, et il passe par les API VT du noyau pour la
-  commutation. Sa page de manuel dit qu'il « remplace la console Linux sur ce
-  VT » ;
-- `fbcon` reste compilé dans le noyau. Il sert au démarrage, à la saisie de la
-  phrase de passe de chiffrement, et de solution de repli.
-
-Autrement dit : la couche qui *interprète* et qui *dessine* quitte le noyau ;
-la couche qui *numérote* les consoles et qui commute entre elles y reste.
-
-#### Pourquoi cela appartient à la troisième famille
-
-`kmscon` ne lance pas un shell sur `/dev/ttyN`. Il « engendre `login(1)` sur
-chaque nouveau terminal » ; dans l'unité `systemd` de Fedora, c'est `agetty` :
-
-```
-kmscon --vt=tty3 --seats=seat0 --no-switchvt --login -- /sbin/agetty …
-```
-
-Le programme fils a donc besoin d'un terminal, et ce terminal ne peut pas être
-le VT lui-même : si c'était le cas, c'est encore l'émulateur du noyau qui
-interpréterait les séquences, et `libtsm` ne servirait à rien. Le terminal du
-fils est donc un **pseudo-terminal**, exactement comme sous `xterm` ou sous
-`ssh`. `kmscon` tient le maître, `agetty` puis le shell tiennent l'esclave.
-
-Un `tty` tapé dans une console le confirme : la réponse est `/dev/pts/1`,
-comme dans une fenêtre Konsole, et non `/dev/tty3`.
-
-Conséquence : **les trois familles deviennent deux**. Le terminal série reste
-à part, parce que ses octets viennent d'un câble. Tout le reste (console
-locale, fenêtre de bureau, session `ssh`, `tmux`) devient un programme en
-espace utilisateur au-dessus d'un pseudo-terminal. La solution inventée au
-début des années quatre-vingt pour les connexions réseau et les fenêtres
-graphiques finit par absorber la console du noyau.
+Les trois familles deviennent alors deux. Le terminal série reste à part,
+parce que ses octets viennent d'un câble. Tout le reste (console locale,
+fenêtre de bureau, session `ssh`, `tmux`) est un programme en espace
+utilisateur au-dessus d'un pseudo-terminal. La console y gagne ce qu'apporte
+un programme ordinaire : des polices Unicode, plusieurs dispositions de
+clavier, un tampon de défilement, et un plantage qui relance un service au
+lieu de faire tomber le noyau.
 
 L'architecture décrite à la section *Anatomie d'un tty : trois couches, un
 seul nom* rend ce changement possible : rien au-dessus de la couche d'octets
-ne bouge. Même `termios`, même discipline N_TTY, mêmes sessions, mêmes groupes
-de processus, mêmes signaux. On change d'émulateur et `Ctrl-C` fonctionne
-exactement comme avant, parce qu'il n'a jamais dépendu de l'émulateur.
+ne bouge. Même `termios`, même discipline N_TTY, mêmes sessions, mêmes
+signaux. On change d'émulateur et `Ctrl-C` fonctionne exactement comme avant,
+parce qu'il n'a jamais dépendu de l'émulateur.
 
-#### Ce qu'on y gagne
+### Windows adopte le pseudo-terminal
 
-Les arguments retenus par Fedora sont ceux qu'on attend d'un passage en espace
-utilisateur, plus quelques-uns propres au cas.
+Le même modèle a fini par gagner un système qui ne doit rien à Unix. Jusqu'en
+2018, la console de Windows n'avait pas d'équivalent du pseudo-terminal : un
+programme en mode texte la pilotait par des appels de fonctions (placer le
+curseur, changer la couleur d'une case), et un émulateur tiers devait relire
+le contenu de la console pour savoir quoi afficher. Cette année-là, Windows 10
+a reçu *ConPTY*, une « pseudo-console ». L'émulateur crée deux tubes, lance le
+programme, et échange avec lui un flux d'octets où les séquences
+d'échappement du VT100 portent les ordres d'affichage, exactement comme un
+émulateur Unix avec le maître d'un pseudo-terminal.
 
-**Clavier.** `kmscon` utilise `libxkbcommon`, c'est-à-dire le même moteur de
-dispositions que X11 et Wayland, sans dépendre d'eux. Il gère plusieurs
-dispositions à la fois, avec un raccourci configurable pour passer de l'une à
-l'autre, ce que la console du noyau n'a jamais su faire.
-
-**Unicode et polices.** Rendu par `freetype` ou `pango`, police choisie par
-`fontconfig`, meilleure gestion des caractères à double chasse. Afficher du
-japonais ou de l'arabe dans la console ne dépend plus d'une police de 256
-glyphes chargée par `setfont`.
-
-**Défilement.** Un tampon de défilement de 1000 lignes par défaut, réglable
-par `--sb-size`, parcouru par `Maj+PageHaut` et `Maj+PageBas`.
-
-**Robustesse.** L'argument le plus parlant : « un plantage de `kmscon` fait
-que le service `systemd` le redémarre ; un plantage de `fbcon` déclenche un
-*kernel panic* ». Et un émulateur de terminal en espace utilisateur ne peut
-plus servir de surface d'attaque contre le noyau.
-
-**Repli.** Si `kmscon` ne démarre pas, Fedora revient à `getty` et `fbcon`.
-
-#### Ce qu'on y perd
-
-La liste des incompatibilités est courte et précise, et elle concerne surtout
-des outils d'administration anciens.
-
-- **`setfont` et `loadkeys` ne fonctionnent plus.** Ils configurent la police
-  et la disposition clavier *du noyau*, qui n'affiche plus rien. La
-  configuration passe par `/etc/kmscon/kmscon.conf`, et par défaut `kmscon`
-  prend la disposition déclarée à `localectl`.
-- **`gpm` et `consolation` ne fonctionnent plus.** Ces démons ajoutaient le
-  pointeur de souris à la console du noyau en détournant le tty. `kmscon`
-  intègre son propre support souris, avec sélection et copier-coller.
-- **Lancer une application graphique depuis la console ne marche plus
-  directement.** `kmscon` tient le périphérique DRM en accès exclusif. Un
-  `startx` lancé depuis une console `kmscon` doit passer par le script
-  `kmscon-launch-gui`.
-- Plus généralement, Fedora prévient que « `kmscon` est un peu différent de
-  `fbcon`, donc certaines applications ne fonctionneront pas dessus ».
-
-#### Le mécanisme de bascule
-
-Tout tient dans un lien symbolique. `systemd` démarre un terminal à la demande
-par l'unité modèle `autovt@.service`, qui pointe traditionnellement vers
-`getty@.service`. Fedora la fait pointer vers `kmsconvt@.service` :
-
-```bash
-ls -l /usr/lib/systemd/system/autovt@.service
-# avant : -> getty@.service
-# après : -> kmsconvt@.service
-```
-
-Pour essayer sans basculer tout le système, on redirige l'unité pour une seule
-console :
-
-```bash
-sudo ln -s /usr/lib/systemd/system/kmsconvt@.service \
-           /etc/systemd/system/autovt@.service
-sudo systemctl restart kmsconvt@tty3
-```
-
-Et pour revenir en arrière : ne pas installer `kmscon`, ou rétablir le lien
-vers `getty@.service`.
-
-> **État au moment de la rédaction (décembre 2026).** Le changement
-> `UseKmsconVTConsole` est porté par Jocelyn Falempe, accepté pour Fedora 45
-> après un report depuis Fedora 44, et présent dans la bêta du 15 septembre
-> 2026. Des rapports d'anomalie postérieurs font état de consoles
-> inutilisables sur certaines configurations, et d'un retour à `fbcon`. Le
-> détail de ce qui a été livré dans la version finale, et sur quel matériel,
-> est à vérifier avant publication. Quelle que soit l'issue, la direction est
-> claire : l'émulation de terminal quitte le noyau, et la console locale
-> rejoint la famille des pseudo-terminaux.
+Le Terminal Windows, publié l'année suivante, repose sur ce mécanisme, et les
+émulateurs venus du monde Unix peuvent désormais tourner sous Windows sans
+traduire chaque appel. Le pseudo-terminal, inventé pour les connexions réseau
+des premiers Unix, est devenu la façon ordinaire de relier un programme en
+mode texte à son affichage, quel que soit le système.
 
 ---
 
@@ -796,7 +677,7 @@ s'arrête, redessine. Le noyau ne fait que transporter les octets et produire
 les signaux qu'on lui demande.
 
 Cette organisation est celle des premiers Unix, et un noyau Linux de 2026 la
-garde presque telle quelle ; le passage des consoles à `kmscon` n'y change
+garde presque telle quelle ; le passage des consoles en espace utilisateur n'y change
 rien. Reste à voir ce que les programmes écrivent dans ce flux d'octets pour
 placer le texte à l'écran au lieu de l'empiler : c'est le sujet du chapitre
 suivant.

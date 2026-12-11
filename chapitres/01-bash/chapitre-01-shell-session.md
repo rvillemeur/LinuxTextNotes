@@ -131,7 +131,7 @@ cinquante ans.
 
 ---
 
-## 1.2 Les huit responsabilités de bash
+## 1.2 Les huit étapes du travail de bash
 
 Les manuels présentent en général bash dans l'ordre de son implémentation : la
 syntaxe, puis les expansions, puis les redirections. On ne le découvre pas
@@ -316,7 +316,7 @@ avec `bash -l` :
 **Shell interactif sans connexion**, par exemple dans un nouvel onglet de
 terminal :
 
-1. `/etc/bash.bashrc` (Debian) ou `/etc/bashrc` (Fedora)
+1. `/etc/bash.bashrc` ou `/etc/bashrc`, selon la distribution
 2. puis `~/.bashrc`
 
 **Shell non interactif**, qui exécute un script :
@@ -352,6 +352,11 @@ dans `~/.bash_profile` ne fonctionne que dans le premier terminal.
 > distributions, mais pas de toutes. C'est pourquoi beaucoup de `~/.bashrc`
 > fournis par les distributions commencent par sortir immédiatement si le
 > shell n'est pas interactif :
+>
+> ```bash
+> # en tête de ~/.bashrc : rien à faire pour un shell non interactif
+> [[ $- == *i* ]] || return
+> ```
 
 ### Les options de comportement : `set` et `shopt`
 
@@ -883,7 +888,7 @@ echo ${#x}        # 2  — ici, c'est la longueur de la chaîne « 42 »
 `declare -i x` force l'interprétation entière à chaque affectation, mais c'est
 rare en pratique ; l'arithmétique explicite est plus lisible.
 
-### Les guillemets : quatre mécanismes
+### Les guillemets et la contre-oblique
 
 Les guillemets servent à choisir quelles étapes d'expansion s'appliquent.
 

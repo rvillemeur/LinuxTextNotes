@@ -21,8 +21,7 @@ tous, pourquoi les flèches du clavier fonctionnent dans `vim` et pas dans
 et pourquoi un éditeur plein écran s'affiche depuis quarante ans sur
 n'importe quelle machine sans adaptation.
 
-On écrit encore des émulateurs de terminal. Alacritty et kitty sont sortis en
-2017, WezTerm en 2019, foot en 2020 pour Wayland, Ghostty en 2024, et
+On écrit encore des émulateurs de terminal, comme Alacritty ou Ghostty, et
 plusieurs rendent le texte par le processeur graphique. Pendant ces mêmes
 années, la plupart des autres applications de bureau passaient dans le
 navigateur.
