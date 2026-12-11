@@ -827,7 +827,7 @@ ambition était plus large.
 
 Chaque outil répond mieux au problème pour lequel il a été conçu. Pour une
 thèse de mathématiques, LaTeX s'impose. Pour une page de manuel, c'est groff,
-puisque c'est sa fonction première. Pour un livre technique qu'on veut
+puisque c'est devenu sa fonction première. Pour un livre technique qu'on veut
 composer avec les outils du système, sans installer sept gigaoctets, groff
 convient très bien.
 
