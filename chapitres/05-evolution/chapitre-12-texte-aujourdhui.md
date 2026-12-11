@@ -524,38 +524,115 @@ Ces règles valaient déjà pour les scripts.
 
 ---
 
-## 12.7 Ce que l'IA n'apporte pas
+## 12.7 Une expertise qui se déplace
 
-Un modèle se trompe avec assurance. Il invente des options, produit une
+Un modèle se trompe avec assurance. Il invente une option, écrit une
 expression régulière presque juste, confond la syntaxe de GNU sed et celle de
-BSD, et ses erreurs ressemblent aux bonnes réponses.
+BSD, et ses erreurs ressemblent aux bonnes réponses. Dit ainsi, c'est une
+mise en garde générale. La fabrication de ce livre en donne trois exemples
+précis, tirés de l'historique de son dépôt. Dans chacun, le modèle a écrit
+vite et presque juste, et c'est l'auteur qui a vu le défaut.
 
-Un `rm -rf` lancé sur la suggestion d'un modèle est lancé par la personne qui
-a appuyé sur Entrée, et c'est elle qui en répond.
+### Un accent grave qui disparaît
 
-Un pipeline obtenu sans comprendre ce qu'il fait devient un problème le jour
-où il donne un résultat faux sans message d'erreur : personne ne sait où
-chercher.
+En relisant le PDF du chapitre *Le shell et la session*, l'auteur remarque
+une phrase étrange dans la section sur la substitution de commande : « La
+forme `commande` est l'ancienne syntaxe ». Il manque les deux accents graves
+qui entourent le mot, et qui sont justement le sujet de la phrase.
 
----
+Le défaut ne se voit que sur la page composée. La source Markdown est juste :
+pour écrire un accent grave dans du code, on l'entoure de deux accents
+graves, ``` `` `commande` `` ```. groff ne signale rien, et le journal reste
+vide. Il fallait lire la page et savoir ce qu'elle devait dire.
 
-## 12.8 Une expertise qui se déplace
+Une fois le symptôme décrit, le modèle a trouvé la cause en deux minutes.
+`md2mom.pl` reconnaissait le code en ligne avec une expression régulière qui
+s'arrêtait au premier accent grave rencontré. Le code `` `commande` `` était
+donc coupé en morceaux, et les accents graves avalés au passage. La
+correction suit la règle de CommonMark : un code se ferme sur le même nombre
+d'accents graves qu'à son ouverture. Elle a réparé du même coup deux autres
+passages touchés sans que personne l'ait remarqué : le tableau des guillemets
+du même chapitre et les marques de `vi` au chapitre *Codes de contrôle et
+interfaces texte*.
+
+Le partage du travail est net. Repérer le défaut demandait de savoir lire une
+page ; le corriger demandait de connaître le programme, et le modèle l'avait
+écrit.
+
+### `TERM` et `xterm-256color`
+
+La section *L'écran, puis le VT100* du chapitre *Du télétype au
+pseudo-terminal* disait, dans sa première version, que la variable `TERM`
+vaut souvent `xterm-256color`, « un descendant revendiqué du VT100 ». La
+phrase est courte, sonne bien, et rapproche deux noms que le lecteur
+connaît.
+
+L'auteur n'y voyait pas de lien. Pourquoi un émulateur de terminal récent,
+qui tourne sous Wayland, se présenterait-il sous le nom d'un programme de
+X Window ? Et en quoi `xterm` descendrait-il du VT100 ? La phrase
+supposait ce qu'elle devait expliquer.
+
+Pour répondre à la question, il fallait savoir comment fonctionne terminfo,
+décrit au chapitre suivant : `TERM` ne désigne pas le programme qui tourne,
+mais la fiche qui décrit les séquences qu'il comprend. `xterm` a imité le
+VT100, sa fiche est devenue la référence, et les émulateurs qui parlent la
+même langue la reprennent pour que les programmes les reconnaissent. La
+phrase actuelle dit cela : le nom de l'émulateur de X Window est resté celui
+de la langue que parlent les terminaux.
+
+Le modèle n'avait pas écrit une erreur, mais un raccourci. Seul quelqu'un qui
+savait ce qu'il y avait derrière pouvait voir qu'il manquait une étape.
+
+### Le service des brevets
+
+La première version de la section *Généalogie : de RUNOFF à groff 1.23*
+racontait les débuts d'Unix ainsi : l'équipe travaillait sur son temps libre,
+sur une machine récupérée, et le service des brevets, qui se servait du
+système pour rédiger ses dossiers, lui avait donné sa légitimité aux Bell
+Labs. L'histoire est connue, plausible, et presque juste.
+
+L'auteur a demandé d'où elle venait. Il a suffi de cette question pour que
+le modèle revienne aux sources, l'article de Dennis Ritchie sur l'évolution
+d'Unix et les mémoires de Brian Kernighan, et constate qu'il avait mêlé deux
+machines et deux époques. La machine récupérée est le PDP-7 de 1969. Le
+service des brevets n'arrive qu'en 1971, sur un PDP-11 que l'équipe a obtenu
+en 1970 en proposant un système d'édition et de mise en forme de texte. Le
+texte du chapitre suit maintenant cette chronologie, et les deux sources
+figurent dans la bibliographie.
+
+Ici, l'auteur ne connaissait pas la bonne réponse. Il savait seulement qu'une
+anecdote doit avoir une source, et il l'a demandée.
+
+### Ce que les trois épisodes ont en commun
+
+Dans les trois cas, le modèle a fait gagner du temps. Il a écrit le
+convertisseur, trouvé la cause du défaut, reformulé la phrase, retrouvé les
+sources. Sans lui, groff et `-mom` auraient demandé des semaines
+d'apprentissage avant de produire ce livre (voir la section *Des outils
+anciens redevenus abordables*).
+
+Dans les trois cas aussi, l'erreur ne se voyait pas de l'intérieur. Le
+journal de groff était vide, la phrase sur `TERM` était lisible, l'anecdote
+des brevets était cohérente. Il a fallu quelqu'un pour lire la page
+composée, pour savoir ce que recouvre `TERM`, ou pour demander une source.
 
 On attendait d'un utilisateur expérimenté de la ligne de commande qu'il
-connaisse les options par cœur. On attend aujourd'hui de lui qu'il sache lire
-une commande qu'il n'a pas écrite, qu'il connaisse la machine sur laquelle
-elle va tourner, et qu'il relise ce qui a changé après coup.
+connaisse les options par cœur. Un modèle les connaît maintenant mieux que
+lui. On attend désormais de cet utilisateur qu'il sache lire une commande
+qu'il n'a pas écrite, qu'il connaisse la machine sur laquelle elle va
+tourner, et qu'il relise ce qui a changé. Ces savoirs sont ceux des chapitres
+précédents : ce que le shell fait d'une ligne avant de l'exécuter, pourquoi
+`sort` trie `10` avant `9`, ce que vaut le code de retour d'un pipeline,
+comment un terminal interprète les octets qu'on lui envoie. Ils servent moins
+à taper la commande qu'à décider si on la lance.
 
-Ces trois savoirs sont ceux des chapitres précédents : ce que le shell fait
-d'une ligne avant de l'exécuter, pourquoi `sort` trie `10` avant `9`, ce que
-vaut le code de retour d'un pipeline, comment un terminal interprète les
-octets qu'on lui envoie. Avec les agents, on s'en sert surtout avant
-d'appuyer sur Entrée, plutôt qu'en tapant la commande.
+Une responsabilité, enfin, ne se délègue pas. Un `rm -rf` lancé sur la
+suggestion d'un modèle est lancé par la personne qui a appuyé sur Entrée.
 
 Les outils changent aussi. Ceux qu'un agent utilise bien sont ceux qu'on
 utilisait déjà bien dans un script : sortie structurée sur demande, codes de
 retour fiables, messages d'erreur explicites, mode simulation. Ces conventions
-sont rassemblées, pour qui écrit des outils, dans le chapitre *Concevoir de
+sont rassemblées, pour qui écrit des commandes, dans le chapitre *Concevoir de
 nouvelles commandes*.
 
 ---

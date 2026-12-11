@@ -47,6 +47,13 @@ années soixante-dix. C'est la raison pour laquelle l'environnement texte n'a
 pas vieilli comme les interfaces graphiques de la même époque : il n'impose
 presque rien à ceux qui veulent y entrer.
 
+Les modèles de langage s'y sont installés de la même façon : ils lisent des
+fichiers, lancent des commandes et lisent leur sortie. Ils rendent abordables
+des outils qu'on n'avait plus le temps d'apprendre, et la composition de ce
+livre en a profité. Ils ne dispensent pas de comprendre ces outils : c'est
+cette compréhension qui permet de voir qu'une page, une phrase ou une
+commande est fausse, et de poser la question qui la corrige.
+
 Il reste enfin un argument qui n'a rien de technique. Une commande se lit, se
 copie dans un message, se versionne, et fonctionne encore dix ans plus tard.
 Ce livre a été écrit avec vim et tmux dans un terminal sous Fedora, et mis en
