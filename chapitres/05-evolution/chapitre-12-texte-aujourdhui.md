@@ -1,4 +1,4 @@
-# Chapitre 13 — L'environnement texte aujourd'hui
+# Chapitre 12 — L'environnement texte aujourd'hui
 
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
@@ -12,7 +12,7 @@ logique, et des modèles de langage le pilotent par la ligne de commande.
 
 ---
 
-## 13.1 Les limites des outils textuels
+## 12.1 Les limites des outils textuels
 
 Certains travaux se font mal avec des filtres de texte. Les outils qui s'en
 chargent ne remplacent pas pour autant le tube : la plupart s'y branchent.
@@ -150,7 +150,7 @@ représentation qui lui convient.
 
 ---
 
-## 13.2 Le poids de l'existant
+## 12.2 Le poids de l'existant
 
 Les outils Unix ont cinquante ans. Ils durent d'abord parce qu'une
 interface qui ne promet presque rien casse rarement, ensuite parce qu'ils
@@ -176,7 +176,7 @@ ans.
 
 ---
 
-## 13.3 Texte ou objets typés : bash et PowerShell
+## 12.3 Texte ou objets typés : bash et PowerShell
 
 Les objets typés, comme ceux de PowerShell, transportent plus d'information
 qu'un flux de texte. Voyons ce que coûte le texte, et ce que chaque approche
@@ -310,7 +310,7 @@ structurés* donne des exemples de ces outils.
 
 ---
 
-## 13.4 Les agents logiciels en ligne de commande
+## 12.4 Les agents logiciels en ligne de commande
 
 Depuis 2024, des modèles de langage pilotent des machines, et ils le font
 surtout par la ligne de commande.
@@ -399,12 +399,12 @@ modification n'installe que groff, fontforge et deux paquets de polices.
 
 Le modèle ne dispense pas de connaître l'outil. Pour comprendre pourquoi un
 titre reste seul en bas de page, et juger la correction proposée, il faut
-savoir ce que sont une trappe et une diversion (voir la section *Les
+savoir ce que sont une trappe et une diversion (voir l'annexe *Les
 mécanismes internes de groff*).
 
 ---
 
-## 13.5 Vérifier plutôt que mémoriser
+## 12.5 Vérifier plutôt que mémoriser
 
 ### Ce qui a perdu de sa valeur
 
@@ -473,7 +473,7 @@ file -i donnees.csv
 
 ---
 
-## 13.6 La traçabilité
+## 12.6 La traçabilité
 
 Quand une machine agit à notre place, il faut pouvoir dire ensuite ce qu'elle
 a fait. Un agent qui travaille avec des commandes et des fichiers laisse
@@ -518,7 +518,7 @@ Ces règles valaient déjà pour les scripts.
 
 ---
 
-## 13.7 Ce que l'IA n'apporte pas
+## 12.7 Ce que l'IA n'apporte pas
 
 Un modèle se trompe avec assurance. Il invente des options, produit une
 expression régulière presque juste, confond la syntaxe de GNU sed et celle de
@@ -533,7 +533,7 @@ chercher.
 
 ---
 
-## 13.8 Une expertise qui se déplace
+## 12.8 Une expertise qui se déplace
 
 On attendait d'un utilisateur expérimenté de la ligne de commande qu'il
 connaisse les options par cœur. On attend aujourd'hui de lui qu'il sache lire

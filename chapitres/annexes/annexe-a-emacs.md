@@ -1,14 +1,17 @@
-# Chapitre 10 — Emacs : tout faire dans un seul programme
+# Annexe A — Emacs, un environnement texte à part
 
-> Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
-> la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
+> Brouillon de rédaction. Cette annexe est l'ancien chapitre *Emacs : tout
+> faire dans un seul programme* de la partie *Le terminal*, déplacé le
+> 11 décembre 2026 à la demande de l'auteur.
 
-Nous avons laissé `vi` à la fin du chapitre précédent : un éditeur qui reste
-un programme parmi d'autres, qui ouvre un fichier, emprunte au besoin un
-filtre avec `:!`, et rend la main au shell. Emacs est né sur les mêmes
-terminaux, à la même époque, mais il a pris un autre chemin : il fait entrer
-dans un seul programme une bonne partie de ce que le shell confie à des
-processus séparés.
+Le chapitre *Codes de contrôle et interfaces texte* s'arrêtait sur `vi` : un
+éditeur qui reste un programme parmi d'autres, qui ouvre un fichier, emprunte
+au besoin un filtre avec `:!`, et rend la main au shell. Emacs est né sur les
+mêmes terminaux, à la même époque, mais il a pris un autre chemin : il fait
+entrer dans un seul programme une bonne partie de ce que le shell confie à des
+processus séparés. Il s'accommode du terminal et de la ligne de commande sans
+en dépendre, et forme à lui seul un environnement complet. C'est pourquoi il
+est traité ici, en annexe, plutôt que dans la partie *Le terminal*.
 
 Emacs tient dans un seul processus et n'utilise qu'un seul langage, le Lisp.
 Tout ce qu'il manipule est un tampon de texte. Sans en sortir, on peut y lire
@@ -29,7 +32,7 @@ lesquelles il a en commun avec le reste du système.
 
 ---
 
-## 10.1 Du terminal à l'application graphique
+## A.1 Du terminal à l'application graphique
 
 Les raccourcis qu'on tape encore aujourd'hui, `Ctrl-N` pour la ligne suivante,
 `Ctrl-P` pour la précédente, `Ctrl-A` pour le début de ligne, sont des
@@ -130,7 +133,7 @@ issue, et se déclare dans le même registre public que lui.
 
 ---
 
-## 10.2 Trois clients d'outils extérieurs : magit, dired, tramp
+## A.2 Trois clients d'outils extérieurs : magit, dired, tramp
 
 Trois composants d'Emacs comptent parmi les meilleurs clients des outils
 qu'ils pilotent, et aucun des trois n'a demandé la moindre modification à ces
@@ -236,7 +239,7 @@ Les options sont celles présentées dans la deuxième partie de ce livre : `-al
 pour le format long avec les fichiers cachés, `-N` pour ne pas échapper les
 noms, et `--` pour marquer la fin des options.
 
-Reste l'option `--dired`, la seule exception relevée dans ce chapitre. Elle
+Reste l'option `--dired`, la seule exception relevée dans cette annexe. Elle
 ajoute à la fin du listage une ligne de commentaire qui donne la position
 exacte de chaque nom de fichier dans le texte, pour qu'un programme n'ait pas
 à les retrouver par analyse. Elle existe dans GNU `coreutils` pour Emacs,
@@ -297,7 +300,7 @@ justement ceux qu'on dit meilleurs que l'outil d'origine.
 
 ---
 
-## 10.3 Les réimplémentations : eshell, eww, gnus
+## A.3 Les réimplémentations : eshell, eww, gnus
 
 L'autre moitié d'Emacs ne s'appuie sur aucun programme extérieur : elle
 réimplémente.
@@ -417,7 +420,7 @@ Cette taille fait la force d'Emacs, et elle a un prix.
 
 ---
 
-## 10.4 Deux modèles : la chaîne d'outils et le programme unique
+## A.4 Deux modèles : la chaîne d'outils et le programme unique
 
 Nous avons donc vu deux façons de travailler sur du texte.
 
@@ -486,7 +489,7 @@ déjà à l'extérieur.
 
 ---
 
-## 10.5 Piloter Emacs de l'extérieur
+## A.5 Piloter Emacs de l'extérieur
 
 Un programme extérieur peut-il piloter Emacs ?
 
@@ -556,7 +559,7 @@ supposent.
 
 ---
 
-## 10.6 eglot et les serveurs de langage
+## A.6 eglot et les serveurs de langage
 
 La fonctionnalité la plus importante ajoutée à Emacs depuis dix ans va dans le
 même sens.
@@ -653,14 +656,14 @@ transport par défaut est l'entrée et la sortie standard d'un processus fils.
 **Du côté de la chaîne.** La documentation de `git status --porcelain`, dans
 `git-status(1)`, qui précise que ce format est destiné aux programmes et
 restera stable ; et la description de l'option `--dired` dans le manuel `info`
-de `coreutils`, seul cas de ce chapitre où un outil de la chaîne a été modifié
+de `coreutils`, seul cas de cette annexe où un outil de la chaîne a été modifié
 pour un client.
 
 ---
 
 ## Note de production
 
-Ce chapitre est un brouillon. Il s'appuie sur des mesures plutôt que sur des
+Cette annexe est un brouillon. Il s'appuie sur des mesures plutôt que sur des
 références, et ces mesures ont été faites dans des conditions qu'il faut
 préciser.
 
@@ -684,7 +687,7 @@ n'est pas une installation ordinaire : faute de droits d'administration, les
 paquets ont été téléchargés puis extraits dans un préfixe privé, l'exécutable
 étant lancé avec `EMACSLOADPATH`, `EMACSDATA`, `EMACSPATH` et `--dump-file`
 pointés sur ce préfixe. Les chiffres ne devraient pas en dépendre, mais les
-chemins cités dans le chapitre ont été réécrits en `/usr/share/emacs/30.2/…`
+chemins cités dans l'annexe ont été réécrits en `/usr/share/emacs/30.2/…`
 pour la lecture. Soit on refait la série sur une installation normale, soit on
 l'indique au lecteur.
 
@@ -699,7 +702,7 @@ ni Wayland, avec un Emacs en mode non interactif. Aucune capture d'écran n'a
 
 - que `magit` n'a plus aucun chemin d'accès à Git autre que le programme
   `git` : il a existé un support expérimental de `libgit2`, et
-  l'affirmation du chapitre doit être exacte sur la version citée ;
+  l'affirmation de l'annexe doit être exacte sur la version citée ;
 - l'histoire de l'option `--dired` de GNU `ls` : la formulation « elle existe
   pour Emacs » est celle du manuel `coreutils`, à citer exactement ;
 - le nombre de méthodes `tramp` et le nombre d'entrées de
@@ -717,6 +720,6 @@ ni Wayland, avec un Emacs en mode non interactif. Aucune capture d'écran n'a
   aujourd'hui* ; le modèle qui a aidé à la rédaction a une connaissance
   arrêtée à mai 2026.
 
-**Illustrations.** Les deux figures du chapitre sont dessinées en `pic` dans
-`chapitres/03-terminal/assets/` : `emacs-emboitement.pic` et
+**Illustrations.** Les deux figures de l'annexe sont dessinées en `pic` dans
+`chapitres/annexes/assets/` : `emacs-emboitement.pic` et
 `emacs-deux-moities.pic`, avec un aperçu `.png` pour le brouillon Markdown.

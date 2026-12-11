@@ -55,8 +55,7 @@
 .so chapitres/03-terminal/index.mom
 .so chapitres/04-groff/index.mom
 .\" Partie V (05-evolution) et conclusion : pas encore d'index.mom.
-.\" Le chapitre sur Emacs (03-terminal/chapitre-10-emacs.md) relève
-.\" désormais de la partie III : son index.mom devra l'inclure.
+.\" Annexes (chapitres/annexes/) : Emacs et mécanismes internes de groff.
 .\" .so chapitres/05-evolution/index.mom
 .\" .so chapitres/99-conclusion/index.mom
 .\"

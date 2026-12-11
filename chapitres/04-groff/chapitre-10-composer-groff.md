@@ -1,4 +1,4 @@
-# Chapitre 11 — Composer avec groff
+# Chapitre 10 — Composer avec groff
 
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
@@ -17,7 +17,7 @@ langage, les paquets de macros, et l'écriture de ses propres macros.
 
 ---
 
-## 11.1 Ce que groff sait produire
+## 10.1 Ce que groff sait produire
 
 ### Les fonctions disponibles
 
@@ -100,7 +100,7 @@ produire un livre, et il le fait depuis cinquante ans.
 
 ---
 
-## 11.2 Généalogie : de RUNOFF à groff 1.23
+## 10.2 Généalogie : de RUNOFF à groff 1.23
 
 Comme le télétype pour le terminal dans la partie *Le terminal*, l'histoire de
 groff explique sa forme. Elle montre aussi ce que ces outils ont fait avant
@@ -323,7 +323,7 @@ raisons.
 
 ---
 
-## 11.3 Les commandes de base
+## 10.3 Les commandes de base
 
 Passons à la pratique.
 
@@ -527,7 +527,7 @@ sans aucun composant graphique dans la chaîne.
 
 ---
 
-## 11.4 Trois niveaux de syntaxe
+## 10.4 Trois niveaux de syntaxe
 
 Ce qui gêne le plus pour lire une source groff, ce n'est pas le nombre de
 commandes, mais le fait qu'il en existe trois sortes, qui se ressemblent sans
@@ -699,12 +699,12 @@ ainsi que les paquets numérotent en romain les pages liminaires.
 groff expose aussi, en lecture seule, des dizaines de registres qui décrivent
 son propre état : `\n[.ll]` la longueur de ligne, `\n[nl]` la position
 verticale courante, `\n[%]` le numéro de page. Ce sont eux qui permettent à
-une macro de prendre des décisions ; la section *Les mécanismes internes de
+une macro de prendre des décisions ; l'annexe *Les mécanismes internes de
 groff* leur est consacrée.
 
 ---
 
-## 11.5 Les paquets de macros
+## 10.5 Les paquets de macros
 
 Personne n'écrit un livre avec des requêtes. On travaille au niveau 2 : un
 *paquet de macros* fournit le vocabulaire du document (titre, paragraphe,
@@ -893,7 +893,7 @@ Ces conventions ont une raison : en groff, il n'y a pas de portée locale.
 
 ---
 
-## 11.6 Écrire ses propres macros
+## 10.6 Écrire ses propres macros
 
 Le principe est simple, mais demande de la rigueur : **on n'écrit pas de mise
 en page dans le texte**. On écrit des macros qui nomment des intentions, on
@@ -1235,7 +1235,7 @@ dans le conteneur de rédaction, pilote `gropdf` compris, ainsi que `soelim`,
 les sorties citées sont donc ceux de cette installation.
 
 Le chapitre n'a aucune illustration et n'en demande pas : ses figures sont
-les blocs de code eux-mêmes. Les quatre figures de la partie sont listées
+les blocs de code eux-mêmes. Les figures de la partie sont listées
 dans la note de production du chapitre *Groff sous le capot : la machine à
 mettre en page*.
 

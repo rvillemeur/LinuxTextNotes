@@ -81,9 +81,9 @@ vous encourage à le taper plutôt qu'à me croire sur parole.
 
 ## Organisation du livre
 
-Le livre compte cinq parties, quatorze chapitres et une conclusion. Les
-parties suivent les couches de l'environnement, mais chaque chapitre peut se
-lire seul.
+Le livre compte cinq parties, treize chapitres, une conclusion et deux
+annexes. Les parties suivent les couches de l'environnement, mais chaque
+chapitre peut se lire seul.
 
 **Partie I — Le shell.** *Le shell et la session* décrit ce qui précède
 l'exécution d'une commande : la session, l'environnement, la ligne tapée, la
@@ -105,13 +105,12 @@ permet de commander la machine, et où elle s'arrête.
 l'histoire du terminal, puis décrit la pile du noyau et ce qu'elle ajoute aux
 octets : sessions, groupes de processus, signaux. *Codes de contrôle et
 interfaces texte* explique comment on positionne le texte à l'écran et étudie
-`vi`. *Emacs : tout faire dans un seul programme* suit un éditeur né sur les
-mêmes terminaux, devenu application graphique, qui pilote toujours `git`,
-`ls` et `ssh` en lisant leur sortie texte.
+`vi`.
 
 **Partie IV — groff.** *Composer avec groff* montre ce que l'outil produit
-aujourd'hui, d'où il vient et comment on s'en sert. *La machine à mettre en
-page* décrit son fonctionnement interne, puis le compare aux autres outils de
+aujourd'hui, d'où il vient et comment on s'en sert. *Groff sous le capot : la
+machine à mettre en page* décrit les préprocesseurs, le dessin et la chaîne
+d'outils qui produit ce livre, puis compare groff aux autres outils de
 composition en 2026.
 
 **Partie V — Un environnement qui évolue.** *L'environnement texte
@@ -125,14 +124,21 @@ récente de trouver sa place à côté des anciennes, à commencer par ses trois
 formes de sortie : le texte pour l'œil et pour les filtres, la mise en forme
 pour le terminal, et JSON pour les programmes.
 
+**Annexes.** Deux sujets qui sortent de la ligne du livre y sont traités à
+part. *Emacs, un environnement texte à part* suit un éditeur né sur les mêmes
+terminaux que `vi`, devenu application graphique, qui pilote toujours `git`,
+`ls` et `ssh` en lisant leur sortie texte. *Les mécanismes internes de groff*
+décrit les environnements, les diversions, les trappes et les registres
+d'état, pour qui veut écrire ses propres macros.
+
 Pour comprendre le fonctionnement sans entrer dans le détail des outils, on
 peut lire la première partie, le chapitre *Le texte, les filtres et les
 motifs*, puis la dernière partie. Pour aller directement à la typographie :
 le chapitre *Redirections et tubes*, puis la partie consacrée à groff.
 
 Les renvois entre chapitres citent le titre des sections et jamais leur
-numéro, pour une raison liée à l'outil de composition, que le chapitre *Groff
-sous le capot : la machine à mettre en page* explique.
+numéro : un titre reste juste quand un chapitre change de place, un numéro
+non.
 
 ## Un livre composé avec groff
 

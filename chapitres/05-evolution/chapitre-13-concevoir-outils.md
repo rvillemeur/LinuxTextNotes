@@ -1,4 +1,4 @@
-# Chapitre 14 — Concevoir de nouvelles commandes
+# Chapitre 13 — Concevoir de nouvelles commandes
 
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
@@ -17,7 +17,7 @@ ce qui convient à un script convient aussi à un agent.
 
 ---
 
-## 14.1 Lire l'entrée standard, écrire sur la sortie standard
+## 13.1 Lire l'entrée standard, écrire sur la sortie standard
 
 Une commande qui lit des données doit accepter des noms de fichiers en
 argument, et lire l'entrée standard quand elle n'en reçoit pas, ou quand elle
@@ -49,7 +49,7 @@ comme `--yes` ou `-f`.
 
 ---
 
-## 14.2 Séparer le résultat des messages
+## 13.2 Séparer le résultat des messages
 
 La sortie standard transporte les données, et la sortie d'erreur tout le reste :
 diagnostics, avertissements, barre de progression. C'est pour cela que `curl
@@ -73,7 +73,7 @@ importe: clients.csv:12: champ 3 : nombre attendu, « abc » trouvé
 
 ---
 
-## 14.3 Trois formes de sortie
+## 13.3 Trois formes de sortie
 
 Une commande écrit pour trois lecteurs : une personne devant son terminal,
 un filtre placé derrière elle dans un tube, un programme qui veut des données
@@ -187,7 +187,7 @@ décrit dans la section *La fragilité des pipelines*. `find -print0`,
 
 ---
 
-## 14.4 Des codes de retour qui ont un sens
+## 13.4 Des codes de retour qui ont un sens
 
 0 signifie le succès, toute autre valeur un échec. Beaucoup de commandes
 distinguent en plus deux sortes d'échec : « rien trouvé » et « erreur ».
@@ -206,7 +206,7 @@ l'essentiel est que les codes soient documentés et ne changent pas.
 
 ---
 
-## 14.5 Des messages d'erreur qui disent quoi faire
+## 13.5 Des messages d'erreur qui disent quoi faire
 
 Un bon message d'erreur nomme l'objet en cause et, quand c'est possible, la
 correction :
@@ -226,7 +226,7 @@ texte pour choisir sa prochaine commande, a besoin qu'on le lui écrive.
 
 ---
 
-## 14.6 Simuler avant d'agir, et pouvoir recommencer
+## 13.6 Simuler avant d'agir, et pouvoir recommencer
 
 Une commande qui modifie quelque chose devrait proposer une simulation, qui
 affiche ce qu'elle ferait sans le faire.
@@ -248,7 +248,7 @@ faut.
 
 ---
 
-## 14.7 Documenter en texte, publiquement
+## 13.7 Documenter en texte, publiquement
 
 Les modèles de langage connaissent `awk` parce qu'ils ont lu sa page de
 manuel, des livres et des milliers de réponses sur des forums. Une commande
@@ -268,7 +268,7 @@ lignes pour les mettre en place.
 
 ---
 
-## 14.8 Récapitulatif
+## 13.8 Récapitulatif
 
 | Convention | Exemple | Vérification |
 |---|---|---|

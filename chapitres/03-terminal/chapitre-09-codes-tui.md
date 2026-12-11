@@ -472,7 +472,7 @@ de demander au terminal un découpage correct en graphèmes, mais seuls Ghostty,
 Contour et Foot le reconnaissent, et il ne suffit pas pour le devanagari.
 Emacs, qui dessine lui-même son texte au lieu de le confier à une grille de
 terminal, affiche ces écritures correctement, y compris dans son terminal
-intégré (voir le chapitre *Emacs : tout faire dans un seul programme*).
+intégré (voir l'annexe *Emacs, un environnement texte à part*).
 
 ### Le prompt, TUI minimal
 

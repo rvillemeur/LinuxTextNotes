@@ -30,20 +30,22 @@ indique ce qui a été vérifié et ce qui reste à vérifier avant publication.
 - **Partie III. Le terminal**
   8. Du télétype au pseudo-terminal
   9. Codes de contrôle et interfaces texte
-  10. Emacs : tout faire dans un seul programme
 - **Partie IV. groff**
-  11. Composer avec groff
-  12. Groff sous le capot : la machine à mettre en page
+  10. Composer avec groff
+  11. Groff sous le capot : la machine à mettre en page
 - **Partie V. Un environnement qui évolue**
-  13. L'environnement texte aujourd'hui
-  14. Concevoir de nouvelles commandes
+  12. L'environnement texte aujourd'hui
+  13. Concevoir de nouvelles commandes
 - Conclusion
+- Annexe A. Emacs, un environnement texte à part
+- Annexe B. Les mécanismes internes de groff
 - Bibliographie et index
 
 ## Organisation du dépôt
 
 - `chapitres/NN-*/` : les brouillons Markdown, une page d'introduction par
-  partie (`partie-N.md`) puis les chapitres. Les figures sont dessinées en
+  partie (`partie-N.md`) puis les chapitres ; `chapitres/annexes/` : les
+  annexes, composées après la conclusion. Les figures sont dessinées en
   `pic` dans `assets/`, avec un aperçu `.png` pour la lecture du Markdown.
   Les sous-dossiers plus profonds (`bash/`, `tty/`, `parking_lot/`, etc.)
   sont des notes de travail qui n'entrent pas dans le livre.

@@ -68,8 +68,8 @@ l'avant-propos, pour que les deux textes se répondent.
   cette version ne les reprend plus une à une ; soit l'avant-propos est
   allégé dans le même sens, soit la conclusion doit y faire écho ;
 - l'absence de recouvrement avec la fin du chapitre *L'environnement texte
-  aujourd'hui* et avec le bilan du chapitre *Emacs : tout faire dans un seul
-  programme* ;
+  aujourd'hui* et avec le bilan de l'annexe *Emacs, un environnement texte à
+  part* ;
 - la décision éditoriale sur la mention d'un modèle de langage dans la
   rédaction du livre, qui concerne l'avant-propos et le chapitre sur l'IA.
 

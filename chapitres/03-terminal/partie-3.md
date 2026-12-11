@@ -33,7 +33,6 @@ le nom *tty*, les trois façons d'obtenir un tty sous Linux, et ce que cette
 pile ajoute aux octets : sessions, groupes de processus, signaux. Le chapitre
 *Codes de contrôle et interfaces texte* décrit les séquences qui placent le
 texte à l'écran au lieu de l'empiler, et les interfaces en mode texte
-qu'elles permettent, avec `vi` pour exemple. Le chapitre *Emacs : tout faire
-dans un seul programme* suit un éditeur né sur les mêmes terminaux, devenu
-une application graphique, qui pilote toujours `git`, `ls` et `ssh` par
-leur sortie texte.
+qu'elles permettent, avec `vi` pour exemple. Emacs, né sur les mêmes
+terminaux mais devenu un environnement complet à lui seul, est présenté en
+annexe, sous le titre *Emacs, un environnement texte à part*.
