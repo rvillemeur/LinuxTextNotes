@@ -48,7 +48,7 @@ make_path("$SORTIE/figures");
 my $TMP = tempdir(CLEANUP => 1);
 
 my $TITRE_LIVRE = "L'environnement texte sous Linux";
-my $SOUS_TITRE  = 'Bash, terminal et ligne de commande. Plus de cinquante ans au compteur, toujours d'actualité à l'heure de l'IA';
+my $SOUS_TITRE  = "Bash, terminal et ligne de commande. Plus de cinquante ans au compteur, toujours d'actualité à l'heure de l'IA";
 my $AUTEUR      = 'Renaud de Villemeur';
 my $DEPOT       = 'https://github.com/rvillemeur/LinuxTextNotes';
 
