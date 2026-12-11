@@ -75,8 +75,10 @@ adresse.
 Le VT100 n'a pas inventé les séquences d'échappement, mais il les a imposées.
 Son jeu de commandes, normalisé plus tard sous le nom ANSI, puis ECMA-48, est
 devenu le dialecte commun. Près de cinquante ans plus tard, les émulateurs de
-terminal l'interprètent encore, et c'est pourquoi la variable d'environnement
-`TERM` vaut souvent `xterm-256color` : un descendant revendiqué du VT100.
+terminal comprennent encore ces séquences. La plupart, y compris sous Wayland,
+se déclarent avec `TERM=xterm-256color` : le nom de l'émulateur de X Window (le
+système de fenêtrage historique des Unix), qui imitait le VT100, est resté
+celui de la langue que parlent les terminaux.
 
 Les téléimprimeurs et les terminaux vidéo ont pratiquement disparu, mais ce
 qui reste porte leur nom et leur forme. Dans « The TTY demystified »,
