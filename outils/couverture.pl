@@ -4,9 +4,10 @@
 # de fond perdu tout autour. Couleurs Tokyo Night. Le dos a la largeur que
 # donne Lulu pour un livre broché en papier standard :
 # pages / 444 + 0,06 pouce. Le texte de la quatrième vient de
-# quatrieme-de-couverture.md : la première ligne en italique donne le titre
-# et le sous-titre (une ligne par phrase), le dernier paragraphe (le public
-# visé) est mis en couleur. Sortie : source groff, à composer avec preconv, -Tpdf et
+# quatrieme-de-couverture.md : le dernier paragraphe (le public visé) est
+# mis en couleur ; une première ligne en italique, facultative, donne un
+# titre et un sous-titre (une ligne par phrase). Le coin inférieur droit de
+# la quatrième reste vide : Lulu y place le code-barres de l'ISBN. Sortie : source groff, à composer avec preconv, -Tpdf et
 # -F polices (DejaVu Sans Mono en CR/CB) ; la première ligne de commentaire
 # donne le format de page à passer à gropdf.
 #
@@ -32,9 +33,11 @@ my $x_premiere = $x_dos + $dos + $marge;
 my $ligne = $l - 2 * $marge;
 
 my @paras = grep { /\S/ && !/^#/ } split /\n\s*\n/, $md;
-my $tete = shift @paras;
-$tete =~ s/^\*|\*\s*$//g;
-my ($titre, $sous_titre) = split /\.\s+/, $tete, 2;
+my ($titre, $sous_titre);
+if ($paras[0] =~ /^\*[^*]/) {
+    (my $tete = shift @paras) =~ s/^\*|\*\s*$//g;
+    ($titre, $sous_titre) = split /\.\s+/, $tete, 2;
+}
 my $public = pop @paras;
 
 sub g {    # échappements groff et morceaux de code en couleur
@@ -84,17 +87,27 @@ print vpos($h - 2.8 * 72 / 2.54), "\n.ps 12\n.gcolor blanc\n${h1}Renaud de Ville
 
 # Quatrième de couverture.
 my $h4 = "\\h'" . p($x_quatrieme) . "'";
-print vpos(2.8 * 72 / 2.54), "\n.ft CB\n.ps 14\n.vs 21p\n.gcolor blanc\n";
-print $h4, g($titre), "\n.sp 0.3c\n.ft CR\n.ps 10\n.gcolor sous\n";
-# Une phrase trop longue pour la ligne est coupée à sa dernière virgule.
-print map { $h4 . g($_) . "\n" }
-      map { length > 45 && /, / ? /^(.*,)\s+(.*)$/ : $_ }
-      split /\.\s+/, $sous_titre =~ s/\.$//r if defined $sous_titre;
-print ".sp 0.4c\n${h4}\\m[violet]\\D'l 2.6c 0'\\m[]\n.sp 0.9c\n";
+if (defined $titre) {
+    print vpos(2.8 * 72 / 2.54), "\n.ft CB\n.ps 14\n.vs 21p\n.gcolor blanc\n";
+    print $h4, g($titre), "\n.sp 0.3c\n.ft CR\n.ps 10\n.gcolor sous\n";
+    # Une phrase trop longue pour la ligne est coupée à sa dernière virgule.
+    print map { $h4 . g($_) . "\n" }
+          map { length > 45 && /, / ? /^(.*,)\s+(.*)$/ : $_ }
+          split /\.\s+/, $sous_titre =~ s/\.$//r if defined $sous_titre;
+    print ".sp 0.4c\n${h4}\\m[violet]\\D'l 2.6c 0'\\m[]\n.sp 0.9c\n";
+} else {
+    # Sans titre, le texte commence à la hauteur de l'invite de la première.
+    print vpos(3.2 * 72 / 2.54), "\n";
+}
 print ".po ", p($x_quatrieme), "\n.ll ", p($ligne), "\n.fi\n.ad l\n.hy 0\n";
-print ".ft CR\n.ps 9.5\n.vs 15p\n.gcolor blanc\n";
+# 10,5/16 : un texte de chasse fixe, clair sur fond sombre, demande un
+# corps plus fort qu'en noir sur blanc pour rester lisible imprimé.
+print ".ft CR\n.ps 10.5\n.vs 16.5p\n.gcolor blanc\n";
 print g($_), "\n.sp 0.5c\n" for @paras;
 print ".gcolor ambre\n", g($public), "\n.br\n";
+# Le texte doit finir au-dessus de la zone du code-barres (5,5 cm depuis la
+# coupe basse) : sinon, groff le signale sur la sortie d'erreur.
+print ".if \\n[nl]>", sprintf('%.0f', ($fp + $h - 5.5 * 72 / 2.54) * 1000), " .tm couverture.pl : la quatrième empiète sur la zone du code-barres\n";
 print ".nf\n.po 0\n.ll ", p($largeur), "\n";
 print vpos($h - 2.8 * 72 / 2.54), "\n.ps 12\n.gcolor gris\n$h4\$ $curseur\n";
 

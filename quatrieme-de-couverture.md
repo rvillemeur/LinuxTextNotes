@@ -1,26 +1,23 @@
 # Quatrième de couverture
 
-*L'environnement texte sous Linux. Bash, terminal et ligne de commande. Plus de cinquante ans au compteur, toujours d'actualité à l'heure de l'IA*
+En cherchant à comprendre comment fonctionne un terminal, on découvre un
+environnement d'une cohérence remarquable. Personne ne l'a conçu d'un seul
+tenant. Il est né de quelques principes simples, que des générations de
+développeurs ont suivis sans se concerter : tout est fichier, le texte sert de
+format commun, des tubes relient les programmes. Cinquante ans plus tard, cette
+cohérence trouve un usage inattendu, car les modèles de langage pilotent les
+machines avec les mêmes commandes que nous.
 
-Le terminal a cinquante ans. On y tape encore `grep`, `sort` et `awk` comme en
-1979, on y compose des livres avec un programme né en 1973, et depuis peu des
-modèles de langage y pilotent des machines. Comment un environnement aussi
-ancien reste-t-il d'usage quotidien ?
+Ce livre suit le texte d'un bout à l'autre de la chaîne : le shell qui découpe
+une ligne, les filtres qui s'échangent des octets, le pseudo-terminal,
+l'éditeur, jusqu'à la mise en page. Il a lui-même été composé avec `groff`,
+héritier du `troff` de 1973. Chaque mécanisme s'explique par des commandes
+qu'on peut lancer soi-même.
 
-Pour répondre, nous suivons le texte d'un bout à l'autre de la chaîne : le
-shell qui découpe une ligne avant de la lancer, les filtres qui s'échangent
-des octets sans se connaître, les commandes qui pilotent le système, le
-pseudo-terminal et ses codes de contrôle, `vi`. La même ligne de commande va
-jusqu'à la mise en page d'un livre entier : celui-ci a été composé avec
-groff, le formateur des pages de manuel, par une chaîne de petits programmes
-que le livre décrit. Chaque mécanisme est expliqué à partir de commandes qu'on
-peut lancer soi-même.
+C'est un survol technique, et aussi un voyage dans le temps informatique. Le
+télétype explique encore les codes de contrôle de nos terminaux et les noms
+courts de nos commandes. Certaines erreurs de conception sont gardées, parce
+que les corriger casserait des millions de scripts.
 
-Les failles de conception apparues avec le temps ont aussi leur place : le
-`cut` qu'on ne peut plus corriger, les tubes qui masquent les erreurs, la
-grille du terminal qui n'affiche pas le devanagari. On les garde parce que
-les corriger casserait des millions de scripts, et c'est aussi pour cela que
-ces outils durent.
-
-Pour les développeurs, les administrateurs et les curieux qui utilisent déjà
-la ligne de commande et veulent comprendre ce qu'il y a dessous.
+Pour ceux qui utilisent déjà la ligne de commande et veulent comprendre ce
+qu'il y a dessous.
