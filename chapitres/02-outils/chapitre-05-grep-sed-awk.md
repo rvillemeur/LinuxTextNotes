@@ -299,6 +299,11 @@ La bonne façon de faire est d'essayer d'abord sans `-i`, de regarder le
 résultat, puis seulement d'ajouter `-i`. On peut aussi écrire `-i.bak`, qui
 garde une copie de l'original.
 
+Les agents logiciels qui travaillent dans un shell emploient souvent `sed -i`
+pour corriger plusieurs fichiers d'un coup. Relire leur commande avant de la
+laisser tourner demande les mêmes notions : ce que le motif attrape, et sur
+quels fichiers.
+
 > **Avertissement.** `sed -i` sur un lien symbolique remplace le lien par un
 > fichier régulier, sauf avec `--follow-symlinks`. Sur `/etc`, où beaucoup de
 > fichiers sont des liens gérés par `alternatives` ou par `systemd`, c'est un

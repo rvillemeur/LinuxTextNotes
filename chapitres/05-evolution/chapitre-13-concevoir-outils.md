@@ -237,7 +237,36 @@ branchent sur <kbd>Ctrl-R</kbd>.
 
 ---
 
-## 13.5 Des codes de retour qui ont un sens
+## 13.5 Une commande lancée sans terminal
+
+Une commande n'est pas toujours lancée depuis un terminal. Un script appelé
+par `cron` ou par un service `systemd` n'en a pas. Un agent logiciel non plus,
+ou bien il fait tourner ses commandes dans un pseudo-terminal ouvert pour
+l'occasion. Dans tous ces cas, le shell n'est pas interactif : il ne lit pas
+`~/.bashrc`, et les alias qu'on y a définis n'existent pas (voir la section
+*Interactif ou non interactif*).
+
+Sans terminal, `isatty()` répond non. Une commande qui suit les conventions de
+la section *Choisir la sortie d'après sa destination* passe d'elle-même en
+sortie brute, sans couleur ni colonnes, ce qu'un programme sait lire. En
+revanche, une commande qui doit demander un mot de passe le cherche sur
+`/dev/tty`, comme `fzf` plus haut, et ne le trouve pas : `sudo` répond qu'il
+lui faut un terminal, `git` qu'il ne peut pas lire le nom d'utilisateur.
+
+Avec un pseudo-terminal, c'est l'inverse : `git log` ou `systemctl status`
+croient parler à une personne et lancent `less`, qui attend une touche que
+personne ne tapera. D'où les options `--no-pager`, ou la variable
+`PAGER=cat`, qu'on voit souvent dans les commandes d'un agent.
+
+Une nouvelle commande évite ces deux pièges avec ce qui précède. Elle vérifie
+qu'un terminal est là avant de poser une question, et échoue aussitôt avec un
+message clair s'il n'y en a pas, comme `fzf`. Elle accepte la réponse par une
+option ou une variable d'environnement (`--yes`, `--password-file`). Si elle
+lance un pager, elle permet de s'en passer.
+
+---
+
+## 13.6 Des codes de retour qui ont un sens
 
 0 signifie le succès, toute autre valeur un échec. Beaucoup de commandes
 distinguent en plus deux sortes d'échec : « rien trouvé » et « erreur ».
@@ -256,7 +285,7 @@ l'essentiel est que les codes soient documentés et ne changent pas.
 
 ---
 
-## 13.6 Des messages d'erreur qui disent quoi faire
+## 13.7 Des messages d'erreur qui disent quoi faire
 
 Un bon message d'erreur nomme l'objet en cause et, quand c'est possible, la
 correction :
@@ -276,7 +305,7 @@ texte pour choisir sa prochaine commande, a besoin qu'on le lui écrive.
 
 ---
 
-## 13.7 Simuler avant d'agir, et pouvoir recommencer
+## 13.8 Simuler avant d'agir, et pouvoir recommencer
 
 Une commande qui modifie quelque chose devrait proposer une simulation, qui
 affiche ce qu'elle ferait sans le faire.
@@ -298,7 +327,7 @@ faut.
 
 ---
 
-## 13.8 Documenter en texte, publiquement
+## 13.9 Documenter en texte, publiquement
 
 Les modèles de langage connaissent `awk` parce qu'ils ont lu sa page de
 manuel, des livres et des milliers de réponses sur des forums. Une commande
@@ -318,7 +347,7 @@ lignes pour les mettre en place.
 
 ---
 
-## 13.9 Récapitulatif
+## 13.10 Récapitulatif
 
 | Convention | Exemple | Vérification |
 |---|---|---|
@@ -337,6 +366,7 @@ lignes pour les mettre en place.
 | Simulation | `make -n`, `rsync -n` | comparer avant et après |
 | Idempotence | `mkdir -p`, `ln -sf` | lancer deux fois |
 | Pas de question sans terminal | `--yes`, `-f` | `cmd < /dev/null` |
+| Pager qu'on peut désactiver | `git --no-pager`, `PAGER` | `PAGER=cat cmd` |
 | Dialogue par `/dev/tty`, choix sur stdout | `fzf`, `less` | `ls \| cmd \| cat` |
 | `--help` sur stdout, code 0 | GNU | `cmd --help \| head` |
 

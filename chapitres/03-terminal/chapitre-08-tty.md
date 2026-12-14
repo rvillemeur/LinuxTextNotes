@@ -361,6 +361,12 @@ l'esclave du côté du programme. La fonction `ptsname(3)` donne, depuis le
 descripteur du maître, le nom du fichier esclave correspondant. Les fonctions
 `openpty(3)` et `forkpty(3)` font tout cela en un seul appel.
 
+Un émulateur n'est pas le seul à ouvrir des pseudo-terminaux. `ssh`, `tmux`,
+`script` et `expect` le font aussi, comme certains agents logiciels qui
+veulent qu'une commande se comporte comme devant une personne. La section
+*Une commande lancée sans terminal* décrit ce qui change selon qu'il y a un
+pseudo-terminal ou aucun.
+
 > **Note.** `man 4 pts` décrit ces fichiers : `/dev/ptmx` est de type
 > caractère, majeur 5, mineur 2, en mode 0666, et les esclaves apparaissent
 > dans un système de fichiers `devpts` monté sur `/dev/pts`. Le numéro `N`

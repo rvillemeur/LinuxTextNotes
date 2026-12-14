@@ -27,6 +27,11 @@ passe par ce moyen. C'est vrai sans réserve pour le noyau et les services
 système ; pour les applications de bureau, il y a des exceptions, décrites
 dans la section *Ce que le bureau n'expose pas*.
 
+C'est aussi ce qui rend une machine Linux pilotable par un programme, et pas
+seulement par une personne. Un script, ou un agent logiciel qui n'a qu'un
+shell à sa disposition, atteint les mêmes réglages que le panneau de
+configuration, avec des commandes dont la sortie se lit comme du texte.
+
 ---
 
 ## 7.1 Les outils par domaine

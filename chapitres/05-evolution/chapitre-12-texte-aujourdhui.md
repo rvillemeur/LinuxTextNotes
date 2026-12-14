@@ -358,32 +358,9 @@ sans compiler ni redémarrer quoi que ce soit. Enfin, l'état de la machine se
 lit et se restaure : les fichiers sont là, `git diff` montre ce qui a changé,
 et un commit permet de revenir en arrière.
 
-### Un utilisateur sans terminal
-
-Un agent ne tape pas ses commandes dans un émulateur. Selon le programme qui
-les exécute pour lui, elles tournent soit sans terminal du tout, avec des
-tubes pour entrée et sortie standard, soit dans un pseudo-terminal ouvert pour
-l'occasion. Dans les deux cas, le shell n'est pas interactif : il ne lit pas
-`~/.bashrc`, et les alias qu'on y a définis n'existent pas pour l'agent (voir
-la section *Interactif ou non interactif*). Les mécanismes décrits dans la
-partie *Le terminal* expliquent alors la plupart des surprises.
-
-Sans terminal, `isatty()` répond non, et les commandes qui suivent les
-conventions de la section *Choisir la sortie d'après sa destination* passent
-d'elles-mêmes en sortie brute, sans couleur ni colonnes : c'est ce qu'un
-programme sait lire. En revanche, une commande qui doit demander un mot de
-passe le cherche sur `/dev/tty`, comme `fzf` dans la section *Dialoguer sans
-quitter le tube*, et ne le trouve pas : `sudo` répond qu'il lui faut un
-terminal, `git` qu'il ne peut pas lire le nom d'utilisateur.
-
-Avec un pseudo-terminal, c'est l'inverse : `git log` ou `systemctl status`
-croient parler à une personne et lancent `less`, qui attend une touche que
-personne ne tapera. D'où les options `--no-pager`, ou la variable
-`PAGER=cat`, qu'on voit souvent dans les commandes d'un agent.
-
-Comprendre pourquoi un agent reste bloqué sur `git log`, ou pourquoi une
-commande se comporte autrement dans sa session que dans un terminal, demande
-donc de savoir ce qu'est un terminal de contrôle et à quoi sert `isatty`.
+Ces commandes, l'agent les lance sans terminal, ou dans un pseudo-terminal
+ouvert pour l'occasion, et certaines se comportent alors autrement que devant
+une personne (voir la section *Une commande lancée sans terminal*).
 
 ### Un écosystème renforcé par les modèles
 

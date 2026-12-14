@@ -443,9 +443,11 @@ l'ordre où il arrive, sans image à décrire ni bouton à nommer. Pour une
 personne aveugle, un terminal et un shell restent l'une des interfaces les
 plus utilisables d'un ordinateur. Une TUI, en revanche, redessine des cases
 dispersées sur la grille : le lecteur d'écran voit changer des caractères à
-divers endroits sans savoir lequel compte. Les programmes qui offrent un mode
-ligne à ligne, ou une sortie sans mise en page quand on la demande, restent
-utilisables dans les deux cas.
+divers endroits sans savoir lequel compte. Un agent logiciel qui lit la
+sortie d'une commande est dans la même situation : il comprend des lignes,
+beaucoup moins une grille redessinée par morceaux. Les programmes qui offrent
+un mode ligne à ligne, ou une sortie sans mise en page quand on la demande,
+restent utilisables dans tous ces cas.
 
 Historiquement, les fenêtres des applications textuelles étaient dessinées
 avec les glyphes de la table *Box Drawing* d'Unicode (`─ │ ┌ ┐ └ ┘ ├ ┤`) ou,
