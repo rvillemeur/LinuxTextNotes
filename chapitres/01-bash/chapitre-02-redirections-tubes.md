@@ -95,8 +95,9 @@ fichier n'est ouvert qu'une fois.
 `/dev/null` est un périphérique virtuel toujours vide, quoi qu'on y écrive. Y
 rediriger une sortie la fait disparaître.
 
-> **Note.** Rediriger vers `/dev/null` ne coûte rien : le noyau court-circuite
-> l'écriture dès qu'il reconnaît ce périphérique.
+> **Note.** Rediriger vers `/dev/null` ne coûte presque rien : l'écriture a
+> bien lieu, mais le pilote de ce périphérique jette les octets sans les
+> copier nulle part.
 
 ## 2.3 Dupliquer un descripteur : l'ordre des redirections
 
@@ -497,8 +498,9 @@ commande > >(tee journal.txt) 2> >(tee erreurs.txt >&2)
 producteur | tee >(gzip > archive.gz) | analyse
 ```
 
-> **Note.** La substitution de processus crée en fait des tubes nommés
-> automatiquement. Elle est moins souple qu'un FIFO créé à la main, mais
+> **Note.** La substitution de processus crée en fait un tube anonyme et le
+> désigne par un nom de la forme `/dev/fd/63` (ou un FIFO temporaire, sur les
+> systèmes qui n'ont pas `/dev/fd`). Elle est moins souple qu'un FIFO créé à la main, mais
 > suffit pour les commandes comme `diff`, qui attendent des noms de fichiers.
 
 ## 2.8 Le `cat` inutile

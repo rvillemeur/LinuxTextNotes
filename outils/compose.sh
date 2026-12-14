@@ -43,8 +43,11 @@ done > "$d/corps.mom"
 outils/bibliographie.pl bibliographie.ref | sed 's/^\.NEWPAGE$/.md*recto/' > "$d/bibliographie.mom"
 # La table des matières, composée en dernier, n'alterne pas ses marges
 # comme le reste du livre : elle prend des marges égales, à la largeur de
-# la marge intérieure (2,6 cm), quelle que soit la page.
-printf '%s\n' '.TOC_HEADER_STRING "Table des matières"' '.TOC_FIRST_PAGENUM \n[md*tdm]' \
+# la marge intérieure (2,6 cm), quelle que soit la page. Ses entrées sont
+# des liens, composés dans la couleur des liens en vigueur à la fin du
+# document : noir, pour l'impression.
+printf '%s\n' '.PDF_LINK_COLOR 0 0 0' \
+    '.TOC_HEADER_STRING "Table des matières"' '.TOC_FIRST_PAGENUM \n[md*tdm]' \
     '.TOC_PAGE_SETTINGS' '\!.DOC_LEFT_MARGIN 2.6c' '\!.DOC_RIGHT_MARGIN 2.6c' '.TOC_PAGE_SETTINGS END' \
     '.TOC' > "$d/tdm.mom"
 

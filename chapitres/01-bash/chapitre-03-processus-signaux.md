@@ -123,8 +123,9 @@ wait
 ### Après la fermeture du terminal
 
 Quand un terminal se ferme, le noyau envoie `SIGHUP` (*hang up*, un héritage
-direct des modems) à tout le groupe de processus, et les tâches en
-arrière-plan meurent avec lui. Trois commandes permettent d'y échapper :
+direct des modems) au shell qui dirige la session et au groupe de premier
+plan. Le shell relaie ensuite le signal à chacune de ses tâches, et les
+tâches en arrière-plan meurent avec lui. Trois commandes permettent d'y échapper :
 
 ```bash
 nohup commande_longue &          # ignore SIGHUP, journalise dans nohup.out
@@ -580,7 +581,6 @@ grep -q "motif" fichier
 # Formes correctes
 if grep -q "motif" fichier; then echo "trouvé"; fi
 grep -q "motif" fichier || true
-grep -q "motif" fichier && traiter || vrai_echec
 
 # Une affectation depuis une substitution masque l'échec avec local/declare
 local v=$(commande_qui_echoue)     # le code de retour est celui de « local » !
@@ -717,7 +717,8 @@ sur cette convention pour distinguer une interruption d'un échec.
 
 Enfin, un `trap` ne s'exécute pas au milieu d'une commande externe bloquante :
 bash attend la fin de la commande en cours avant de traiter le signal. Un
-script en plein `sleep 300` ne réagit pas immédiatement à <kbd>Ctrl-C</kbd>.
+script en plein `sleep 300` ne réagit pas immédiatement à un `kill` qui lui
+est adressé.
 Quand la réactivité compte, on lance la commande longue en arrière-plan et on
 l'attend avec `wait`, qui est, lui, interrompu par un signal.
 
@@ -779,8 +780,8 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 config="$SCRIPT_DIR/config.ini"
 
 # Fichiers dont le nom commence par un tiret
-rm "$fichier"      # si fichier vaut "-rf /", catastrophe
-rm -- "$fichier"   # « -- » marque la fin des options
+rm *               # un fichier nommé « -rf » devient une option
+rm -- *            # « -- » marque la fin des options
 ```
 
 ### Sécurité

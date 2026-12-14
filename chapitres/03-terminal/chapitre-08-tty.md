@@ -297,8 +297,9 @@ qui n'a plus de réseau. La commande `ldattach(8)` sert à attacher une
 discipline de ligne particulière à une telle ligne.
 
 La variante par modem ajoute une chose qui n'existe que là : la **détection de
-raccrochage**. Quand la ligne tombe, le pilote UART envoie `SIGHUP` à la
-session entière. C'est l'origine du nom de la commande `nohup(1)`, rencontrée
+raccrochage**. Quand la ligne tombe, le noyau envoie `SIGHUP` au
+processus qui dirige la session, en général le shell, qui le relaie à ses
+tâches. C'est l'origine du nom de la commande `nohup(1)`, rencontrée
 dans la première partie : « no hangup », immunité contre un raccrochage de
 modem téléphonique.
 
@@ -308,7 +309,7 @@ Dans la deuxième famille, il n'y a ni UART ni appareil. Le noyau lui-même
 émule un terminal vidéo : il tient un tampon de caractères et d'attributs, et
 le rend sur l'écran par le pilote graphique. Les périphériques s'appellent
 `/dev/tty1`, `/dev/tty2`, … `/dev/tty6` selon la distribution, et on passe de
-l'un à l'autre par `Ctrl+Alt+F1` à `Ctrl+Alt+F6`, ou en ligne de commande par
+l'un à l'autre par <kbd>Ctrl-Alt-F1</kbd> à <kbd>Ctrl-Alt-F6</kbd>, ou en ligne de commande par
 `chvt N`.
 
 Ces consoles sont de vrais terminaux, indépendants, chacun avec sa session.
@@ -442,8 +443,7 @@ Ce schéma explique plusieurs comportements.
   pty **distant** qui le transforme en `SIGINT`. Le signal n'a pas traversé le
   réseau, seulement l'octet.
 - Si `ssh` n'a pas de terminal sur son entrée standard, il n'en demande pas
-  sur le serveur. C'est le message rencontré au chapitre *Redirections et
-  tubes* avec les documents en place :
+  sur le serveur, et le signale par ce message :
 
 ```
 Pseudo-terminal will not be allocated because stdin is not a terminal
@@ -562,8 +562,8 @@ Un processus Unix appartient à trois ensembles emboîtés.
   terminal. Chaque session est dirigée par un **meneur de session** : le
   shell.
 
-Le terminal, de son côté, retient deux choses : le groupe de processus de
-contrôle, et le **groupe de processus de premier plan**. Il les retient de
+Le terminal, de son côté, retient deux choses : la session qui le contrôle,
+et le **groupe de processus de premier plan**. Il les retient de
 façon **passive**. Le noyau ne devine pas qui est au premier plan : c'est le
 meneur de session qui s'y installe, par un appel `ioctl`. La taille du
 terminal fonctionne de la même façon : l'émulateur l'écrit, personne ne la
@@ -607,7 +607,7 @@ montre comment en installer un avec `trap`.
 
 | Signal | Action par défaut | Origine |
 |---|---|---|
-| `SIGHUP` | terminer | raccrochage détecté ; envoyé à **toute la session** |
+| `SIGHUP` | terminer | raccrochage détecté ; envoyé au meneur de session |
 | `SIGINT` | terminer | caractère d'interruption, en général `^C` (ASCII 3) |
 | `SIGQUIT` | vidange mémoire | caractère de sortie, `^\` |
 | `SIGPIPE` | terminer | écriture dans un tube sans lecteur |
@@ -684,8 +684,8 @@ sauvegarde, restaure, s'installe, signale ; l'éditeur intercepte, range,
 s'arrête, redessine. Le noyau ne fait que transporter les octets et produire
 les signaux qu'on lui demande.
 
-Cette organisation est celle des premiers Unix, et un noyau Linux de 2026 la
-garde presque telle quelle ; le passage des consoles en espace utilisateur n'y change
+Cette organisation, fixée par BSD au début des années quatre-vingt puis par
+POSIX en 1988, et un noyau Linux de 2026 la garde presque telle quelle ; le passage des consoles en espace utilisateur n'y change
 rien. Reste à voir ce que les programmes écrivent dans ce flux d'octets pour
 placer le texte à l'écran au lieu de l'empiler : c'est le sujet du chapitre
 suivant.

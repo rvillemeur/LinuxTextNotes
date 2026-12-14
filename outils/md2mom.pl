@@ -38,6 +38,10 @@ my $ENTETE = <<'FIN';
 .BLOCKQUOTE_INDENT 1
 .PARA_INDENT 0
 .PARA_SPACE .5v
+.\" Table des matières : la place de quatre chiffres pour le numéro de page,
+.\" pour qu'un numéro à trois chiffres ne touche pas les points de conduite
+.\" (lu au moment de chaque titre, donc avant START).
+.TOC_PADDING 4
 .HEADERS OFF
 .\" Saut vers une nouvelle page ; dans l'édition papier, vers une page de
 .\" droite (impaire), en laissant au besoin une page blanche.
@@ -80,6 +84,11 @@ my $ENTETE = <<'FIN';
 .  nr md*bm-niv \\$1-1>?1
 .  shift
 .  ds md*bm-tx \\$*
+.  \" Entrée de la table des matières propre au titre (code en CR).
+.  if d md*tdm-tx \{\
+.    ds $TOC_HEAD_\\n[#LEVEL]_ITEM "\\*[md*tdm-tx]
+.    rm md*tdm-tx
+.  \}
 .  if d md*signet \{\
 .    ds md*bm-tx \\*[md*signet]
 .    nr md*bm-niv \\n[md*signet-niv]
@@ -150,15 +159,19 @@ sub enligne {
         if ($morceau =~ /^\x{E000}(\d+)\x{E001}$/) {
             # Dans un titre, la famille seule change : le code prend la
             # graisse du titre (gras dans le texte, romain dans la table).
-            $res .= $base eq 'P'
+            # Dans la table des matières (T), la police est choisie par son
+            # nom (TR) : \F[C] n'y changerait rien, le code est nommé CR.
+            $res .= $base eq 'T'
+                ? "\\f[CR]\\s[-$ecart]$codes[$1]\\s[+$ecart]\\f[P]"
+                : $base eq 'P'
                 ? "\\F[C]\\s[-$ecart]$codes[$1]\\s[+$ecart]\\F[]"
                 : "\\f[CR]\\s[-$ecart]$codes[$1]\\s[+$ecart]\\f[" . $style->(@marques) . ']';
         } elsif ($morceau eq "\x{E002}" || $morceau eq "\x{E004}") {
             push @marques, $morceau eq "\x{E002}" ? 'B' : 'I';
-            $res .= '\f[' . ($base eq 'P' ? $marques[-1] : $style->(@marques)) . ']';
+            $res .= '\f[' . ($base =~ /^[PT]$/ ? $marques[-1] : $style->(@marques)) . ']';
         } elsif ($morceau eq "\x{E003}" || $morceau eq "\x{E005}") {
             pop @marques;
-            $res .= '\f[' . ($base eq 'P' ? 'P' : $style->(@marques)) . ']';
+            $res .= '\f[' . ($base =~ /^[PT]$/ ? 'P' : $style->(@marques)) . ']';
         } else {
             # Typographie française : l'espace avant : ; ! ? » et après «
             # ne se coupe pas (espace justifiante insécable, \~).
@@ -916,7 +929,7 @@ sub convertit {
                 my @textes = grep { !/^\./ } @apres;
                 if (defined $k && $k >= $#sortie - 14 && grep({ /^\.HEADING / } @apres)
                     && @textes <= 1 && length(join '', @textes) < 200
-                    && !grep { /^\.(?!HEADING|PP|ds md\*signet|nr md\*signet|tm1|nr md\*ix|rn |als |rm HD_TO_TOC|ne 2v|br$)/ } @apres) {
+                    && !grep { /^\.(?!HEADING|PP|ds md\*signet|nr md\*signet|ds md\*tdm-tx|tm1|nr md\*ix|rn |als |rm HD_TO_TOC|ne 2v|br$)/ } @apres) {
                     my ($n) = $sortie[$k] =~ /(\d+)/;
                     $sortie[$k] = '.ne ' . ($n + 6) . 'v';
                 } else {
@@ -924,6 +937,13 @@ sub convertit {
                 }
             }
             push @sortie, signet($brut, $niveau);
+            # Un titre qui contient du code a sa propre entrée dans la table
+            # des matières, où le code doit être nommé CR (voir enligne).
+            my $source = $2 =~ s/\*\*//gr;
+            if ($niveau <= $TDM_MAX && index($source, "`") >= 0) {
+                (my $tdm = enligne($source, 'T')) =~ tr/"/'/;
+                push @sortie, qq{.ds md*tdm-tx "$tdm};
+            }
             if ($niveau > $TDM_MAX) {
                 push @sortie, '.rn HD_TO_TOC md*vrai', '.als HD_TO_TOC md*pop',
                               qq{.HEADING $niveau$nomme "$titre"},

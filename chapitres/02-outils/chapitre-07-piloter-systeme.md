@@ -45,7 +45,7 @@ Chaque domaine du système a son outil de référence en ligne de commande :
 | Matériel | `lspci`, `lsusb`, `lscpu`, `lsblk`, `lsmod`, `dmidecode`, `sensors` |
 | Noyau | `/proc`, `/sys`, `sysctl`, `dmesg`, `modprobe` |
 | Disques | `lsblk`, `blkid`, `fdisk`, `parted`, `mkfs`, `mount`, `smartctl` |
-| Réseau | `ip`, `ss`, `nmcli`, `dig`, `curl`, `ssh`, `tcpdump`, `nftables` |
+| Réseau | `ip`, `ss`, `nmcli`, `dig`, `curl`, `ssh`, `tcpdump`, `nft` |
 | Son | `wpctl`, `pactl`, `amixer`, `aplay`, `sox`, `ffmpeg` |
 | Paquets | `rpm`, `dnf`, `dpkg`, `apt`, `pacman`, `flatpak` |
 | Bureau | `xdotool`, `wmctrl`, `kwriteconfig6`, `gsettings`, `dconf`, `qdbus6` |
@@ -55,8 +55,9 @@ Chaque domaine du système a son outil de référence en ligne de commande :
 | Heure et locale | `timedatectl`, `localectl`, `date`, `hwclock` |
 | Secrets | `pass`, `gpg`, `secret-tool`, `ssh-agent` |
 
-Aucune de ces quelque quatre-vingts commandes n'a besoin d'un serveur
-graphique. Les paquets, le réseau, le son et les périphériques, D-Bus et les
+À part celles qui pilotent justement les fenêtres, comme `xdotool` ou
+`wmctrl`, aucune de ces quelque quatre-vingts commandes n'a besoin d'un
+serveur graphique. Les paquets, le réseau, le son et les périphériques, D-Bus et les
 conteneurs sont détaillés ici, parce qu'ils montrent le mieux comment ce
 pilotage fonctionne.
 
@@ -247,10 +248,10 @@ pacman -Ql gawk                   # équivaut à rpm -ql
 
 ### La gestion de versions
 
-Le même raisonnement s'applique au suivi des sources. `diff` et `patch`,
-décrits à la section *Fichiers, archives et binaires*, ont suffi pendant dix
-ans : on s'échangeait des correctifs par courriel. `SCCS` (1972) puis `RCS`
-(1982) ont ajouté l'historique, fichier par fichier. `CVS` (1990) a ajouté le
+Le même raisonnement s'applique au suivi des sources. `SCCS` (1972) puis
+`RCS` (1982) ont conservé l'historique, fichier par fichier. En parallèle,
+`diff` (1974) et `patch` (1985), décrits à la section *Fichiers, archives et
+binaires*, servaient à s'échanger des correctifs par courriel. `CVS` (1990) a ajouté le
 projet entier et le travail à plusieurs. `Subversion` (2000) a corrigé les
 défauts de CVS (commits atomiques, renommages). `Git` (2005) a changé le
 modèle : chaque copie de travail contient l'histoire complète.
@@ -779,7 +780,9 @@ l'hôte, visibles dans son `ps`, ordonnancés par son ordonnanceur. Seulement,
 ils voient un autre système de fichiers racine, une autre liste de processus,
 un autre réseau.
 
-Deux mécanismes du noyau produisent cet effet, et ce sont les seuls.
+Deux mécanismes du noyau produisent l'essentiel de cet effet ; d'autres,
+comme les capacités et `seccomp`, restreignent en plus ce qu'un processus a le
+droit de faire.
 
 Les **espaces de noms** (*namespaces*) cloisonnent la vue :
 
@@ -812,18 +815,19 @@ systemd-cgtop                       # la consommation par cgroup, comme top
 ```
 
 On peut donc créer un conteneur à la main,
-sans aucun logiciel de conteneurisation.
+sans aucun logiciel de conteneurisation. Les trois premières commandes
+demandent les droits de root ; la dernière montre comment s'en passer.
 
 ```bash
-unshare --pid --fork --mount-proc bash     # un espace de processus
-unshare --net bash                          # un espace réseau, sans interface
-unshare --uts bash -c 'hostname essai; hostname'
-unshare --user --map-root-user bash         # être root, sans l'être
+sudo unshare --pid --fork --mount-proc bash     # un espace de processus
+sudo unshare --net bash                          # un espace réseau, sans interface
+sudo unshare --uts bash -c 'hostname essai; hostname'
+unshare --user --map-root-user bash              # être root, sans l'être
 ```
 
 Dans le shell ouvert par la première commande, `ps aux` ne montre que deux
 processus, et `bash` y porte le numéro 1. Il n'a fallu ni démon, ni image, ni
-registre : un appel système suffit.
+registre : un appel système et les droits nécessaires suffisent.
 
 > **Note.** `unshare` fait partie de `util-linux` et est présent partout. Les
 > quotas d'espaces de noms se lisent dans `/proc/sys/user/`

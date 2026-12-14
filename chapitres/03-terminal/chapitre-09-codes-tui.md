@@ -545,8 +545,9 @@ l'ergonomie d'un clavier qui n'existe plus.
 
 C'est enfin un programme fait pour une liaison lente. Bill Joy a raconté avoir
 écrit l'essentiel de `vi` sur une liaison à 300 bauds, soit une trentaine de
-caractères par seconde, moins qu'un dactylographe rapide. Une commande devait
-donc tenir en très peu de frappes. D'où une règle de conception qui est
+caractères par seconde : redessiner un écran de 24 lignes de 80 colonnes
+prenait plus d'une minute. L'éditeur devait donc mettre à jour le moins
+d'écran possible, et une commande tenir en très peu de frappes. D'où une règle de conception qui est
 restée : limiter le nombre de touches pour atteindre son but, limiter les
 mouvements des doigts, et s'appuyer sur des moyens mnémotechniques
 anglophones : `d` pour *delete*, `y` pour *yank*, `c` pour *change*, `w` pour
@@ -591,8 +592,8 @@ d'ici jusqu'à la ligne portant la marque *a* ».
 
 Les **objets** sont les registres, préfixés par `"`. `"add` supprime la ligne
 dans le registre *a* ; `"ap` la recolle. Il y a vingt-six registres nommés, et
-cinquante-deux marques : les minuscules sont locales au fichier, les capitales
-valent d'un fichier à l'autre.
+vingt-six marques, locales au fichier ; `vim` y ajoute vingt-six marques en
+capitales, valables d'un fichier à l'autre.
 
 Les **adjectifs** sont les comptes. `3J` joint les trois lignes suivantes ;
 `d5}` supprime d'ici à la fin du cinquième paragraphe.
@@ -644,7 +645,7 @@ besoins : se déplacer, insérer, supprimer, modifier, déplacer du texte.
 | `Ctrl-E` / `Ctrl-Y` | défiler d'une ligne |
 | `Ctrl-L` | redessiner l'écran |
 | `z<CR>` / `z.` / `z-` | amener la ligne courante en haut / au milieu / en bas |
-| `zt` / `zz` / `zb` | idem, mais sans déplacer le curseur dans sa colonne |
+| `zt` / `zz` / `zb` | idem dans `vim`, sans déplacer le curseur dans sa colonne |
 
 `Ctrl-L` vient des liaisons bruitées : un caractère perdu désynchronisait
 l'écran, et il fallait tout redemander. La commande a survécu à cette raison,
@@ -817,13 +818,13 @@ cas la liste s'allonge sans que le programme change.
 Une étude de cas doit aussi dire ce que `vi` ne fait pas.
 
 Ce qu'il fait remarquablement bien : une grammaire d'édition dense et
-composable, une personnalisation profonde par programmation, et une interface
+composable, une personnalisation profonde par programmation (dans `vim`), et une interface
 claire, entièrement centrée sur le texte.
 
 Ce qu'il ne fait pas : il ne traite pas les images, et il n'offre aucune
 personnalisation graphique au-delà du choix de la police et des couleurs, car
-la grille de caractères est une limite dure. Et sa syntaxe de configuration,
-le `vimscript`, est reconnue comme obscure, y compris par ceux qui l'écrivent.
+la grille de caractères est une limite dure. Et le langage de configuration
+de `vim`, le `vimscript`, est reconnue comme obscure, y compris par ceux qui l'écrivent.
 
 Ces limites sont la contrepartie de ce qui précède : un éditeur qui
 raisonnerait en pixels ne pourrait pas se contenter de vingt-six commandes à

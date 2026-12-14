@@ -208,7 +208,7 @@ l'appel par des affectations :
 
 ```bash
 $ ls /tpm
-ls: impossible d'accéder à '/tpm': Aucun fichier ou dossier de ce type
+ls: impossible d'accéder à '/tpm': Aucun fichier ou dossier de ce nom
 $ LANG=C ls /tpm
 ls: cannot access '/tpm': No such file or directory
 ```
@@ -833,7 +833,7 @@ echo "${chemin#*/}"      # usr/local/…    — plus courte
 echo "${chemin%/*}"      # /usr/local/bin — plus courte à la fin
 echo "${chemin%%.*}"     # /usr/local/bin/outil — plus longue à la fin
 
-# Mnémotechnique : sur un clavier, # est à gauche de $, % est à droite.
+# Mnémotechnique : sur un clavier américain, # est à gauche de $, % à droite.
 # # coupe au début, % coupe à la fin. Doublé = glouton.
 
 echo "${chemin:0:4}"     # /usr — sous-chaîne (position, longueur)

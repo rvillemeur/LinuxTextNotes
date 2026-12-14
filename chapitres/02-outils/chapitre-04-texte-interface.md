@@ -71,9 +71,10 @@ bonne partie des pipelines qui ne fonctionnent pas viennent de ces exceptions.
 ### Les outils disponibles
 
 Une distribution Linux ordinaire fournit les outils suivants. La plupart sont
-déjà installés : `coreutils`, `findutils`, `grep`, `sed` et `gawk` couvrent le
-tableau, à deux exceptions près. `patch` vient d'un paquet séparé,
-généralement présent mais pas toujours, et `hunspell` demande en plus un
+déjà installés. Ils viennent de quelques paquets : `coreutils`, `findutils`,
+`diffutils`, `grep`, `sed`, `gawk`, `util-linux` et `less` pour l'essentiel,
+`binutils` pour `strings` et `vim` pour `xxd`. `patch` vient d'un paquet
+séparé, généralement présent mais pas toujours, et `hunspell` demande en plus un
 dictionnaire (`hunspell-fr` pour le français), qui n'est jamais installé par
 défaut.
 

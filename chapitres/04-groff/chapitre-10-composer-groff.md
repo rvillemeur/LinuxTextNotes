@@ -294,8 +294,8 @@ lisibles depuis le document ; couleurs ; dessin vectoriel étendu ; `.while` et
 des expressions conditionnelles complètes ; environnements multiples ; et une
 documentation très abondante.
 
-La version actuelle est **groff 1.23.0**, sortie en 2023. C'est celle
-qu'utilise ce livre, et celle que décrit le chapitre.
+Ce livre utilise **groff 1.23.0**, sortie en 2023, et c'est cette version
+que décrit le chapitre. Les versions 1.24 et 1.25 ont suivi en 2026.
 
 ### Ce que ces outils ont apporté en premier
 
@@ -445,18 +445,16 @@ zéro ligne.
 
 ### Une boucle de travail
 
-groff compile un livre entier en une fraction de seconde, ce qui permet une
-boucle de travail très courte. Voici trois façons de l'organiser :
+groff compose un chapitre en moins d'une seconde, et ce livre entier en
+quelques dizaines de secondes, ce qui permet une boucle de travail courte.
+Voici deux façons de l'organiser :
 
 ```bash
 # Recompilation à chaque sauvegarde, avec entr
-ls *.mom chapitres/*/*.mom | entr -c make
-
-# Même chose avec make, cible watch du projet
-make watch
+ls chapitres/*/*.md | entr -c make livre
 
 # Depuis vim, à l'enregistrement
-au BufWritePost *.mom !make
+au BufWritePost *.md !make livre
 ```
 
 Avec un lecteur de PDF qui recharge le fichier quand il change, comme
@@ -785,7 +783,7 @@ réglages se font par des macros, pas par des registres à fixer au bon moment :
 .L_MARGIN 2.5c
 .JUSTIFY
 
-.TITLE    "La ligne de commande et le terminal sous Linux"
+.TITLE    "L'environnement texte sous Linux"
 .AUTHOR   "Renaud de Villemeur"
 .START
 

@@ -435,7 +435,7 @@ repérer une erreur à la lecture, et elles tiennent en une page.
 |---|---|---|
 | Tri numérique | `sort` sans `-n` sur des nombres | `printf '9\n10\n' \| sort` |
 | Tri sur une clé | `-k2` au lieu de `-k2,2` | essayer sur trois lignes |
-| Ordre de tri | tri censé être stable sans `LC_ALL=C` | `locale` puis réessayer |
+| Ordre de tri | tri censé être reproductible sans `LC_ALL=C` | `locale` puis réessayer |
 | Séparateurs | `cut -d' '` sur une sortie alignée | `cat -A` sur l'entrée |
 | Majuscules accentuées | `tr a-z A-Z` sur du français | `echo café \| tr a-z A-Z` |
 | Comptage | `wc -c` quand on voulait `-m` | `printf 'café' \| wc -c -m` |
@@ -475,7 +475,7 @@ D'où une règle de travail : **faire vérifier l'environnement avant de faire
 
 ```bash
 sed --version | head -1
-awk --version 2>/dev/null | head -1 || awk -W version 2>&1 | head -1
+{ awk --version || awk -W version; } 2>&1 | head -1
 grep --version | head -1
 command -v grep
 locale -a | grep -i 'fr_FR' || echo 'pas de locale fr_FR'

@@ -389,7 +389,7 @@ complet**, spécialisé dans un type de données, les enregistrements découpés
 champs. Alfred Aho, Peter Weinberger et Brian Kernighan l'ont écrit en 1977,
 et son nom vient de leurs initiales. Une refonte en 1985 lui a apporté les
 fonctions définies par l'utilisateur, les expressions régulières dynamiques et
-`getline`, que ce chapitre utilise largement. La dernière évolution notable
+`getline`, que ce chapitre présente plus loin. La dernière évolution notable
 date de 2023 : la prise en charge d'UTF-8 et du CSV, dans `gawk` comme dans
 l'awk de Kernighan.
 

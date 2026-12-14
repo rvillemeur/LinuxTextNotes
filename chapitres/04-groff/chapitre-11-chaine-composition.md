@@ -458,7 +458,8 @@ il faut injecter du PostScript :
 \X'ps: exec 100 200 moveto 150 300 250 300 300 200 curveto stroke'
 ```
 
-Cela ne fonctionne qu'avec `-Tps` : la sortie PDF ignore ces injections.
+Cela fonctionne avec `-Tps`. En sortie PDF, `gropdf` n'interprète qu'une
+petite partie de ces injections, comme les rotations, et ignore celle-ci.
 
 **Pas de dégradés.** Il n'existe aucun mécanisme natif. On peut contourner le
 problème de deux façons, dont une seule est recommandable.
@@ -517,8 +518,8 @@ flux, écrit des fichiers ou un flux, et renvoie un code de retour : il n'en
 faut pas plus pour les combiner.
 
 Cinq d'entre eux, les scripts Perl en `.pl`, ont été écrits pour ce livre.
-Chacun fait une seule chose, et ils tiennent ensemble en moins de mille cinq
-cents lignes. Ils ont été écrits avec l'aide d'un modèle de langage, comme le
+Chacun fait une seule chose, et ils tiennent ensemble en un peu plus de mille
+cinq cents lignes. Ils ont été écrits avec l'aide d'un modèle de langage, comme le
 raconte la section *Des outils anciens redevenus abordables*.
 
 ### Du Markdown aux macros : `md2mom.pl`
