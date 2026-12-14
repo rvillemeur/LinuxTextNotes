@@ -47,6 +47,7 @@ sub g {    # échappements groff et morceaux de code en couleur
     $t =~ s/`([^`]+)`/\\m[ambre]$1\\m[]/g;
     $t =~ s/\*([^*]+)\*/$1/g;
     $t =~ s/^(?=[.'])/\\&/;
+    $t =~ s/\b(inattendu)/\\%$1/g;
     return $t;
 }
 
@@ -99,7 +100,10 @@ if (defined $titre) {
     # Sans titre, le texte commence à la hauteur de l'invite de la première.
     print vpos(3.2 * 72 / 2.54), "\n";
 }
-print ".po ", p($x_quatrieme), "\n.ll ", p($ligne), "\n.fi\n.ad l\n.hy 0\n";
+# Texte justifié, avec la coupure des mots en français. Les mots que les
+# motifs de groff coupent mal ne sont pas coupés (\% ; .hw n'y suffit pas).
+print ".po ", p($x_quatrieme), "\n.ll ", p($ligne), "\n.fi\n.ad b\n";
+print ".hla fr\n.hpf hyphen.fr\n.hy 4\n";
 # 10,5/16 : un texte de chasse fixe, clair sur fond sombre, demande un
 # corps plus fort qu'en noir sur blanc pour rester lisible imprimé.
 print ".ft CR\n.ps 10.5\n.vs 16.5p\n.gcolor blanc\n";
