@@ -282,8 +282,7 @@ programme de dix lignes en Python, en Rust, en Go ou en bash qui lit l'entrée
 standard et écrit sur la sortie standard s'insère dans un pipeline comme
 n'importe quelle commande, sans SDK ni enregistrement.
 
-La compatibilité se compte aussi en décennies. Un script `awk` de 1985
-fonctionne aujourd'hui. Le format `diff` unifié de 1990 est celui de `git`.
+La compatibilité se compte aussi en décennies. Le format `diff` unifié de 1990 est celui de `git`.
 `grep` accepte les mêmes options qu'il y a quarante ans. Comme il n'y a pas
 d'interface typée à faire évoluer, il n'y a rien à casser. Un format d'objets
 a des versions, et les versions ont des incompatibilités.
@@ -390,8 +389,8 @@ macros `-mom`, `pic` dessine les figures, `tbl` compose les tableaux et groff
 met en page (voir la section *Tout piloter depuis la ligne de commande*).
 Les choix typographiques ont été faits à l'œil, en regardant les pages
 composées : paragraphes sans retrait séparés d'une demi-ligne, titres de
-chapitre soulignés, code en DejaVu Sans Mono de 8 points, tableaux courts qui
-ne se coupent pas d'une page à l'autre. Un modèle de langage a écrit les
+chapitre soulignés, code en DejaVu Sans Mono de 8 points, blocs de code et
+tableaux courts qui ne se coupent pas d'une page à l'autre. Un modèle de langage a écrit les
 macros et le script qui les appliquent, et a trouvé les pièges en lisant le
 journal de groff : `tbl` qui rétablit les réglages de césure sans unité, `-mom`
 qui ignore un espacement demandé en haut de page. Chaque réglage a pris

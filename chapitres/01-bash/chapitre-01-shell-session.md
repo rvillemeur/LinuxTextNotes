@@ -147,7 +147,7 @@ dans le même ordre. Cet ordre explique la plupart des comportements de bash
 qui semblent inexplicables, comme une variable vide qui fait disparaître un
 argument, ou un `*` transmis tel quel à la commande.
 
-Le mode d'exécution, interactif ou batch, change aussi ce qui est accessible.
+Le mode d'exécution, interactif ou non, change aussi ce qui est accessible.
 En mode interactif, devant un clavier, bash offre l'historique, la
 complétion et le contrôle des tâches ; un script n'en dispose pas. À
 l'inverse, l'orchestration et les `trap` ne prennent leur sens que dans un
@@ -218,7 +218,7 @@ forme sert souvent : elle modifie le comportement d'une seule commande sans
 toucher à la session.
 
 Un script dont le travail principal consiste à modifier l'environnement puis à
-lancer un autre programme s'appelle un *wrapper*.
+lancer un autre programme s'appelle un script d'enveloppe (*wrapper*).
 
 > **Note.** Par convention, les noms tout en majuscules sont réservés à
 > l'environnement (`PATH`, `HOME`) et aux variables spéciales de bash
@@ -512,7 +512,7 @@ Quelques réglages utiles :
 # ~/.bashrc
 HISTSIZE=10000            # lignes gardées en mémoire
 HISTFILESIZE=20000        # lignes gardées dans ~/.bash_history
-HISTCONTROL=ignoreboth    # ignorer doublons consécutifs et lignes commençant par un espace
+HISTCONTROL=ignoreboth    # ignorer doublons consécutifs et lignes commençant par une espace
 HISTIGNORE='ls:cd:pwd:exit:history'
 HISTTIMEFORMAT='%F %T '   # horodater chaque entrée
 shopt -s histappend       # ajouter, ne pas écraser : indispensable avec plusieurs terminaux
@@ -606,7 +606,7 @@ Il existe pour chaque niveau un moyen de court-circuiter les précédents :
 ```bash
 ls            # passe par l'alias, s'il existe
 \ls           # échappe le premier caractère : ignore l'alias
-'ls'          # idem, par le quoting
+'ls'          # idem, par les guillemets
 command ls    # ignore alias et fonctions ; garde builtins et PATH
 builtin echo  # force la commande interne
 enable -n echo  # désactive le builtin : /usr/bin/echo reprend la main
@@ -1027,7 +1027,7 @@ ma_fonction() {
 ```bash
 # Mauvais : des chemins dans une chaîne
 fichiers="/etc/hosts /etc/passwd"
-for f in $fichiers; do … done       # cassé si un chemin contient un espace
+for f in $fichiers; do … done       # cassé si un chemin contient une espace
 
 # Bon : un tableau
 fichiers=("/etc/hosts" "/etc/passwd")

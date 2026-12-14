@@ -15,7 +15,7 @@ années soixante. À côté, un système de composition typographique de 1973 me
 encore des livres en page, celui-ci par exemple.
 
 Les plus anciens de ces outils ont cinquante ans, et ils en portent les
-traces : un espace dans un nom de fichier suffit à casser un script naïf, un
+traces : une espace dans un nom de fichier suffit à casser un script naïf, un
 pipeline cache par défaut l'échec de ses premières commandes, et le terminal
 garde des réglages conçus pour des machines électromécaniques. Ils restent
 pourtant au cœur du travail quotidien sur Linux. De nouveaux outils
@@ -154,9 +154,9 @@ graphique. La section *Tout piloter depuis la ligne de commande* détaille la
 fabrication, et le chapitre *Composer avec groff* les difficultés
 rencontrées.
 
-Ce livre a été rédigé à partir de mes notes et recherches, accompagné d'un
-modèle de langage pour assurer la cohérence de rédaction ainsi que la mise en
-page.
+Ce livre a été rédigé à partir de mes notes et recherches, avec l'aide d'un
+modèle de langage, qui a assuré la cohérence de la rédaction ainsi que la mise
+en page.
 
 ## Conventions
 
@@ -171,8 +171,8 @@ commentaire à droite ou sous la commande :
 
 ```bash
 # Combien de lignes dans ce fichier ?
-wc -l avant-propos.md
-# 287 avant-propos.md
+wc -l notes.txt
+# 287 notes.txt
 ```
 
 Une invite `$` en début de ligne signale une commande à taper comme
@@ -184,8 +184,7 @@ Les notes et apartés sont en retrait et en italique. On peut les sauter en
 première lecture : ils contiennent un détail historique, une différence entre
 versions ou une précision secondaire.
 
-Les noms de fichiers de ce livre sont écrits sous la forme
-`chemin/relatif/depuis/la/racine` du projet. Les adresses réseau utilisées
+Les adresses réseau utilisées
 dans les exemples appartiennent aux plages réservées à la documentation (RFC
 5737) et ne désignent aucune machine réelle.
 

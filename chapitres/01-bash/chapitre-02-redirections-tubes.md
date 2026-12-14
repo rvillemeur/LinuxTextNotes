@@ -414,7 +414,7 @@ l'examiner plusieurs fois, il faut d'abord le copier :
 Le code de retour n'est qu'une des faiblesses d'un pipeline. Elles sont
 réunies ici, même si plusieurs reviennent dans d'autres chapitres.
 
-**Le séparateur fait partie des données.** Un nom de fichier qui contient un
+**Le séparateur fait partie des données.** Un nom de fichier qui contient une
 espace, un saut de ligne ou un guillemet casse un pipeline naïf : c'est le
 découpage décrit dans la section *Le découpage en mots et `IFS`*. La solution,
 `find -print0 | xargs -0`, présentée dans la section *Fichiers, archives et
@@ -491,8 +491,9 @@ Elle sert moins souvent, par exemple pour envoyer la même sortie vers deux
 traitements :
 
 ```bash
-# Journaliser la sortie et la compresser en un seul passage
+# Journaliser la sortie et les erreurs, chacune dans son fichier
 commande > >(tee journal.txt) 2> >(tee erreurs.txt >&2)
+# Compresser une copie du flux sans interrompre l'analyse
 producteur | tee >(gzip > archive.gz) | analyse
 ```
 

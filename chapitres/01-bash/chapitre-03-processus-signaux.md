@@ -182,7 +182,7 @@ commande1 || commande2       # commande2 seulement si commande1 échoue
 ! commande                   # inverse le code de retour
 ```
 
-**Idiomes courants.**
+Quelques idiomes courants :
 
 ```bash
 [[ -f config.ini ]] || { echo "config absente" >&2; exit 1; }
@@ -873,7 +873,7 @@ au lieu de l'ordonnancer.
   structurées. Pour du JSON, il faut `jq`.
 - **Une arithmétique limitée.** `$(( ))` ne connaît que les entiers ; pour les
   nombres à virgule, il faut `bc` ou `awk`.
-- **Le *quoting* et le découpage en mots.** C'est la première source de bugs :
+- **Les guillemets et le découpage en mots.** C'est la première source de bugs :
   entre `rm $fichier` et `rm "$fichier"`, il suffit d'une espace dans un nom
   ou d'un motif mal protégé pour que le comportement change sans
   avertissement.
@@ -914,7 +914,7 @@ Sur Debian et Ubuntu, `/bin/sh` est `dash`, qui n'en accepte aucune.
 | substitution de processus `<()` | oui |
 | arithmétique `(( ))` | oui |
 | chaîne en place `<<<` | oui |
-| `declare` | oui (`local` existe en pratique dans `sh`) |
+| `declare` | oui |
 | `local` | disponible partout en pratique, hors POSIX stricto sensu |
 | documents en place `<<`, `<<-` | **non** (POSIX) |
 

@@ -193,8 +193,7 @@ Ou pour sauvegarder en comprimant et en chiffrant au passage :
 tar -cf - /home/alice | zstd -19 | gpg -c > sauvegarde.tar.zst.gpg
 ```
 
-Aucun de ces programmes ne connaît les autres. C'est le principe vu dans la
-première partie, appliqué à des octets qui ne sont plus du texte.
+C'est le principe vu dans la première partie, appliqué à des octets qui ne sont plus du texte.
 
 | Compresseur | Compromis |
 |---|---|
@@ -242,7 +241,7 @@ $ printf '\x89PNG' | xxd
 
 ```bash
 xxd -l 64 fichier.bin        # les 64 premiers octets
-xxd -s 256 fichier.bin       # à partir de l'offset 256
+xxd -s 256 fichier.bin       # à partir de l'octet 256
 xxd -p fichier.bin           # hexadécimal brut
 xxd fichier > dump.hex       # extraire
 xxd -r dump.hex > fichier    # reconstruire après édition

@@ -642,7 +642,7 @@ viennent de ce qu'on utilise l'une en croyant écrire l'autre.
 |---|---|---|
 | **BRE** (regex de base) | `grep`, `sed` par défaut | `+`, `?`, `\|`, `()` doivent être échappés |
 | **ERE** (regex étendue) | `grep -E`, `sed -E`, `awk` | les métacaractères sont actifs tels quels |
-| **PCRE** (à la Perl) | `grep -P`, `pcregrep` | `\d`, `\b`, groupes non capturants, lookahead |
+| **PCRE** (à la Perl) | `grep -P`, `pcregrep` | `\d`, `\b`, groupes non capturants, assertions de contexte |
 
 En BRE, le groupement et l'alternative s'écrivent avec des antislashs, ce qui
 rend les motifs difficiles à lire :

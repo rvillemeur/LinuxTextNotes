@@ -62,7 +62,7 @@ obtient du texte :
 
 ```bash
 emacsclient -s livre --eval \
-  '(progn (find-file "/home/me/workspace/chapitres/STRUCTURE.md")
+  '(progn (find-file "~/livre/STRUCTURE.md")
           (buffer-substring-no-properties 1 40))'
 # "# Structure du livre\n\nOrdre de lecture "
 ```
@@ -173,7 +173,7 @@ emacs -Q --batch --eval '
        (princ (magit-git-string "rev-parse" "--short" "HEAD"))
        (terpri)
        (princ (format "%S" (magit-git-lines "status" "--porcelain"))))'
-# f0fd48f
+# 3c7e2a1
 # (" M chapitres/01-bash/chapitre-01-shell-session.md" …)
 ```
 
@@ -227,7 +227,7 @@ montre ce que demande `dired` quand on lui fait ouvrir un répertoire :
 
 ```
 --dired -N
---dired -N -al -- /home/me/workspace/chapitres/05-epreuve/
+--dired -N -al -- /home/me/livre/chapitres/
 ```
 
 Le listage affiché dans le tampon est donc la sortie brute de `/usr/bin/ls`.
@@ -445,19 +445,11 @@ personne n'avait prévu de combiner. La chaîne n'offre rien de tel : deux
 processus n'ont aucune raison de se comporter de la même façon, et chaque
 outil a sa propre idée de la recherche.
 
-Ces avantages ont toutefois une condition, celle que résume la conclusion du
-livre : plus une convention concerne de participants, plus elle doit rester
-minimale.
-
-Une convention riche, qui suppose de connaître les noms, les structures et
-l'état interne, n'est tenable qu'au sein d'un ensemble restreint et cohérent :
-un seul programme, un seul langage, une communauté qui lit le même code et
-accepte de le suivre quand il change. Dès que cet ensemble s'élargit à
-plusieurs langages, plusieurs époques et des auteurs qui ne se parlent pas, la
-convention doit se simplifier, parce que plus personne ne peut garantir qu'une
-structure partagée restera valable. À l'échelle d'un système entier, la seule
-convention durable est celle qui ne suppose presque rien : des octets, des
-lignes, un code de retour.
+Ces avantages ont toutefois une condition, celle que formule la conclusion
+du livre : plus une convention concerne de participants, plus elle doit rester
+minimale. Les conventions étendues d'Emacs ne tiennent que parce qu'elles
+restent à l'intérieur d'un seul programme, écrit dans un seul langage, par une
+communauté qui lit le même code et accepte de le suivre quand il change.
 
 Emacs suit cette règle de deux façons.
 
@@ -659,7 +651,7 @@ préciser.
 
 **Exécutés et vérifiés** : la chaîne de version d'Emacs ; la trace des appels
 à `git` par `magit`, obtenue en pointant `magit-git-executable` sur un script
-de journalisation, avec les deux réponses citées, `f0fd48f` et la liste des
+de journalisation, avec les deux réponses citées, `3c7e2a1` et la liste des
 chapitres en cours de relecture ; la valeur de `insert-directory-program` et
 la trace des appels à `ls` par `dired` ; le nombre de méthodes `tramp` et les
 trois programmes cités ; le décompte des cinquante-six commandes `eshell/` et

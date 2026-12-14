@@ -427,7 +427,7 @@ Une TUI est plus contrainte qu'une interface graphique. La grille de
 caractères est son unité indivisible : pas de demi-colonne, pas de pixel. Les
 attributs sont fixes : un texte en gras reste un texte en gras, sans qu'on
 puisse redéfinir son apparence comme avec une feuille de style. Les codes du
-terminal sont l'équivalent, une décennie plus tôt, des balises HTML, à ceci près
+terminal sont l'équivalent, plus de dix ans plus tôt, des balises HTML, à ceci près
 qu'il n'existe pas de CSS pour les reprendre.
 
 En échange, elle s'affiche sur n'importe quel terminal compatible, local,
@@ -773,11 +773,9 @@ La dernière montre l'intérêt de séparer la **sélection** de la
 rétro-références, qui ne fonctionnent qu'à moitié. C'est la logique d'un
 pipeline : un outil sélectionne, un autre transforme.
 
-> **Note.** `grep` doit son nom à l'une de ces commandes. Dans `ed` et `ex`,
-> `:g/re/p` signifiait « globalement, pour les lignes correspondant à cette
-> *regular expression*, afficher ». L'utilitaire autonome qui fait la même
-> chose en a pris le nom. De même, `sed` est l'éditeur `ed` transformé en
-> filtre de flux. Les outils de la deuxième partie sortent, littéralement, de
+> **Note.** `grep` doit son nom à l'une de ces commandes, `:g/re/p` (voir la
+> section *Garder ou jeter des lignes : `grep`*). De même, `sed` est l'éditeur
+> `ed` transformé en filtre de flux. Les outils de la deuxième partie sortent, littéralement, de
 > cet éditeur.
 
 ### L'éditeur dans le pipeline

@@ -17,7 +17,7 @@ normale ; il est au contraire plus proche d'elle que l'application graphique
 qui l'appelle.
 
 Ensuite, les services de l'espace utilisateur (le son, le réseau, le
-bureau) exposent leur interface sur D-Bus ou par un socket, et un client en
+bureau) exposent leur interface sur D-Bus ou par une socket, et un client en
 ligne de commande y est un client comme un autre. Quand on clique sur une icône
 de volume, un programme envoie un message ; `wpctl` envoie le même message.
 
@@ -701,7 +701,7 @@ programme.
 ### Ce que cela permet
 
 L'intérêt pratique est qu'un script shell devient un client de plein droit des
-services du bureau. Quelques exemples qui marchent :
+services du bureau. Quelques exemples qui fonctionnent :
 
 ```bash
 # empêcher la mise en veille pendant une tâche longue
@@ -1000,8 +1000,8 @@ d'isolation, qui sont parmi les pages de manuel les mieux écrites du système.
 **Les conteneurs.** La documentation de Podman
 (`docs.podman.io/en/stable/Commands.html`), celle de Docker
 (`docs.docker.com/reference/cli/docker/`) qui éclaire parfois les subtilités
-des commandes de Podman, la spécification des conteneurs de développement sur
-`containers.dev`, et `langserver.org` pour choisir un serveur de langage.
+des commandes de Podman, et la spécification des conteneurs de
+développement sur `containers.dev`.
 
 **La gestion de versions.** *Pro Git* de Scott Chacon, libre sur
 `git-scm.com/book/fr`, en français.

@@ -44,7 +44,7 @@ traduisant son langage en texte pour le suivant.
 ## Les failles de conception
 
 Cette économie a un prix, et les chapitres précédents ne l'ont pas caché. Le
-séparateur fait partie des données, si bien qu'un espace dans un nom de
+séparateur fait partie des données, si bien qu'une espace dans un nom de
 fichier casse un script naïf, et il faut `find -print0` et des guillemets
 autour de chaque variable pour s'en protéger. Un pipeline renvoie par défaut
 le code de retour de sa dernière commande, et il faut `set -o pipefail` pour

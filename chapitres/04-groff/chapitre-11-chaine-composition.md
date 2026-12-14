@@ -6,7 +6,7 @@
 Une page de ce livre passe par six programmes avant d'arriver dans le PDF :
 `md2mom.pl` traduit le Markdown en macros, `preconv` convertit l'encodage,
 `pic` dessine les figures, `tbl` compose les tableaux, `troff` met en page et
-`gropdf` écrit le fichier. Aucun ne connaît les autres. Ce chapitre décrit
+`gropdf` écrit le fichier. Ce chapitre décrit
 ces programmes : les préprocesseurs, qui appliquent à la typographie l'idée
 des tubes, le dessin, la chaîne d'outils qui produit ce livre, et enfin la
 place de groff parmi les outils de composition de 2026.
@@ -31,8 +31,8 @@ pic figures.ms | tbl | eqn | groff -ms -Tpdf > figures.pdf
 
 Chaque programme lit du texte, en traduit une partie et laisse passer le reste
 sans y toucher. `pic` ne traite que ce qui se trouve entre `.PS` et `.PE`,
-`tbl` entre `.TS` et `.TE`, `eqn` entre `.EQ` et `.EN`. Aucun ne connaît les
-autres, et aucun ne sait mettre en page.
+`tbl` entre `.TS` et `.TE`, `eqn` entre `.EQ` et `.EN`, et aucun ne sait mettre
+en page.
 
 ### Ce que produit un préprocesseur
 
@@ -131,17 +131,17 @@ filets), `box`, `center`, `expand`, `tab(;)` pour choisir le séparateur, et
 `nospaces`.
 
 Un texte long dans une cellule s'encadre par `T{` et `T}` ; il est alors
-rempli et justifié normalement. C'est ce qui permet à un gabarit de CV de construire une mise en page sur deux
-colonnes, les dates à gauche et les descriptions à droite, uniquement avec
-`tbl` :
+rempli et justifié normalement. On peut ainsi composer un curriculum vitæ
+sur deux colonnes, les dates à gauche et les descriptions à droite, uniquement
+avec `tbl` :
 
 ```
 .TS
 tab(;) nospaces;
 rW15|lx.
-2019 - today;T{
-.B "Development Engineer at Creative Pros"
-\(en Awesometown, Wonderland
+2019 - aujourd'hui;T{
+.B "Ingénieur de développement, Exemple SA"
+\(en Lyon
 .br
 Description sur plusieurs lignes, remplie et justifiée.
 T}
@@ -385,7 +385,7 @@ préprocesseurs au besoin, troff et un pilote de sortie](assets/chaine-compilati
 
 ---
 
-## 11.2 Dessiner : les escapes `\D`
+## 11.2 Dessiner : les séquences `\D`
 
 groff sait dessiner, peu, mais directement, et c'est ce que `pic` utilise.
 
@@ -497,7 +497,7 @@ Pour produire le PDF, la chaîne utilise :
 
 | Outil | Rôle dans la chaîne |
 |---|---|
-| `vi` | rédaction des chapitres, en Markdown |
+| `vim` | rédaction des chapitres, en Markdown |
 | `git` | versionnement des sources |
 | `make` | ordonnancement des dépendances |
 | `md2mom.pl` | traduction du Markdown en macros `-mom` |
@@ -512,7 +512,7 @@ Pour produire le PDF, la chaîne utilise :
 | `fontforge`, `afmtodit` | préparation des polices du code |
 | `source-highlight` | coloration du code, pour l'édition en couleur |
 
-Aucun de ces programmes ne connaît les autres. Chacun lit des fichiers ou un
+Chacun de ces programmes lit des fichiers ou un
 flux, écrit des fichiers ou un flux, et renvoie un code de retour : il n'en
 faut pas plus pour les combiner.
 
@@ -550,8 +550,8 @@ sont écartées.
 
 Le script est aussi l'endroit où vivent les décisions de mise en page :
 paragraphes sans retrait séparés d'une demi-ligne, titres de chapitre
-soulignés, code en DejaVu Sans Mono de 8 points, blocs de code courts qui ne
-se coupent pas d'une page à l'autre. Il les écrit en tête du fichier `-mom`
+soulignés, code en DejaVu Sans Mono de 8 points, blocs de code et tableaux
+courts qui ne se coupent pas d'une page à l'autre. Il les écrit en tête du fichier `-mom`
 qu'il produit, sous forme de réglages et de quelques macros. Les chapitres,
 eux, ne contiennent aucune instruction de mise en page.
 
@@ -806,8 +806,8 @@ de groff, ce qui permet justement de l'utiliser avec lui.
 
 ### Pas d'application de publication
 
-Reprenons le tableau du début de la section : une quinzaine de programmes,
-dont aucun ne connaît les autres, produisent ensemble un ouvrage composé.
+Reprenons le tableau du début de la section : une quinzaine de programmes
+produisent ensemble un ouvrage composé.
 Ceux qui manquaient ont été écrits pour l'occasion, chacun pour une seule
 tâche.
 
@@ -981,7 +981,7 @@ mégaoctets installés partout.
 ### Les pages de manuel
 
 ```bash
-man groff          # le langage, la référence des requêtes et des escapes
+man groff          # le langage, requêtes et séquences d'échappement
 man groff_ms       # le paquet -ms
 man groff_mom      # le paquet -mom
 man groff_man      # le paquet -man
@@ -999,7 +999,7 @@ man m4
 ```
 
 `man groff` est volumineux, et c'est la référence qu'on consulte le plus. Il
-contient la liste complète des requêtes, des escapes et des registres
+contient la liste complète des requêtes, des séquences d'échappement et des registres
 prédéfinis, avec une ligne par entrée.
 
 ### Le manuel `info`
@@ -1053,7 +1053,7 @@ ls   /usr/share/doc/groff/examples/     # chem, hdtbl, et un jeu complet pour -m
 
 *Unix Text Processing*, écrit en 1987 par Dale Dougherty et Tim O'Reilly, est
 entièrement consacré à la chaîne `vi`, `nroff`, `troff`, `tbl`, `eqn`, `sed`
-et `awk`, c'est-à-dire au sujet du présent ouvrage. Sa version 1.0 est
+et `awk`, soit une bonne partie du sujet de ce livre. Sa version 1.0 est
 librement distribuable et se trouve en ligne.
 
 *The Unix Programming Environment*, de Brian Kernighan et Rob Pike, déjà cité

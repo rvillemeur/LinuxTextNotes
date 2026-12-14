@@ -42,12 +42,8 @@ dont elle choisit elle-même le nom ne peut pas être suivie d'un tube. Si un fi
 sortie est utile, une option `-o` permet de le proposer sans l'imposer.
 
 Enfin, une commande ne doit pas poser de question quand personne ne peut y
-répondre. Si l'entrée standard n'est pas un terminal (`test -t 0` échoue), il
-n'y a personne au clavier : la commande applique alors une valeur par défaut
-sans risque, ou s'arrête avec un message qui indique l'option à ajouter,
-comme `--yes` ou `-f`. Une commande qui a réellement besoin de l'utilisateur
-peut aussi s'adresser directement au terminal, comme le montre la section
-*Dialoguer sans quitter le tube*.
+répondre ; la section *Une commande lancée sans terminal* montre comment s'en
+assurer.
 
 ---
 
@@ -360,7 +356,7 @@ lignes pour les mettre en place.
 | Option `--color=auto\|never\|always` | `git`, `grep` | `cmd --color=never` |
 | Sortie structurée sur demande | `ip -j`, `--porcelain` | `cmd --json \| jq .` |
 | Format machine stable et versionné | `--porcelain=v2` | lire la documentation |
-| Séparateur nul pour les noms | `-print0`, `-z` | un nom avec un espace |
+| Séparateur nul pour les noms | `-print0`, `-z` | un nom avec une espace |
 | Codes de retour documentés | `grep` : 0, 1, 2 | `cmd; echo $?` |
 | Erreurs qui indiquent la correction | `git chekout` | une faute de frappe |
 | Simulation | `make -n`, `rsync -n` | comparer avant et après |

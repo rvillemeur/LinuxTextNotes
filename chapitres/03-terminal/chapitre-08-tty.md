@@ -61,7 +61,7 @@ noyau**, et y a mis précisément ceci :
 - la longueur de mot, le débit, le contrôle de flux et la parité ;
 - quelques codes de contrôle élémentaires pour l'édition de la ligne en cours.
 
-Et d'y laisser *dehors* tout le reste : les déplacements fins du curseur, les
+Il a laissé *dehors* tout le reste : les déplacements fins du curseur, les
 couleurs, les attributs d'affichage. Ceux-là sont l'affaire des applications.
 
 Ce partage, fait pour des raisons pratiques il y a plus de cinquante ans,
@@ -677,7 +677,9 @@ appuie sur `Ctrl-Z`.
    redessin réussit, parce que cette fois l'éditeur est bien au premier plan.
 
 Cet enchaînement illustre la remarque faite plus haut : le pilote tty est
-passif. Rien dans ces cinq étapes n'est décidé par le noyau. Le shell
+passif. Le noyau réagit aux caractères selon une configuration que d'autres
+ont posée, mais il ne décide de rien : ni qui est au premier plan, ni quand
+reprendre. Le shell
 sauvegarde, restaure, s'installe, signale ; l'éditeur intercepte, range,
 s'arrête, redessine. Le noyau ne fait que transporter les octets et produire
 les signaux qu'on lui demande.
