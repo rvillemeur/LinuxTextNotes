@@ -524,9 +524,7 @@ de commande.
 
 ### Pourquoi `vi`
 
-`vi` est le programme à étudier pour trois raisons.
-
-C'est d'abord la première TUI largement diffusée, et son nom le dit : `vi`
+`vi` est d'abord la première TUI largement diffusée, et son nom le dit : `vi`
 signifie *visual*, parce que c'est l'**interface visuelle** d'un éditeur de
 lignes antérieur, `ex`. La lignée est `ed` → `ex` → `vi` : un éditeur
 travaillant une ligne à la fois sur du papier, puis un éditeur de lignes

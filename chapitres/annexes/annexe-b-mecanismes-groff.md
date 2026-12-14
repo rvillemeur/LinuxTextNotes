@@ -56,7 +56,7 @@ suspens reprennent leur place et se mélangent avec ce qui a été écrit
 entre-temps. C'est pourquoi presque chaque `.ev` de `s.tmac` est précédé d'un
 `.br` : il faut couper la ligne avant de changer d'environnement.
 
-Une construction plus avancée de `s.tmac` surprend la première fois : elle se
+Une construction plus avancée de `s.tmac` se
 sert du nom de l'environnement courant comme espace de noms. Le registre
 `\n[.ev]` contient ce nom, et on peut construire un nom de registre avec :
 
@@ -596,25 +596,24 @@ douze lignes, un environnement, une mesure, un registre et un tracé.
 
 La démarche suit quelques règles, qui valent au-delà de groff.
 
-**Nommer les intentions, pas les apparences.** Les chapitres de ce livre
-disent « ceci est un titre », « ceci est du code », avec la syntaxe de
-Markdown, et jamais « Times 15 points souligné ». Si le rendu change, le texte
-reste juste.
+Les chapitres nomment des intentions, pas des apparences : ils disent « ceci
+est un titre », « ceci est du code », avec la syntaxe de Markdown, et jamais
+« Times 15 points souligné ». Si le rendu change, le texte reste juste.
 
-**Un seul endroit par décision.** Le corps du texte ne contient aucun
-`\f[CB]`, aucun `.ps 9`, aucun `.in 0.8c`. Ces valeurs sont dans l'en-tête que
-produit `md2mom.pl`, et nulle part ailleurs : pour changer la taille du
-code, on ne touche à aucun chapitre.
+Chaque décision de mise en page se prend à un seul endroit. Le corps du texte
+ne contient aucun `\f[CB]`, aucun `.ps 9`, aucun `.in 0.8c` : ces valeurs
+sont dans l'en-tête que produit `md2mom.pl`, et nulle part ailleurs. Pour
+changer la taille du code, on ne touche à aucun chapitre.
 
-**Noter les compromis là où ils s'appliquent.** Chacune des macros ci-dessus
-est précédée d'un commentaire qui dit pourquoi elle existe : `md*filet`
-explique que `-mom` barre la seconde ligne d'un titre au lieu de la souligner.
-La question se reposera à la prochaine version de `-mom`, et la réponse est
-déjà là.
+Les compromis sont notés là où ils s'appliquent. Chacune des macros
+ci-dessus est précédée d'un commentaire qui dit pourquoi elle existe :
+`md*filet` explique que `-mom` barre la seconde ligne d'un titre au lieu de la
+souligner. La question se reposera à la prochaine version de `-mom`, et la
+réponse est déjà là.
 
-**Préfixer tout ce qui est privé.** `md*l` et `md*decalage` ne risquent pas
-d'entrer en conflit avec un registre de `-mom`, dont beaucoup de noms privés
-commencent par `#`, ni avec un autre des nôtres.
+Enfin, tout ce qui est privé porte un préfixe : `md*l` et `md*decalage` ne
+risquent pas d'entrer en conflit avec un registre de `-mom`, dont beaucoup de
+noms privés commencent par `#`, ni avec un autre des nôtres.
 
 Les paquets livrés avec groff appliquent ces règles à une autre
 échelle : `s.tmac` est fait comme l'en-tête de `md2mom.pl`, en beaucoup plus

@@ -302,8 +302,8 @@ typés : bash et PowerShell* compare ce coût à celui d'un pipeline d'objets. D
 d'années, des outils ont ajouté des formats structurés au pipeline Unix, un
 format après l'autre, sans rien changer au tube.
 
-**`jq` pour JSON.** Il est devenu indispensable, parce que beaucoup de
-commandes récentes produisent du JSON.
+Pour JSON, `jq` est devenu indispensable, parce que beaucoup de commandes
+récentes produisent ce format.
 
 ```
 $ lsblk -J -o NAME,SIZE | jq -r '.blockdevices[] | "\(.name) \(.size)"'
@@ -323,8 +323,8 @@ champs typés, puis **revient au texte** avec `@tsv` ou `@csv` pour passer la
 main à `sort`, `awk` et `column`. Le pipeline n'est typé que là où c'est
 nécessaire.
 
-**`mlr` (Miller) pour CSV, TSV et JSON.** Miller reprend `awk`, `cut`, `sort`
-et `join` pour des enregistrements dont les champs ont un nom :
+Pour CSV, TSV et JSON, Miller (`mlr`) reprend `awk`, `cut`, `sort` et
+`join` pour des enregistrements dont les champs ont un nom :
 
 ```bash
 mlr --icsv --opprint cat donnees.csv
@@ -337,11 +337,11 @@ Les champs sont désignés par leur **nom**, les guillemets du CSV sont gérés
 correctement, et la jointure ne demande pas de tri. On ne dépend plus de la
 position d'une colonne.
 
-**`yq` pour YAML**, avec la syntaxe de `jq` ; **`xmlstarlet`** pour XML ;
-**`xsv`** et **`csvkit`** pour les gros CSV ; **`dasel`** pour plusieurs
-formats à la fois.
+D'autres outils suivent le même modèle : `yq` pour YAML, avec la syntaxe de
+`jq`, `xmlstarlet` pour XML, `xsv` et `csvkit` pour les gros CSV, `dasel`
+pour plusieurs formats à la fois.
 
-**`nushell` pour aller plus loin.** Nushell est un shell dont le pipeline
+Nushell va plus loin : c'est un shell dont le pipeline
 transporte des tables typées : l'approche de PowerShell, appliquée à Unix.
 
 ```nu

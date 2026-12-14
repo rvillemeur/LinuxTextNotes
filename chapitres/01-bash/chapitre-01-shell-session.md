@@ -156,7 +156,7 @@ fonctionnait à l'invite et échoue en production a presque toujours buté sur
 l'une de ces différences : un alias ou une variable définis dans `.bashrc`,
 par exemple, que bash ne lit pas quand il exécute un script.
 
-![Les responsabilités de bash, dans l'ordre où l'utilisateur les rencontre](assets/responsabilites-bash.png)
+![Les huit étapes du travail de bash, dans l'ordre où l'utilisateur les rencontre](assets/responsabilites-bash.png)
 
 > **Note de production.** L'illustration est dessinée en `pic` : la source est
 > `assets/responsabilites-bash.pic`, et `assets/responsabilites-bash.png` n'en
@@ -744,7 +744,7 @@ doubles les désactivent toutes les deux. La règle « mettez vos variables entr
 guillemets » vient directement de cet ordre : `"$fichier"` reste un seul mot,
 même si le nom contient une espace ou un `*`.
 
-Cet ordre a des conséquences qui surprennent :
+Cet ordre a des conséquences pratiques :
 
 ```bash
 # Le résultat d'une expansion n'est pas re-développé comme du code

@@ -66,7 +66,7 @@ l'ajuster par petites corrections, ce qui suppose de voir l'effet de chaque
 geste.
 
 Le partage passe pourtant moins entre l'image et le texte qu'entre
-**décider** et **appliquer** :
+décider et appliquer :
 
 ```bash
 mogrify -resize 1200x -quality 85 -strip *.jpg
@@ -552,7 +552,8 @@ travail :
 - confirmer soi-même les actions destructrices : un agent peut proposer un
   `rm -rf`, c'est l'humain qui décide.
 
-Ces règles valaient déjà pour les scripts.
+Ce sont les règles qu'on applique déjà à un script qui tourne sans
+surveillance.
 
 ---
 
@@ -635,7 +636,7 @@ figurent dans la bibliographie.
 Ici, la bonne réponse n'était pas connue d'avance. Il suffisait de savoir
 qu'une anecdote doit avoir une source, et de la demander.
 
-### Ce que les trois épisodes ont en commun
+### Ce que ces épisodes ont en commun
 
 Dans les trois cas, le modèle a fait gagner du temps. Il a écrit le
 convertisseur, trouvé la cause du défaut, reformulé la phrase, retrouvé les

@@ -9,18 +9,16 @@ Les chapitres précédents ont montré que le texte, malgré son dénuement, suf
 commande**, des périphériques au réseau, du son au bureau graphique, jusqu'à
 la création d'environnements isolés.
 
-Cela tient à l'architecture du système, pour deux raisons.
-
-La première est que le noyau n'expose pas d'interface graphique : il expose
-des fichiers. `/proc`, `/sys`, `/dev` et les appels système sont la seule
+Cela tient à l'architecture du système. D'abord, le noyau n'expose pas
+d'interface graphique : il expose des fichiers. `/proc`, `/sys`, `/dev` et les appels système sont la seule
 porte d'entrée, et tout ce qui est graphique est bâti **au-dessus**. Un outil
 en ligne de commande n'est donc jamais en train de contourner l'interface
 normale ; il est au contraire plus proche d'elle que l'application graphique
 qui l'appelle.
 
-La seconde est que les services de l'espace utilisateur (le son, le réseau, le
-bureau) exposent leur interface sur D-Bus ou par un socket, et qu'un client en
-ligne de commande est un client comme un autre. Quand on clique sur une icône
+Ensuite, les services de l'espace utilisateur (le son, le réseau, le
+bureau) exposent leur interface sur D-Bus ou par un socket, et un client en
+ligne de commande y est un client comme un autre. Quand on clique sur une icône
 de volume, un programme envoie un message ; `wpctl` envoie le même message.
 
 En pratique, **si une application graphique sait le faire, il existe un moyen
@@ -808,7 +806,7 @@ systemd-cgls                        # la hiérarchie des cgroups, en arbre
 systemd-cgtop                       # la consommation par cgroup, comme top
 ```
 
-La conséquence, qui surprend souvent : on peut créer un conteneur à la main,
+On peut donc créer un conteneur à la main,
 sans aucun logiciel de conteneurisation.
 
 ```bash

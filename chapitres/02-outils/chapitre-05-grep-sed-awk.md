@@ -287,7 +287,7 @@ sed -i 's/a/b/g' *.conf                        # plusieurs fichiers
 ```
 
 `-i` ne fait pas partie de POSIX. GNU sed écrit un fichier temporaire, puis le
-renomme à la place de l'original, ce qui a trois conséquences :
+renomme à la place de l'original, avec les conséquences suivantes :
 
 - le fichier change d'inode, donc les liens physiques sont rompus ;
 - les permissions et le propriétaire sont normalement préservés, mais pas les
@@ -828,7 +828,7 @@ destiné à plusieurs systèmes se vérifie avec `gawk --posix` ou avec `mawk`.
 ### Quand passer à un autre langage
 
 Comme `awk` est un langage complet, on peut être tenté d'y écrire n'importe
-quoi. Trois signes indiquent qu'il vaut mieux changer d'outil :
+quoi. Il vaut mieux changer d'outil dans les cas suivants :
 
 - le programme dépasse une cinquantaine de lignes et gagnerait à être découpé
   en plusieurs fichiers ;
@@ -838,7 +838,7 @@ quoi. Trois signes indiquent qu'il vaut mieux changer d'outil :
   non un simple découpage. Le CSV avec guillemets fait exception depuis que
   `gawk --csv` sait le lire.
 
-Dans ces trois cas, Python ou Perl sont plus lisibles et plus faciles à
+Dans ces cas, Python ou Perl sont plus lisibles et plus faciles à
 maintenir. Mais le seuil est plus haut qu'on ne le croit : bien des scripts
 Python d'une centaine de lignes pourraient s'écrire en dix lignes d'`awk`.
 

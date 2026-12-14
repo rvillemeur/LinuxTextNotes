@@ -301,29 +301,26 @@ qu'utilise ce livre, et celle que décrit le chapitre.
 
 Entre 1964 et 1984, cette lignée d'outils a établi plusieurs principes.
 
-**Le texte brut comme format source.** Il se lit et se modifie avec n'importe
-quel éditeur, se compare avec `diff` et se garde sous contrôle de version. Les
-traitements de texte des années quatre-vingt ont pris le chemin inverse, avec
-des formats binaires propriétaires, et il a fallu une trentaine d'années pour
-revenir au texte.
+Le premier est le texte brut comme format source : il se lit et se modifie
+avec n'importe quel éditeur, se compare avec `diff` et se garde sous contrôle
+de version. Les traitements de texte des années quatre-vingt ont pris le
+chemin inverse, avec des formats binaires propriétaires, et il a fallu une
+trentaine d'années pour revenir au texte.
 
-**La séparation du contenu et du rendu.** L'auteur écrit « ceci est un titre
-de niveau deux », et non « ceci est en Helvetica quatorze gras ». L'apparence
-est décidée ailleurs, dans un fichier de style qu'on modifie sans toucher au
-texte. C'est le même argument qui a fait adopter CSS en 1996.
+Vient ensuite la séparation du contenu et du rendu. On écrit « ceci est un
+titre de niveau deux », et non « ceci est en Helvetica quatorze gras » ;
+l'apparence est décidée ailleurs, dans un fichier de style qu'on modifie sans
+toucher au texte. C'est le même argument qui a fait adopter CSS en 1996.
+L'indépendance du périphérique la prolonge : une représentation
+intermédiaire, et des pilotes interchangeables en bout de chaîne.
 
-**L'indépendance du périphérique.** Une représentation intermédiaire, et des
-pilotes interchangeables en bout de chaîne.
-
-**La composition par petits langages.** Un langage par domaine, enchaînés par
-tube, chacun ne sachant rien des autres.
-
-**Un langage de macros programmable.** Variables, conditionnelles, boucles,
-procédures à arguments. L'auteur peut construire ses propres abstractions.
-
-**La description par contraintes.** Avec `pic`, on écrit « une flèche depuis
-la droite de cette boîte vers le haut de ce cercle », et non deux paires de
-coordonnées. Le programme résout la géométrie.
+Les préprocesseurs ont apporté la composition par petits langages, un par
+domaine, enchaînés par tube sans rien savoir les uns des autres, et `pic` la
+description par contraintes : on écrit « une flèche depuis la droite de cette
+boîte vers le haut de ce cercle », et non deux paires de coordonnées, et le
+programme résout la géométrie. Le langage de macros, enfin, avec ses
+variables, ses conditions, ses boucles et ses procédures à arguments, permet
+à chacun de construire ses propres abstractions.
 
 Aucun de ces principes n'allait de soi à l'époque. Tous sont devenus des
 évidences, et chacun a été réinventé au moins une fois sous un autre nom.

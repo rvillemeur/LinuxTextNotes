@@ -9,9 +9,12 @@ ancien reste-t-il d'usage quotidien ?
 
 Pour répondre, nous suivons le texte d'un bout à l'autre de la chaîne : le
 shell qui découpe une ligne avant de la lancer, les filtres qui s'échangent
-des octets sans se connaître, le pseudo-terminal et ses codes de contrôle,
-`vi` et Emacs, puis groff, qui a mis ces pages en forme. Chaque mécanisme est
-expliqué à partir de commandes qu'on peut lancer soi-même.
+des octets sans se connaître, les commandes qui pilotent le système, le
+pseudo-terminal et ses codes de contrôle, `vi`. La même ligne de commande va
+jusqu'à la mise en page d'un livre entier : celui-ci a été composé avec
+groff, le formateur des pages de manuel, par une chaîne de petits programmes
+que le livre décrit. Chaque mécanisme est expliqué à partir de commandes qu'on
+peut lancer soi-même.
 
 Les failles de conception apparues avec le temps ont aussi leur place : le
 `cut` qu'on ne peut plus corriger, les tubes qui masquent les erreurs, la

@@ -149,9 +149,7 @@ T}
 ```
 
 `rW15|lx` se lit : première colonne alignée à droite, de largeur 15, un filet
-vertical, puis une deuxième colonne alignée à gauche et extensible. Se servir
-d'un outil de tableaux pour construire une grille de mise en page est une
-pratique ancienne, et tout à fait valable.
+vertical, puis une deuxième colonne alignée à gauche et extensible.
 
 ### Les formules : `eqn`
 
@@ -394,8 +392,8 @@ groff sait dessiner, peu, mais directement, et c'est ce que `pic` utilise.
 Il y a onze commandes, toutes de la forme `\D'<lettre> <arguments>'` : neuf
 tracés et deux réglages. Le crayon part de la position courante et y reste à
 la fin du tracé. Les unités par défaut sont `m` (cadratin) à l'horizontale et
-`v` (interligne) à la verticale, ce qui surprend tant qu'on n'y pense pas :
-mieux vaut indiquer l'unité explicitement.
+`v` (interligne) à la verticale : mieux vaut indiquer l'unité
+explicitement.
 
 | Commande | Effet |
 |---|---|
@@ -413,7 +411,7 @@ mieux vaut indiquer l'unité explicitement.
 
 Pour les cercles et les ellipses, le point courant est le point **le plus à
 gauche** de la figure, et non son centre. C'est la convention de troff, on la
-retrouve dans la sortie de `pic`, et elle surprend à chaque fois.
+retrouve dans la sortie de `pic`.
 
 La couleur se règle de deux façons, à ne pas confondre :
 
@@ -476,7 +474,7 @@ Inkscape, produit un PDF contenant le dégradé, que le document inclut :
 .PDF_IMAGE -C degrade.pdf 340p 120p
 ```
 
-C'est la meilleure solution, pour trois raisons : elle fonctionne avec
+C'est la meilleure solution : elle fonctionne avec
 `-Tpdf`, elle ne dépend pas de la position de l'image dans la page, et elle
 reste dans la logique du chapitre. Quand groff ne sait pas faire quelque
 chose, un autre programme s'en charge, et le résultat entre dans la chaîne

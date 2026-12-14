@@ -132,7 +132,7 @@ On peut la voir comme « un `sed(1)` primitif au niveau du noyau » : c'est un
 filtre, placé entre le périphérique et le
 processus, qui transforme le flux dans les deux sens.
 
-Il en découle un fait surprenant : **l'éditeur de ligne du terminal est dans
+Il en découle que **l'éditeur de ligne du terminal est dans
 le noyau**. Quand on corrige une faute avec la touche de retour arrière, deux
 choses très différentes peuvent se passer, selon le régime de la ligne.
 
@@ -380,7 +380,7 @@ Ce que fait un émulateur de terminal, concrètement, tient en cinq étapes :
 
 ![Pile et flux de communication : tty, bash et application TUI](assets/pile-tty-bash-tui.png)
 
-Le trajet complet d'une frappe comporte un détour surprenant. Appuyons sur `a`
+Le trajet complet d'une frappe passe par un détour. Appuyons sur `a`
 dans la fenêtre :
 
 1. l'émulateur encode l'octet `0x61` et l'écrit sur le maître ;

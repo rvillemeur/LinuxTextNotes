@@ -847,7 +847,7 @@ grep ERREUR journal | cut -d' ' -f4 | sort | uniq -c | sort -rn
 tient en une ligne, là où Python demanderait une vingtaine de lignes. Bash n'y
 fait aucun calcul : il relie des outils qui font le travail.
 
-Il a aussi trois avantages :
+Il a aussi d'autres avantages :
 
 - **L'interactivité.** Le shell sert lui-même de boucle d'évaluation
   interactive (REPL). On construit le pipeline commande par commande, on voit
