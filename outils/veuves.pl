@@ -55,6 +55,16 @@ sub lignes {
     return grep { /\S/ && !/^\s*-\s*[ivxlc\d]+\s*-\s*$/ } split /\n/, $t;
 }
 
+# Le source : le texte de chaque paragraphe, entre ses deux marques.
+open my $c, '<:encoding(UTF-8)', $corps or die "$corps : $!\n";
+my @src = <$c>;
+close $c;
+my (%ligne_d, %ligne_f);
+for my $n (0 .. $#src) {
+    $ligne_d{$1} = $n if $src[$n] =~ /^\.tm1 "PP (\S+) D /;
+    $ligne_f{$1} = $n if $src[$n] =~ /^\.tm1 "PP (\S+) F /;
+}
+
 # $haut : ligne de base de la première ligne d'une page (#T_MARGIN). Une
 # marque de fin plus haute n'a rien sous elle : le paragraphe a fini en
 # bas de la page précédente.
@@ -73,12 +83,28 @@ for my $i (0 .. $#ordre) {
     }
 }
 
-# Le source : le texte de chaque paragraphe, entre ses deux marques.
-open my $c, '<:encoding(UTF-8)', $corps or die "$corps : $!\n";
-my @src = <$c>;
-close $c;
-my %ligne_d;
-for my $n (0 .. $#src) { $ligne_d{$1} = $n if $src[$n] =~ /^\.tm1 "PP (\S+) D / }
+# Une phrase d'annonce (« … : ») suivie d'un bloc de code ne reste pas seule
+# en bas de page : si la dernière ligne de la page est la fin d'un tel
+# paragraphe, ses deux dernières lignes passent à la page suivante, avec le
+# code. (md2mom garde déjà ensemble le code et une annonce courte ; reste
+# la fin d'un paragraphe long.)
+my (%cache, %force);
+for my $id (@ordre) {
+    my ($a, $z, $k) = ($d{$id}, $f{$id}, $ligne_f{$id});
+    next if $corrections{$id} || !$a || !$z || !defined $k || $z->{nl} == 1e12;
+    my ($fin) = grep { $src[$_] !~ /^[.']/ } reverse $ligne_d{$id} .. $k - 1;
+    next unless defined $fin && $src[$fin] =~ /:\s*$/;
+    my $j = $k + 1;
+    $j++ while $j < $#src && $src[$j] =~ /^\.(?!QUOTE|TS|PP|HEADING|START|NEWPAGE)/;
+    next unless $src[$j] =~ /^\.(?:QUOTE|TS)/;
+    my @l = @{ $cache{$z->{page}} //= [lignes($z->{page})] };
+    next unless @l > 2;
+    my $bout = substr(normalise($src[$fin] =~ s/\\(?:[fs]\[[^\]]*\]|s[-+]?\d+|f.|\*\[[^\]]*\]|[&:%~]|\(..|\[[^\]]*\])//gr), -8);
+    next unless substr(normalise($l[-1]), -8) eq $bout;
+    $corrections{$id} = 2;
+    $force{$id} = 1;
+}
+
 
 # Texte sans échappements ni blancs, avec la position de chaque caractère.
 sub normalise {
@@ -135,7 +161,9 @@ for my $id (sort { $ligne_d{$b} <=> $ligne_d{$a} } grep { defined $ligne_d{$_} }
                 $fait = 1;
             } elsif ($i == 0 || substr($src[$k], $i - 1, 1) =~ /\s/) {
                 # Au début d'un mot seulement.
-                my $coupe = ".brp\n.ne " . ($n + 1) . "v\n";
+                # Pour une annonce, la coupure est forcée : il reste
+                # souvent assez de place pour ses lignes, pas pour le code.
+                my $coupe = ".brp\n.ne " . ($force{$id} ? '\\n[.t]u+1v' : ($n + 1) . "v") . "\n";
                 if ($i == 0) {
                     splice @src, $k, 0, $coupe;
                 } else {

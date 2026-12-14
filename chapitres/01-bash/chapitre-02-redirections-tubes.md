@@ -313,8 +313,8 @@ taper.
 
 Ces fichiers spéciaux sont pourtant peu pratiques : il faut un répertoire où
 écrire, penser à nettoyer, et s'assurer que les deux extrémités sont
-présentes, sous peine de blocage. Le **tube** fait la même chose sans
-fichier :
+présentes, sous peine de blocage. Le **tube** (*pipe* en anglais, et souvent
+aussi à l'oral) fait la même chose sans fichier :
 
 ```bash
 $ printf '%s\n' rat vache cerf ours serpent | grep ours

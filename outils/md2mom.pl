@@ -796,7 +796,27 @@ sub convertit {
                 my $n = @lignes_code;
                 $n = 4 if $n > $CODE_INSECABLE
                     && !grep { defined && /[\x{2500}-\x{257F}]/ } @lignes_code;
-                splice @sortie, $debut_code, 0, ".ne " . ($n * ($PLOMB_CODE + $CODE) + 12) . "p";
+                # Comme pour un tableau, une phrase d'annonce (« … : »), un
+                # intertitre en gras ou un titre qui précède directement le
+                # bloc reste avec lui : la réserve remonte avant eux, et
+                # compte leur hauteur en plus de celle du bloc.
+                my ($at, $v) = ($debut_code, 0);
+                my ($pp) = grep { $sortie[$_] eq '.PP' } reverse 0 .. $at - 1;
+                if (defined $pp && $pp >= $at - 13
+                    && ((grep { !/^\./ } @sortie[$pp + 1 .. $at - 1])[-1] // '') =~ /:\s*$/
+                    && length($dernier_para) <= 200
+                    && !grep { /^\.(?!tm1|nr md\*ix|ne 2v|br$)/ } @sortie[$pp + 1 .. $at - 1]) {
+                    ($at, $v) = ($pp, 3);
+                }
+                my $i = $at;
+                $i-- while $i > 0 && $sortie[$i - 1] =~ /^\.(?:tm1|nr md\*ix|rm HD_TO_TOC|rn md\*vrai)/;
+                if ($i > 0 && $sortie[$i - 1] =~ /^\.HEADING /) {
+                    $i--;
+                    $i-- while $i > 0 && $sortie[$i - 1] =~ /^\.(?:rn HD_TO_TOC|als HD_TO_TOC|ne )/;
+                    ($at, $v) = ($i, $v + 4);
+                }
+                my $ne = ".ne " . ($n * ($PLOMB_CODE + $CODE) + 12) . "p" . ($v ? "+${v}v" : '');
+                splice @sortie, $at, 0, $ne;
                 push @sortie, ".PT_SIZE $CORPS", ".AUTOLEAD $PLOMB",
                               '.CODE OFF', '.QUOTE OFF';
                 push @sortie, rendu($rendu, @bloc) if $rendu;
