@@ -961,6 +961,10 @@ qu'un agent logiciel lance sur une machine.
   Pour la suite du parcours plutôt que pour le shell lui-même : il mène la
   chaîne du texte jusqu'au document imprimé. La partie consacrée à groff le
   détaille, et sa version 1.0 est librement distribuable.
+- Vincent Lozano, *Unix. Pour aller plus loin avec la ligne de commande*,
+  Framabook, 2010. Un livre libre en français, écrit pour qui découvre Unix :
+  le shell, la boîte à outils, mais aussi le réseau, le développement en C et
+  la documentation. Une bonne entrée en matière avant cette partie.
 
 **Les outils que bash ordonnance**
 

@@ -157,6 +157,13 @@
 %C Murray Hill
 %D 1978
 
+%A Vincent Lozano
+%T Unix. Pour aller plus loin avec la ligne de commande
+%O Licence Art Libre.
+%I In Libro Veritas, collection Framabook
+%D 2010
+%u https://archives.framabook.org/unixpou-allerplusloinaveclalignedecommande/index.html
+
 %A Microsoft
 %T Language Server Protocol Specification
 %u https://microsoft.github.io/language-server-protocol/
