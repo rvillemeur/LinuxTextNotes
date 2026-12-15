@@ -27,7 +27,10 @@ partie1='.tm1 "PARTIE1 \\n%% \\n[#T_MARGIN]\n.nr md*tdm \\n%%+\\n[#PAGE_NUM_ADJ]
 n=0
 for md in "$@"; do
     if [ $n = 0 ]; then
-        outils/md2mom.pl --papier --index --tdm 1 "$md" \
+        # Pas de marques d'index dans l'avant-propos : ses pages sont
+        # numérotées en romain, mais \n% y vaut 1, 2, 3… et l'index les
+        # confondrait avec celles de la partie I.
+        outils/md2mom.pl --papier --tdm 1 "$md" \
             | sed -e "s|^\.START\$|$avant\n&|" -e '/^\.nr md\*hys/r outils/liminaires.mom'
         printf ".special DJS\n.rchar \\\\[br]\n"
     else
@@ -63,7 +66,7 @@ sans_sortie() {
   printf '.tm1 "TDM-APRES \\n%%\n'; } > "$d/tdm-mesure.mom"
 sans_sortie "$d/tdm-mesure.mom" "$d/mesure.log"
 pages=$(awk '/^TDM-AVANT/ { a = $2 } /^TDM-APRES/ { b = $2 } END { print b - a }' "$d/mesure.log")
-[ $((pages % 2)) = 1 ] && printf '%s\n' '.NEWPAGE' '\&' >> "$d/tdm.mom"
+[ $((pages % 2)) = 1 ] && printf '%s\n' '.NEWPAGE' '.PAGINATE OFF' '\&' >> "$d/tdm.mom"
 
 # Les pages des marques d'index, puis l'index, puis le livre entier ;
 # outils/veuves.pl corrige ensuite les lignes seules en haut de page, et
