@@ -84,7 +84,10 @@ print vpos(9.5 * 72 / 2.54), "\n.ft CB\n.ps 34\n.vs 41p\n.gcolor blanc\n";
 print "$h1$_\n" for "L'environnement", 'texte', 'sous Linux';
 print ".sp 0.8c\n.ft CR\n.ps 12\n${h1}\\m[violet]\\D'l 2.6c 0'\\m[]\n.vs 17p\n.sp 0.5c\n.gcolor sous\n";
 print "${h1}Bash, terminal et ligne de commande\n${h1}Plus de cinquante ans au compteur,\n${h1}toujours d'actualité à l'heure de l'IA\n.vs 41p\n";
-print vpos($h - 2.8 * 72 / 2.54), "\n.ps 12\n.gcolor blanc\n${h1}Renaud de Villemeur\n";
+# Nom et invite à 4 cm de la coupe basse : bien au-dessus de la zone de
+# sécurité de Lulu (1,27 cm), avec une marge qui se voit sur l'aperçu.
+my $bas = $h - 4 * 72 / 2.54;
+print vpos($bas), "\n.ps 12\n.gcolor blanc\n${h1}Renaud de Villemeur\n";
 
 # Quatrième de couverture.
 my $h4 = "\\h'" . p($x_quatrieme) . "'";
@@ -113,7 +116,7 @@ print ".gcolor ambre\n", g($public), "\n.br\n";
 # coupe basse) : sinon, groff le signale sur la sortie d'erreur.
 print ".if \\n[nl]>", sprintf('%.0f', ($fp + $h - 5.5 * 72 / 2.54) * 1000), " .tm couverture.pl : la quatrième empiète sur la zone du code-barres\n";
 print ".nf\n.po 0\n.ll ", p($largeur), "\n";
-print vpos($h - 2.8 * 72 / 2.54), "\n.ps 12\n.gcolor gris\n$h4\$ $curseur\n";
+print vpos($bas), "\n.ps 12\n.gcolor gris\n$h4\$ $curseur\n";
 
 # Dos : titre et auteur se lisent de bas en haut, à la française. Lulu
 # déconseille le texte sur un dos de 80 pages ou moins.
