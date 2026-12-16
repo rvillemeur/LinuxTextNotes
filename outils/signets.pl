@@ -29,7 +29,7 @@ use warnings;
 use Compress::Zlib qw(compress uncompress);
 
 my $TRAIT_MIN = 0.25;
-my $CORPS_MIN = 5;
+my $CORPS_MIN = 5.5;
 my $fichier = shift or die "usage : $0 livre.pdf\n";
 open my $f, '<:raw', $fichier or die "$fichier : $!\n";
 my $pdf = do { local $/; <$f> };

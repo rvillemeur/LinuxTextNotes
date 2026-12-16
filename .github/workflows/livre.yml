@@ -30,7 +30,7 @@ jobs:
           key: maven-${{ hashFiles('outils/verif/languagetool/pom.xml') }}
 
       - name: Composer le livre et sa couverture
-        run: make livre couverture
+        run: make livre couverture impression
 
       - name: Composer les variantes couleur et relief
         run: make livre-couleur livre-relief
@@ -61,6 +61,8 @@ jobs:
             livre-couleur.pdf
             livre-relief.pdf
             couverture.pdf
+            livre-impression.pdf
+            couverture-impression.pdf
           if-no-files-found: error
 
       - name: Vérifier le livre (règles, dates, grammaire, mise en page)
@@ -76,8 +78,11 @@ jobs:
         run: |
           cp livre.pdf "livre-${GITHUB_REF_NAME}.pdf"
           cp couverture.pdf "couverture-${GITHUB_REF_NAME}.pdf"
+          cp livre-impression.pdf "livre-impression-${GITHUB_REF_NAME}.pdf"
+          cp couverture-impression.pdf "couverture-impression-${GITHUB_REF_NAME}.pdf"
           cp livre-couleur.pdf "livre-couleur-${GITHUB_REF_NAME}.pdf"
           cp livre-relief.pdf "livre-relief-${GITHUB_REF_NAME}.pdf"
           gh release create "$GITHUB_REF_NAME" "livre-${GITHUB_REF_NAME}.pdf" "couverture-${GITHUB_REF_NAME}.pdf" \
+            "livre-impression-${GITHUB_REF_NAME}.pdf" "couverture-impression-${GITHUB_REF_NAME}.pdf" \
             "livre-couleur-${GITHUB_REF_NAME}.pdf" "livre-relief-${GITHUB_REF_NAME}.pdf" \
             --title "$GITHUB_REF_NAME" --generate-notes

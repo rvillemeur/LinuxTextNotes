@@ -102,6 +102,19 @@ couverture.pdf: livre.pdf outils/couverture.pl outils/signets.pl quatrieme-de-co
 	preconv -e utf8 .livre/couverture.groff | groff -Tpdf -F polices -P-e -P-p$$papier > $@; \
 	outils/signets.pl $@
 
+# Fichiers pour l'imprimeur (Lulu) : le livre et sa couverture repassés par
+# Ghostscript (pdfwrite, réglages « prepress »), qui réécrit chaque page en
+# PDF simple ; l'outil de contrôle de Lulu refusait une partie du PDF de
+# gropdf. Les liens internes y sont en partie perdus : livre.pdf reste la
+# version à lire à l'écran.
+impression: livre-impression.pdf couverture-impression.pdf
+
+%-impression.pdf: %.pdf
+	gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress \
+	   -dCompatibilityLevel=1.4 -dEmbedAllFonts=true -sOutputFile=$@ $< 2>&1 \
+	   | grep -v 'too large, embedding a subset' || true
+	outils/verif/pdf.pl $@ > /dev/null || { outils/verif/pdf.pl $@ | grep imprimeur; exit 1; }
+
 # Recueil des documents d'origine (sh, vi, curses, troff, eqn, grap, pic, tbl), au
 # format du livre, pour un tirage personnel chez Lulu : intérieur et
 # couverture. Ces documents ne sont pas sous licence libre : le recueil
@@ -165,8 +178,8 @@ verif: livre.pdf $(LANGUAGETOOL)
 
 clean:
 	rm -f $(PDF) groff.log livre.pdf livre.log couverture.pdf livre-couleur.pdf livre-couleur.log livre-relief.pdf livre-relief.log
-	rm -f recueil.pdf recueil-couverture.pdf
+	rm -f recueil.pdf recueil-couverture.pdf livre-impression.pdf couverture-impression.pdf
 	rm -rf .pages .livre .recueil .rendus polices site .verif
 
 .PHONY: all watch clean pages livre couverture recueil livre-couleur livre-relief image conteneur \
-        verif verif-texte verif-langue verif-pdf languagetool
+        verif verif-texte verif-langue verif-pdf languagetool impression

@@ -33,8 +33,8 @@ use List::Util qw(max min sum);
 my $dir = dirname($0);
 my $accepter = @ARGV && $ARGV[0] eq '--accepter' ? shift : 0;
 my $pdf = shift // 'livre.pdf';
-# Courier : le code des figures pic (dessinées à sa chasse). NimbusRoman : les pages A6 qui montrent le rendu d'un exemple -ms.
-my %POLICES = map { $_ => 1 } qw(Times DejaVuSansMono DejaVuSans Symbol NimbusRoman Courier);
+# NimbusMonoPS, StandardSymbolsPS : Courier et Symbol après Ghostscript (make impression). Courier : le code des figures pic (dessinées à sa chasse). NimbusRoman : les pages A6 qui montrent le rendu d'un exemple -ms.
+my %POLICES = map { $_ => 1 } qw(Times DejaVuSansMono DejaVuSans Symbol NimbusRoman Courier NimbusMonoPS StandardSymbolsPS);
 my $LIGNES_MIN = 3;          # lignes de texte exigées sous un intertitre
 my $BLANC_MAX = 1 / 3;       # part de page vide tolérée en cours de chapitre
 
@@ -181,6 +181,18 @@ for my $k (0 .. $#pages) {
     }
     signale('imprimeur', 0, "trait de $_ pt", "trait plus fin que 0,14 pt ($fin{$_} fois)") for sort keys %fin;
     signale('imprimeur', 0, "texte de $_ pt", 'texte de moins de 5 pt') for sort keys %petit;
+    # Corps réel, matrices comprises (texte d'une page incluse réduite) :
+    # hauteur des mots selon pdftotext -bbox.
+    open my $bb, '-|', "pdftotext -q -bbox '$pdf' - 2>/dev/null" or die "pdftotext : $!\n";
+    binmode $bb, ':encoding(UTF-8)';
+    my $pg = 0;
+    while (<$bb>) {
+        $pg++ if /<page /;
+        next unless /yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">(.*?)<\/word>/;
+        next unless $2 - $1 < 4.9;
+        signale('imprimeur', $pages[$pg - 1]{folio} // $pg, $3,
+                sprintf('texte de %.1f pt de haut', $2 - $1));
+    }
 }
 
 # --- Index ----------------------------------------------------------------
@@ -228,7 +240,7 @@ if (defined $index_debut) {
         signale('index', 0, $t, 'terme de outils/index.txt absent de l\'index')
             unless $termes{lc $t};
     }
-} else {
+} elsif (@pages > 20) {                       # pas la couverture
     signale('index', 0, 'Index', 'pas d\'index trouvé');
 }
 

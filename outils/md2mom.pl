@@ -437,7 +437,7 @@ sub dessin {
 # Les lignes de texte d'un exemple eqn sont gardées, sans ses .PP. Un
 # document -ms est composé à part, sur une page A6 (outils/rendu-ms.sh),
 # incluse réduite et centrée (gropdf, \X'pdf: pdfpic').
-our $RENDU_MS_ECHELLE = 0.8;
+our $RENDU_MS_ECHELLE = 1;
 sub rendu {
     my ($langage, @l) = @_;
     return dessin(join("\n", @l) . "\n", "un exemple $langage") if $langage eq 'pic';
