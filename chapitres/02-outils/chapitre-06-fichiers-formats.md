@@ -341,7 +341,7 @@ D'autres outils suivent le même modèle : `yq` pour YAML, avec la syntaxe de
 pour plusieurs formats à la fois.
 
 Nushell va plus loin : c'est un shell dont le pipeline
-transporte des tables typées : l'approche de PowerShell, appliquée à Unix.
+transporte des tables typées, soit l'approche de PowerShell appliquée à Unix.
 
 ```nu
 ls | where size > 1mb | sort-by modified | first 5
@@ -359,7 +359,7 @@ analyseur dès que le format en a un : du JSON se lit avec `jq` plutôt qu'avec
 `xmlstarlet` plutôt qu'avec `sed`. Le texte sert de langue commune entre les
 étages, sans être forcément le format de travail à l'intérieur de chacun.
 
-> **Note.** `mlr --icsv join …` produit du DKVP, et non du CSV : `--icsv` ne
+> **Note.** La commande `mlr --icsv join` ci-dessus produit du DKVP, et non du CSV : `--icsv` ne
 > fixe que le format d'entrée. Pour obtenir du CSV en sortie, il faut `--c2c`
 > ou `--ocsv`.
 

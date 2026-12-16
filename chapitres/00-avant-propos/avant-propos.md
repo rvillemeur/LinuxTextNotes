@@ -124,10 +124,11 @@ composition en 2026.
 
 **Partie V — Un environnement qui évolue.** *L'environnement texte
 aujourd'hui* montre comment des outils conçus autrement (moteurs
-colonnaires, outils déclaratifs, journal binaire) se branchent sur le tube,
-suit sa diffusion au-delà de Linux, jusqu'à Windows, compare le flux d'octets aux objets typés de PowerShell, explique comment JSON
-s'est ajouté aux formats de sortie, et pourquoi les agents
-logiciels pilotent les machines en ligne de commande. *Concevoir de
+colonnaires, outils déclaratifs, journal binaire) se branchent sur le tube.
+Il suit ensuite le tube au-delà de Linux, jusqu'à Windows, compare le flux
+d'octets aux objets typés de PowerShell, explique comment JSON s'est ajouté
+aux formats de sortie, et pourquoi les agents logiciels pilotent les machines
+en ligne de commande. *Concevoir de
 nouvelles commandes* rassemble les conventions qui permettent à une commande
 récente de trouver sa place à côté des anciennes, à commencer par ses trois
 formes de sortie : le texte pour l'œil et pour les filtres, la mise en forme
@@ -149,7 +150,7 @@ le chapitre *Redirections et tubes*, puis la partie consacrée à groff.
 Ce livre est écrit en Markdown avec vim, dans un terminal, versionné avec
 `git`, mis en page par groff avec le paquet de macros `mom`, et converti en
 PDF par une seule commande. Les figures sont décrites en `pic`, un petit
-langage de dessin de 1984. Aucun maillon de la chaîne n'a d'interface
+langage de dessin de 1982. Aucun maillon de la chaîne n'a d'interface
 graphique. La section *Tout piloter depuis la ligne de commande* détaille la
 fabrication, et le chapitre *Composer avec groff* les difficultés
 rencontrées.
@@ -162,10 +163,11 @@ en page.
 
 Les commandes, les noms de programmes, les chemins et les sorties de commandes
 sont composés en `police à largeur fixe`. Les termes techniques introduits
-pour la première fois sont en *gras italique*. Les touches du clavier sont
+pour la première fois sont en **gras**. Les touches du clavier sont
 notées `Ctrl-C` ou `Entrée`.
 
-Les blocs de code sont en retrait et en police à largeur fixe. Un commentaire
+Les blocs de code sont en police à largeur fixe, dans un corps plus petit que
+le texte. Un commentaire
 indique ce que fait l'exemple ; le résultat, quand il est montré, apparaît en
 commentaire à droite ou sous la commande :
 
@@ -180,7 +182,8 @@ utilisateur ordinaire, et `#` une commande à taper comme `root`. Les blocs qui
 ne contiennent que des commandes n'ont pas d'invite, pour pouvoir être copiés
 tels quels.
 
-Les notes et apartés sont en retrait et en italique. On peut les sauter en
+Les notes et apartés commencent par **Note.** et sont composés dans un corps
+plus petit. On peut les sauter en
 première lecture : ils contiennent un détail historique, une différence entre
 versions ou une précision secondaire.
 

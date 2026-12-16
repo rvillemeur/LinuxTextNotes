@@ -140,7 +140,7 @@ Le *remplissage* (`fill`) : le formateur ignore les fins de ligne de la source
 et accumule les mots jusqu'à ce que la ligne de sortie soit pleine. L'auteur
 écrit ses lignes comme il veut, le programme décide des coupures.
 
-La *justification* : une fois la ligne pleine, les espaces sont élargis pour
+La *justification* : une fois la ligne pleine, les espaces sont élargies pour
 que le bord droit soit aligné.
 
 Cela semble peu de chose, mais en 1964 c'est considérable : un auteur peut
@@ -268,15 +268,15 @@ troff, et se placent en amont dans un tube.
 | 1984 | `grap` | Bentley, Kernighan | graphes de données |
 
 Les articles d'origine de `eqn` et de `pic`, cités dans la bibliographie,
-valent d'être lus au-delà de leur contenu technique : ce sont les premiers textes qui décrivent explicitement la
-méthode des *petits langages*. Plutôt que d'ajouter des fonctions à un gros
+valent d'être lus au-delà de leur contenu technique : ils mettent en œuvre,
+avant qu'elle ait un nom, la méthode des *petits langages*. Plutôt que d'ajouter des fonctions à un gros
 programme, on écrit un petit langage consacré à un seul domaine, dont le
 compilateur produit l'entrée du gros programme.
 
 La section *Les préprocesseurs et les petits langages* détaille ces outils.
 Retenons ici la date : `eqn` est de 1974, un an après les tubes, et la méthode
 est donc contemporaine du mécanisme qui la rend possible. Il faudra en
-revanche douze ans pour que les « petits langages » fassent l'objet d'un
+revanche douze ans pour que la méthode elle-même fasse l'objet d'un
 article : Jon Bentley leur consacre sa chronique *Programming Pearls* d'août
 1986 dans les *Communications of the ACM*, avec `pic` pour exemple.
 
@@ -657,7 +657,7 @@ annexe).
 
 **`-man`** et **`-mdoc`** servent aux pages de manuel, et à rien d'autre.
 `-man`, le plus ancien, décrit la présentation : `.TH`, `.SH`, `.B`, `.IP`.
-`-mdoc` vient de BSD et décrit le sens : on y écrit `.Fl` pour une option,
+`-mdoc` vient de BSD et décrit le sens ; on y écrit `.Fl` pour une option,
 `.Ar` pour un argument, `.Fn` pour une fonction. `-mdoc` est plus riche, mais
 `-man` est partout. Aucun des deux ne connaît les chapitres, la table des
 matières ou les notes de bas de page : ce ne sont pas des paquets pour écrire
@@ -736,7 +736,7 @@ correspondent pas aux lignes de la page : groff remplit et justifie les
 paragraphes lui-même, et l'on peut couper ses lignes source où l'on veut, par
 exemple après chaque phrase, ce qui donne des différences `git` lisibles.
 `\**` place l'appel de note et le numérote ; le texte de la note, entre `.FS`
-et `.FE`, descend en bas de la page. `.IP` ouvre un paragraphe en retrait
+et `.FE`, va au bas de la page. `.IP` ouvre un paragraphe en retrait
 avec une étiquette, ici une puce, `\(bu`, sur deux cadratins. Les numéros
 de section, `1.` et `1.1.`, viennent de `.NH`, sans que l'auteur les écrive.
 
@@ -766,7 +766,7 @@ centré, `.)c` le ferme. C'est ingénieux, mais difficile à lire. Comme `-mm`,
 il a surtout un intérêt historique.
 
 **`-mom`** est le paquet moderne, écrit par Peter Schaffter à partir de 1999
-et livré avec groff depuis. C'est celui qu'utilise ce livre, et le choix le
+et livré avec groff depuis le début des années 2000. C'est celui qu'utilise ce livre, et le choix le
 plus simple pour un nouveau document long.
 
 ### Pourquoi `-mom`
@@ -849,7 +849,7 @@ paquet. `s.tmac` fait 2 177 lignes de groff lisible et bien commenté, et c'est
 le meilleur cours de programmation groff disponible. On y découvre les
 conventions de nommage internes du paquet : le préfixe `@` pour les macros
 privées (`@NH`, `@AU`, `@error`), et des espaces de noms en suffixe pour les
-registres : `nh*hl` pour le niveau de titre courant, `pg@bottom` pour la
+registres, comme `nh*hl` pour le niveau de titre courant, `pg@bottom` pour la
 trappe de bas de page, `fn@div` pour la diversion des notes, `kp@div!0` pour
 la file des flottants. Tous les noms étant globaux, ces préfixes évitent les
 conflits entre paquets ; l'annexe *Les mécanismes internes de groff* y revient

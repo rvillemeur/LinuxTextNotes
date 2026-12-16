@@ -214,7 +214,7 @@ et `>` pour comparer des chaînes. `[` ne le peut pas : c'est une commande
 ordinaire, et le shell intercepte `&&`, `||`, `<` et `>` avant de lui
 transmettre ses arguments.
 
-Il dispose de l'opérateur `=~` pour les expressions régulières. Là où `[`
+`[[` dispose enfin de l'opérateur `=~` pour les expressions régulières. Là où `[`
 imposait `if [ "$reponse" = y -o "$reponse" = yes ]`, on écrit :
 
 ```bash
@@ -831,7 +831,7 @@ export PS4='+ ${BASH_SOURCE##*/}:${LINENO}: ${FUNCNAME[0]:-main}: '
 
 ## 3.5 Les limites de bash
 
-Comme le rappelle *Le shell et la session*, bash est un langage
+Comme le rappelle le chapitre *Le shell et la session*, bash est un langage
 d'**ordonnancement de commandes**, et non un langage généraliste comme Java ou
 Python. C'est ainsi qu'il faut évaluer ses forces et ses faiblesses : on ne
 lui demande pas de calculer, mais de faire travailler d'autres programmes.
@@ -939,14 +939,14 @@ qu'un agent logiciel lance sur une machine.
 - Le manuel GNU Bash : <https://www.gnu.org/software/bash/manual/>
 - La page de manuel : `man bash`, et `help` pour les commandes internes
 - POSIX, *Shell Command Language* :
-  <https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html>
+  <https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html>
 
 **Guides de qualité**
 
 - Greg's Wiki, et en particulier *BashGuide*, *BashFAQ* et *BashPitfalls* :
   <https://mywiki.wooledge.org/>, la meilleure source sur les pièges du shell
 - *Advanced Bash-Scripting Guide* : <https://tldp.org/LDP/abs/html/>, exhaustif,
-  mais à lire avec prudence : certains exemples sont datés
+  mais à lire avec prudence, car certains exemples sont datés
 - `shellcheck` : <https://www.shellcheck.net/>
 
 **Livres**

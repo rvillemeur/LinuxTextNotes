@@ -77,7 +77,8 @@ curseur cesse d'être une position mécanique irréversible pour devenir une
 adresse.
 
 Le VT100 n'a pas inventé les séquences d'échappement, mais il les a imposées.
-Son jeu de commandes, normalisé plus tard sous le nom ANSI, puis ECMA-48, est
+Son jeu de commandes suit la norme ECMA-48 (1976), reprise aux États-Unis sous
+le nom ANSI X3.64 (1979), d'où l'expression « séquences ANSI », et il est
 devenu le dialecte commun. Près de cinquante ans plus tard, les émulateurs de
 terminal comprennent encore ces séquences. La plupart, y compris sous Wayland,
 se déclarent avec `TERM=xterm-256color` : le nom de l'émulateur de X Window (le
@@ -500,20 +501,13 @@ sessions comme n'importe quel programme. `screen` procédait déjà ainsi en
 
 La deuxième famille est la seule des trois où l'émulation du terminal se fait
 dans le noyau, et cette exception tend à disparaître. Des programmes comme
-`kmscon` remplacent la console du noyau par un émulateur ordinaire : il
-dessine lui-même les caractères sur la carte graphique, interprète les
-séquences d'échappement en espace utilisateur, et lance `login` sur un
-pseudo-terminal dont il tient le maître. Dans une telle console, la commande
-`tty` répond `/dev/pts/1`, comme dans une fenêtre de bureau, et non
-`/dev/tty3`.
+`kmscon` remplacent la console du noyau par un émulateur ordinaire, en espace
+utilisateur, au-dessus d'un pseudo-terminal.
 
 Les trois familles deviennent alors deux. Le terminal série reste à part,
 parce que ses octets viennent d'un câble. Tout le reste (console locale,
 fenêtre de bureau, session `ssh`, `tmux`) est un programme en espace
-utilisateur au-dessus d'un pseudo-terminal. La console y gagne ce qu'apporte
-un programme ordinaire : des polices Unicode, plusieurs dispositions de
-clavier, un tampon de défilement, et un plantage qui relance un service au
-lieu de faire tomber le noyau.
+utilisateur au-dessus d'un pseudo-terminal.
 
 L'architecture décrite à la section *Anatomie d'un tty : trois couches, un
 seul nom* rend ce changement possible : rien au-dessus de la couche d'octets
@@ -684,9 +678,9 @@ sauvegarde, restaure, s'installe, signale ; l'éditeur intercepte, range,
 s'arrête, redessine. Le noyau ne fait que transporter les octets et produire
 les signaux qu'on lui demande.
 
-Cette organisation, fixée par BSD au début des années quatre-vingt puis par
-POSIX en 1988, et un noyau Linux de 2026 la garde presque telle quelle ; le passage des consoles en espace utilisateur n'y change
-rien. Reste à voir ce que les programmes écrivent dans ce flux d'octets pour
+Cette organisation a été fixée par BSD au début des années quatre-vingt, puis
+par POSIX en 1988 ; un noyau Linux de 2026 la garde presque telle quelle, et
+le passage des consoles en espace utilisateur n'y change rien. Reste à voir ce que les programmes écrivent dans ce flux d'octets pour
 placer le texte à l'écran au lieu de l'empiler : c'est le sujet du chapitre
 suivant.
 

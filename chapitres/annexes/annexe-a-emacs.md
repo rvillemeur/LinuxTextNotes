@@ -456,7 +456,7 @@ Emacs suit cette règle de deux façons.
 D'abord dans ses échanges avec l'extérieur. Là où il dépend d'autres
 programmes (`magit`, `dired`, `tramp`), il choisit la convention la plus
 simple disponible, et va jusqu'à demander à `git` une sortie encore plus
-simple. Ce sont ses composants les plus solides, et les seuls qui n'ont aucun
+simple. Ce sont ses composants les plus solides, et les seuls qui n'aient aucun
 travail de mise à jour à faire quand l'outil qu'ils pilotent évolue.
 
 Ensuite à l'intérieur. Les neuf mille fonctions ne forment pas un ensemble
@@ -480,9 +480,7 @@ déjà à l'extérieur.
 
 ## A.5 Piloter Emacs de l'extérieur
 
-Un programme extérieur peut-il piloter Emacs ?
-
-Oui, et le mécanisme est public. Un Emacs lancé en mode serveur écoute sur une
+Un programme extérieur peut piloter Emacs, par un mécanisme public. Un Emacs lancé en mode serveur écoute sur une
 socket, et le programme `emacsclient` lui envoie des expressions à évaluer.
 On lance ici un Emacs de cette façon, puis on l'interroge depuis un shell
 ordinaire :
@@ -625,13 +623,13 @@ et d'`eglot` sont livrés de la même façon.
 Lire en particulier ce qu'il dit du dialogue avec le programme `git` : c'est
 la documentation d'un client qui n'a aucun privilège sur l'outil qu'il pilote.
 
-**L'article d'origine.** Richard Stallman, « EMACS : The Extensible,
+**L'article d'origine.** Richard Stallman, « EMACS: The Extensible,
 Customizable Self-Documenting Display Editor », AI Memo 519a, MIT, 1981,
 disponible librement. Il présente l'extensibilité comme un choix
 d'architecture, à une époque où l'éditeur ne tournait que sur des terminaux.
 
 **La spécification du *Language Server Protocol*.** Sur
-`microsoft.github.io/language-server-protocol`. Elle montre à quoi ressemble
+<https://microsoft.github.io/language-server-protocol>. Elle montre à quoi ressemble
 une convention conçue pour être respectée par des éditeurs différents, et son
 transport par défaut est l'entrée et la sortie standard d'un processus fils.
 

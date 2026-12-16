@@ -82,7 +82,8 @@ interne. Même raisonnement pour `export`, `read`, `exec`, `set` ou `trap`.
 
 ### Bash dans la famille des shells
 
-`sh` désignait à l'origine le shell de Stephen Bourne (1977). Bash (*Bourne
+`sh` a d'abord été le shell de Ken Thompson (1971) ; depuis Unix V7 (1979),
+le nom désigne celui de Stephen Bourne (1977). Bash (*Bourne
 Again SHell*) en est la réécriture GNU, compatible et considérablement
 étendue. La famille s'est ramifiée :
 
@@ -623,8 +624,8 @@ ls() { command ls --color=auto --group-directories-first "$@"; }
 
 ### `fork()` puis `exec()`
 
-Pour exécuter un programme externe, bash procède en deux temps, qui sont deux
-appels système :
+Pour exécuter un programme externe, bash procède en trois temps, chacun porté
+par un appel système :
 
 1. **`fork()`** duplique le processus bash. L'enfant est une copie : mêmes
    descripteurs de fichiers ouverts, même environnement, même répertoire
@@ -738,8 +739,8 @@ ordre :
 
 puis la **suppression des guillemets** (*quote removal*).
 
-Les étapes 3, 4 et 5 se font en une seule passe, de gauche à droite. Les
-étapes **7 et 8 causent la plupart des bugs de shell**, et les guillemets
+Les expansions 3, 4 et 5 se font en une seule passe, de gauche à droite. Les
+expansions **7 et 8 causent la plupart des bugs de shell**, et les guillemets
 doubles les désactivent toutes les deux. La règle « mettez vos variables entre
 guillemets » vient directement de cet ordre : `"$fichier"` reste un seul mot,
 même si le nom contient une espace ou un `*`.
@@ -751,7 +752,7 @@ Cet ordre a des conséquences pratiques :
 cmd='ls -l'
 $cmd                 # fonctionne : découpage en mots → ls, -l
 motif='*.txt'
-echo $motif          # développe le glob (étape 8 vient après l'étape 3)
+echo $motif          # développe le glob (expansion 8 après la 3)
 echo "$motif"        # → *.txt littéral
 
 # Mais une expansion ne produit jamais un opérateur

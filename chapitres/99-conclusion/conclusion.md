@@ -85,7 +85,7 @@ d'une ligne, ce que transporte un tube, ce qu'un terminal fait des octets
 qu'on lui envoie. C'est ce que ces pages ont essayé de décrire.
 
 Ce livre lui-même a été écrit en texte brut, dans un terminal, et composé par
-une chaîne de petits programmes, dont groff, un formateur de 1973.
+une chaîne de petits programmes, dont groff, héritier d'un formateur de 1973.
 
 ---
 

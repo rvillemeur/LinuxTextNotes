@@ -106,8 +106,8 @@ echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-local.conf   # permanent
 
 ## 7.2 Paquets et provenance des fichiers
 
-Le gestionnaire de paquets est l'exemple le plus net d'un pilotage complet :
-tout ce que propose le centre de logiciels graphique, `dnf` et `rpm` le font,
+Le gestionnaire de paquets est l'exemple le plus net d'un pilotage complet.
+Tout ce que propose le centre de logiciels graphique, `dnf` et `rpm` le font,
 et ils font en plus ce dont le centre de logiciels est incapable : répondre à
 des questions.
 
@@ -257,7 +257,7 @@ défauts de CVS (commits atomiques, renommages). `Git` (2005) a changé le
 modèle : chaque copie de travail contient l'histoire complète.
 
 En cinquante ans, l'unité d'échange n'a pas changé : c'est toujours un **diff
-textuel**, au format unifié de 1990. Git stocke des objets compressés, mais il
+textuel**, dont le format unifié, apparu en 1990, est devenu la norme. Git stocke des objets compressés, mais il
 affiche et accepte des diffs, et c'est pourquoi `git format-patch` et `git am`
 permettent encore aujourd'hui de développer le noyau Linux par courriel.
 
@@ -276,9 +276,8 @@ montre que des réponses résumées.
 
 Les exemples qui suivent utilisent un réseau local fictif mais réaliste :
 `198.51.100.0/24`, passerelle en `.1`, serveur DNS local en `.53`, poste de
-travail en `.25`. Les plages `192.0.2.0/24`, `198.51.100.0/24` et
-`203.0.113.0/24` sont réservées par la RFC 5737 pour la documentation,
-précisément pour cet usage.
+travail en `.25`. Comme toutes les adresses du livre, elles sont réservées
+à la documentation.
 
 ### La commande `ip`
 
@@ -731,7 +730,7 @@ messages plutôt qu'à du texte.
 
 ### D-Bus et l'idée du chapitre
 
-D-Bus n'est pas du texte. Son protocole est binaire, typé, et il passe par un
+D-Bus n'est pas du texte. Son protocole est binaire, typé, et il passe par une
 socket plutôt que par un tube. À première vue, il contredit donc le point de
 vue de ce livre.
 
@@ -977,8 +976,8 @@ dépendent d'aucun domaine, seulement de la forme de leur entrée.
 ## Pour aller plus loin
 
 **Les outils de texte.** *The AWK Programming Language*, d'Aho, Weinberger et
-Kernighan, deuxième édition en 2023 : soixante pages pour tout `awk`, par ses
-auteurs : un modèle de livre technique court. *sed & awk*
+Kernighan (deuxième édition, 2023) : `awk` présenté par ses auteurs, dans un
+modèle de livre technique court. *sed & awk*
 de Dougherty et Robbins, chez O'Reilly, pour le détail de `sed`. *Mastering
 Regular Expressions* de Jeffrey Friedl pour les expressions régulières, y
 compris les moteurs et leurs performances. Les manuels GNU de `grep`, `sed` et
@@ -991,24 +990,24 @@ Scripting* de Robbins et Beebe pour l'écriture de scripts portables. *The Art
 of Unix Programming* d'Eric Raymond pour la philosophie, à lire avec un peu de
 recul critique.
 
-**Les formats structurés.** Le manuel de `jq` (`jqlang.github.io/jq`), celui
-de Miller (`miller.readthedocs.io`), et le livre de Nushell
-(`nushell.sh/book`) pour l'approche par tables typées.
+**Les formats structurés.** Le manuel de `jq` (<https://jqlang.github.io/jq>), celui
+de Miller (<https://miller.readthedocs.io>), et le livre de Nushell
+(<https://nushell.sh/book>) pour l'approche par tables typées.
 
 **Le système.** La documentation de `systemd` sur
-`freedesktop.org/software/systemd`, la spécification D-Bus sur
-`dbus.freedesktop.org/doc/dbus-specification.html`, et le tutoriel D-Bus sur
+<https://freedesktop.org/software/systemd>, la spécification D-Bus sur
+<https://dbus.freedesktop.org/doc/dbus-specification.html>, et le tutoriel D-Bus sur
 la même adresse. `man 7 namespaces` et `man 7 cgroups` pour les mécanismes
 d'isolation, qui sont parmi les pages de manuel les mieux écrites du système.
 
 **Les conteneurs.** La documentation de Podman
-(`docs.podman.io/en/stable/Commands.html`), celle de Docker
-(`docs.docker.com/reference/cli/docker/`) qui éclaire parfois les subtilités
+(<https://docs.podman.io/en/stable/Commands.html>), celle de Docker
+(<https://docs.docker.com/reference/cli/docker/>) qui éclaire parfois les subtilités
 des commandes de Podman, et la spécification des conteneurs de
-développement sur `containers.dev`.
+développement sur <https://containers.dev>.
 
 **La gestion de versions.** *Pro Git* de Scott Chacon, libre sur
-`git-scm.com/book/fr`, en français.
+<https://git-scm.com/book/fr>, en français.
 
 ---
 

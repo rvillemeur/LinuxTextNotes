@@ -87,7 +87,7 @@ au lieu de l'envoyer sur la page.
 .rn A B        renomme
 ```
 
-Son intérêt tient à ceci : à la fermeture, groff renseigne deux registres :
+À la fermeture d'une diversion, groff renseigne deux registres :
 
 ```
 \n[dn]         hauteur de ce qui vient d'être capturé
@@ -256,7 +256,7 @@ familles.
 | `\n[.j]` | mode d'alignement : 0 gauche, 1 justifié, 3 centré, 5 droite |
 | `\n[.u]` | 1 si le remplissage est actif |
 
-**Police**
+**Police et environnement**
 
 | Registre | Contenu |
 |---|---|

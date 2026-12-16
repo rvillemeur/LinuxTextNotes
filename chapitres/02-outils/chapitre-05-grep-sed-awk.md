@@ -332,7 +332,7 @@ $ printf '1\n2\n3\n4\n' | sed -n 'N;s/\n/ /p'
 3 4
 ```
 
-Ensuite, un exemple classique : inverser l'ordre des lignes d'un fichier,
+Ensuite, un exemple classique, qui inverse l'ordre des lignes d'un fichier
 comme le fait `tac`, avec l'espace de réserve pour seule mémoire :
 
 ```
@@ -347,8 +347,8 @@ de réserve à l'espace de travail (`G`) ; copier le tout dans l'espace de
 réserve (`h`) ; à la dernière ligne seulement (`$`), afficher (`p`). Le
 fichier est accumulé à l'envers, puis affiché en une fois.
 
-Plus utile en pratique : recoller les lignes de continuation d'un fichier de
-configuration, avec une boucle et une étiquette :
+Plus utile en pratique, une boucle et une étiquette recollent les lignes de
+continuation d'un fichier de configuration :
 
 ```
 $ printf 'a\\\nb\nc\n' | sed -e ':a' -e '/\\$/N; s/\\\n//; ta'
@@ -390,8 +390,8 @@ champs. Alfred Aho, Peter Weinberger et Brian Kernighan l'ont écrit en 1977,
 et son nom vient de leurs initiales. Une refonte en 1985 lui a apporté les
 fonctions définies par l'utilisateur, les expressions régulières dynamiques et
 `getline`, que ce chapitre présente plus loin. La dernière évolution notable
-date de 2023 : la prise en charge d'UTF-8 et du CSV, dans `gawk` comme dans
-l'awk de Kernighan.
+date de 2023 : l'awk de Kernighan prend en charge UTF-8, que `gawk` gérait
+déjà, et lit le CSV avec l'option `--csv`, adoptée aussi par `gawk`.
 
 Il répond au problème soulevé dans la section *Le tube ne transporte que des
 octets* : un flux de texte n'a pas de structure déclarée. `awk` lui en donne
@@ -698,7 +698,7 @@ function joindre(tab, n, sep,    i, r) {    # i et r sont locaux par convention
 }
 ```
 
-Les espaces avant `i, r` n'ont aucun effet ; ils signalent au lecteur que ces
+Les espaces avant `i, r` n'ont aucun effet ; elles signalent au lecteur que ces
 deux paramètres servent de variables locales. C'est une convention, pas une
 règle du langage.
 

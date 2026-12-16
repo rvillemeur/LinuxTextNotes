@@ -97,10 +97,10 @@
 %u https://dbus.freedesktop.org/doc/dbus-specification.html
 
 %Q IEEE et The Open Group
-%T POSIX.1-2017 (IEEE Std 1003.1-2017)
+%T POSIX.1-2024 (IEEE Std 1003.1-2024)
 %O Volumes Base Definitions (Utility Conventions) et Shell and Utilities (Shell Command Language).
-%D 2018
-%u https://pubs.opengroup.org/onlinepubs/9699919799/
+%D 2024
+%u https://pubs.opengroup.org/onlinepubs/9799919799/
 
 %A Brian W. Kernighan
 %T A TROFF Tutorial

@@ -324,7 +324,7 @@ groff -V -s -k -t -e -p -R -mom -Tpdf fichier.mom
 ```
 
 Cette ligne réserve une surprise : `preconv` passe **avant** `soelim`. C'est
-ce qu'indique groff(1) : « A preprocessor unique to GNU roff is preconv(1) […]
+ce qu'indique groff(1), « A preprocessor unique to GNU roff is preconv(1) […]
 When used, it is run before any other preprocessors. » Conséquence directe, et
 pénible à découvrir soi-même : les fichiers inclus par `.so` ne passent jamais
 par la conversion d'encodage.
@@ -468,7 +468,7 @@ La première consiste à injecter un *shading dictionary* PostScript, avec des
 coordonnées en points PostScript, ce qui oblige à calculer la position absolue
 sur la page. C'est fragile, et limité à `-Tps`.
 
-La seconde passe par une image externe : un script, avec Cairo, Python ou
+La seconde passe par une image externe. Un script, avec Cairo, Python ou
 Inkscape, produit un PDF contenant le dégradé, que le document inclut :
 
 ```
@@ -597,8 +597,8 @@ va bien : c'est la convention Unix du silence en cas de succès.
 ### Convertir les figures
 
 Les figures de ce livre sont toutes décrites en `pic`, et n'ont pas besoin de
-conversion. Une photographie ou un schéma venu d'ailleurs en a besoin : pour
-une sortie PDF, groff accepte deux formats d'image : EPS et PDF. Ni SVG,
+conversion. Une photographie ou un schéma venu d'ailleurs en a besoin, car pour
+une sortie PDF, groff n'accepte que deux formats d'image : EPS et PDF. Ni SVG,
 ni PNG, ni JPEG. Ce n'est pas un oubli, mais une conséquence de
 l'architecture : `gropdf` incorpore l'image telle quelle, et ne contient aucun
 décodeur.
@@ -838,7 +838,7 @@ lignes, trouver celle qui minimise une mesure globale de laideur (espaces trop
 étirés, césures trop nombreuses, césures sur deux lignes consécutives). C'est
 un problème d'optimisation, résolu par programmation dynamique.
 
-La différence se voit sur un paragraphe difficile : TeX produit un gris
+La différence se voit sur un paragraphe difficile. TeX produit un gris
 typographique plus régulier, parce qu'il accepte de dégrader une ligne pour en
 améliorer trois. groff ne le peut pas : quand il arrive à la ligne difficile,
 les précédentes sont déjà composées.
@@ -885,7 +885,7 @@ rules*, qui redéfinissent la mise en forme d'un type d'élément, sur un arbre
 de document typé et non sur un flux de jetons. La compilation est
 incrémentale, par mémoïsation : une modification ne recompose que ce qui en
 dépend, si bien que l'aperçu est presque instantané. Et ses messages d'erreur
-indiquent une ligne et une cause, ce qui, après trente ans de TeX, compte
+indiquent une ligne et une cause, ce qui, après plus de quarante ans de TeX, compte
 beaucoup.
 
 Ses points faibles actuels : les graphiques avancés, où il reste loin de `pic`
@@ -942,7 +942,7 @@ sous Linux, et il aurait été étrange de le composer avec autre chose.
 ## 11.5 Ce que groff nous apprend
 
 La première partie présentait bash comme un langage pour enchaîner des
-commandes, et la partie *Le terminal* le terminal comme un empilement de
+commandes, et la partie *Le terminal* décrivait le terminal comme un empilement de
 couches qui s'ignorent. groff prolonge cette série.
 
 Le texte brut se conserve. Les sources de ce livre sont des fichiers que

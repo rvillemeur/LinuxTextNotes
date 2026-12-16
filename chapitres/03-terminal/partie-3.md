@@ -18,7 +18,7 @@ apparu sur un terminal à écran de 1978.
 Cet empilement explique pourquoi `Ctrl-C` interrompt un programme mais pas
 tous, pourquoi les flèches du clavier fonctionnent dans `vim` et pas dans
 `cat`, pourquoi une session `ssh` coupée laisse parfois un processus en vie,
-et pourquoi un éditeur plein écran s'affiche depuis quarante ans sur
+et pourquoi un éditeur plein écran s'affiche depuis près de cinquante ans sur
 n'importe quelle machine sans adaptation.
 
 On écrit encore des émulateurs de terminal, comme Alacritty ou Ghostty, et

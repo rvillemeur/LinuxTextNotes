@@ -652,7 +652,7 @@ POSIX, pour le détail des défauts jamais corrigés et des raisons de les
 garder.
 
 **Sur les moteurs analytiques.** La documentation de DuckDB
-(`duckdb.org/docs`), qui explique bien le modèle colonnaire ; la
+(<https://duckdb.org/docs>), qui explique bien le modèle colonnaire ; la
 spécification Parquet pour le format ; et `hyperfine` pour mesurer soi-même.
 
 **Sur l'automatisation déclarative.** La documentation d'Ansible et celle des
@@ -663,7 +663,7 @@ sortie (`-o short`, `-o json`, `-o cat`), et la description du format de
 fichier dans la documentation de `systemd` (*Journal File Format*).
 
 **Sur les agents et les outils.** La spécification du Model Context Protocol,
-sur `modelcontextprotocol.io`, pour le transport par tubes et le format des
+sur <https://modelcontextprotocol.io>, pour le transport par tubes et le format des
 messages. Les journaux de session d'un agent de développement, qui montrent
 ce que l'environnement texte permet réellement, et qui sont eux aussi du
 texte.

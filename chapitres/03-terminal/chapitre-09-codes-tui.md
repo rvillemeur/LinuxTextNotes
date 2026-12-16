@@ -189,7 +189,7 @@ Chaque octet provoque une transition **définie**, et aucune transition ne mène
 Ce choix est nécessaire. Un récepteur qui planterait à la première surprise ne
 survivrait pas sur une interface publique, où l'émetteur n'est ni connu ni
 versionné : les émulateurs doivent interpréter des flux produits par n'importe
-quel programme écrit depuis quarante ans, et réciproquement.
+quel programme écrit depuis près de cinquante ans, et réciproquement.
 
 C'est aussi pourquoi un `cat` sur un fichier binaire dérègle l'affichage sans
 jamais faire tomber le terminal : les octets ont été interprétés comme des
@@ -342,7 +342,7 @@ annule l'intérêt d'écrire le programme en bash. Le guide d'écriture de TUI e
 bash cité en fin de chapitre compte dix à quinze millisecondes par appel ;
 mille appels mesurés pour ce livre ont donné 2,3 millisecondes chacun. L'ordre
 de grandeur a baissé, mais l'argument tient toujours : trente appels par
-image, c'est déjà un dixième de seconde. On émet alors directement les
+image, c'est déjà 70 millisecondes, assez pour que l'affichage saccade. On émet alors directement les
 séquences VT100 standard, en pariant que tous les terminaux les comprennent.
 
 Les deux choix se défendent : `tput` pour un script qui doit tourner n'importe
@@ -492,7 +492,7 @@ l'interface texte progressivement, sans rupture.
 
 ### Le paysage logiciel
 
-Le multiplexeur de terminaux est l'outil de base de ce domaine : `tmux`
+Le multiplexeur de terminaux est l'outil de base de ce domaine. `tmux`
 (licence BSD) et `screen` (projet GNU) affichent plusieurs environnements
 shell dans une seule fenêtre, côte à côte : un éditeur, une exécution, une
 surveillance. La section *`tmux` : des pseudo-terminaux qui survivent à la
@@ -550,8 +550,8 @@ prenait plus d'une minute. L'éditeur devait donc mettre à jour le moins
 d'écran possible, et une commande tenir en très peu de frappes. D'où une règle de conception qui est
 restée : limiter le nombre de touches pour atteindre son but, limiter les
 mouvements des doigts, et s'appuyer sur des moyens mnémotechniques
-anglophones : `d` pour *delete*, `y` pour *yank*, `c` pour *change*, `w` pour
-*word*.
+anglophones (`d` pour *delete*, `y` pour *yank*, `c` pour *change*, `w` pour
+*word*).
 
 ### Les modes
 
@@ -595,7 +595,7 @@ dans le registre *a* ; `"ap` la recolle. Il y a vingt-six registres nommés, et
 vingt-six marques, locales au fichier ; `vim` y ajoute vingt-six marques en
 capitales, valables d'un fichier à l'autre.
 
-Les **adjectifs** sont les comptes. `3J` joint les trois lignes suivantes ;
+Les **adjectifs** sont les comptes. `3J` joint trois lignes, la ligne courante et les deux suivantes ;
 `d5}` supprime d'ici à la fin du cinquième paragraphe.
 
 Le modèle général de la commande est donc :
@@ -824,7 +824,8 @@ claire, entièrement centrée sur le texte.
 Ce qu'il ne fait pas : il ne traite pas les images, et il n'offre aucune
 personnalisation graphique au-delà du choix de la police et des couleurs, car
 la grille de caractères est une limite dure. Et le langage de configuration
-de `vim`, le `vimscript`, est reconnue comme obscure, y compris par ceux qui l'écrivent.
+de `vim`, le `vimscript`, est réputé obscur, y compris auprès de ceux qui
+l'écrivent.
 
 Ces limites sont la contrepartie de ce qui précède : un éditeur qui
 raisonnerait en pixels ne pourrait pas se contenter de vingt-six commandes à

@@ -149,7 +149,7 @@ lisible sur un terminal sans couleur, ou pour qui distingue mal le rouge du
 vert.
 
 Les commandes plus complètes laissent l'utilisateur décider avec une option
-`--color` à trois valeurs : `auto` (la règle ci-dessus, par défaut), `never`
+`--color` à trois valeurs, `auto` (la règle ci-dessus, par défaut), `never`
 et `always`. `always` sert quand le tube aboutit à un programme qui sait
 afficher les couleurs :
 
@@ -383,14 +383,14 @@ options courtes, `--` pour finir les options, `-` pour l'entrée standard.
 Programs*, en particulier *Standards for Command Line Interfaces*, `--help`
 et `--version`, et le format des messages d'erreur.
 
-**Les *Command Line Interface Guidelines*.** Sur `clig.dev` : un guide récent,
+**Les *Command Line Interface Guidelines*.** Sur <https://clig.dev> : un guide récent,
 écrit par des auteurs de commandes, qui reprend ces conventions et y ajoute ce
 qu'ont appris les commandes des années 2010.
 
 **La page `git-status(1)`.** Pour la promesse de stabilité du format
 `--porcelain` et la raison d'être de sa version 2.
 
-**`no-color.org`.** La convention `NO_COLOR` et la liste des outils qui la
+**<https://no-color.org>.** La convention `NO_COLOR` et la liste des outils qui la
 respectent.
 
 **Eric S. Raymond, *The Art of Unix Programming* (2003).** Les règles de
@@ -426,7 +426,7 @@ d'un dépôt.
   citer plutôt qu'à paraphraser ;
 - le titre exact des sections des *GNU Coding Standards* et de POSIX citées ;
 - la valeur de `EX_USAGE` dans `sysexits.h` (64) ;
-- l'adresse `clig.dev` et la liste de ses auteurs, si on veut les nommer.
+- l'adresse <https://clig.dev> et la liste de ses auteurs, si on veut les nommer.
 
 **À décider avec l'auteur :** la longueur. Le chapitre est volontairement
 court ; il peut s'enrichir d'un exemple complet (un petit outil écrit en

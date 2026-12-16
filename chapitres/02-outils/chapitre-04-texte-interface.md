@@ -50,8 +50,8 @@ quatre conventions :
 3. il écrit ses diagnostics sur **stderr**, pour ne pas polluer le résultat ;
 4. il rend un **code de retour** : 0 si tout va bien, autre chose sinon.
 
-On peut le vérifier : un filtre se comporte de la même façon qu'on lui passe
-un fichier en argument ou qu'il lise un tube :
+Un filtre se comporte de la même façon qu'on lui passe un fichier en argument
+ou qu'il lise un tube, comme on peut le vérifier :
 
 ```bash
 wc -l fichier.txt          # argument
@@ -387,7 +387,7 @@ $ printf '9\n10\n100\n' | sort -n
 100
 ```
 
-`-V` comprend les numéros de version : c'est le seul outil standard qui sache
+`-V` comprend les numéros de version. C'est le seul outil standard qui sache
 que `v1.10` est postérieur à `v1.9` :
 
 ```
