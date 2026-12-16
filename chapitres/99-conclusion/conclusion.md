@@ -66,7 +66,7 @@ même interface. `ripgrep` prend la place de `grep` dans un pipeline sans que
 les autres étages changent. DuckDB lit un CSV sur son entrée standard et écrit
 son résultat sur sa sortie standard. `ip -j` et `journalctl -o json`
 produisent du JSON pour qu'un script puisse les lire. Les serveurs de langage
-des éditeurs modernes communiquent par `--stdio`. Windows a reçu un
+des éditeurs modernes communiquent par `--stdio` (voir l'annexe A). Windows a reçu un
 pseudo-terminal et un sous-système Linux. Aucun de ces ajouts n'a demandé de
 modifier ce qui existait.
 

@@ -276,13 +276,13 @@ exemple que sur la durée.
 Pour s'intégrer pleinement à un pipeline PowerShell, un outil doit produire
 des objets .NET, donc être écrit pour cet environnement. Pour entrer dans un
 pipeline Unix, il suffit d'écrire sur la sortie standard. C'est pourquoi
-`jq`, écrit en 2012, se branche derrière `curl`, publié sous ce nom en 1998,
+`jq` se branche derrière `curl`, bien plus ancien,
 sans que l'un ou l'autre ait été modifié. N'importe quel langage convient : un
 programme de dix lignes en Python, en Rust, en Go ou en bash qui lit l'entrée
 standard et écrit sur la sortie standard s'insère dans un pipeline comme
 n'importe quelle commande, sans SDK ni enregistrement.
 
-La compatibilité se compte aussi en décennies. Le format `diff` unifié de 1990 est celui de `git`.
+La compatibilité se compte aussi en décennies. Le format `diff` unifié est encore celui de `git`.
 `grep` accepte les mêmes options qu'il y a quarante ans. Comme il n'y a pas
 d'interface typée à faire évoluer, il n'y a rien à casser. Un format d'objets
 a des versions, et les versions ont des incompatibilités.
@@ -382,16 +382,10 @@ dans ce cas : son langage de macros est austère, ses messages d'erreur
 laconiques, et peu de gens prennent aujourd'hui le temps de l'étudier pour
 mettre en page un document.
 
-La composition de ce livre en est un exemple. Le texte est écrit en Markdown,
-avec vim, dans un terminal. Une suite de programmes le transforme ensuite en
-PDF : un script Perl d'environ mille lignes, `md2mom.pl`, traduit le Markdown en
-macros `-mom`, `pic` dessine les figures, `tbl` compose les tableaux et groff
-met en page (voir la section *Tout piloter depuis la ligne de commande*).
-Les choix typographiques ont été faits à l'œil, en regardant les pages
-composées : paragraphes sans retrait séparés d'une demi-ligne, titres de
-chapitre soulignés, code en DejaVu Sans Mono de 8 points, blocs de code et
-tableaux courts qui ne se coupent pas d'une page à l'autre. Un modèle de langage a écrit les
-macros et le script qui les appliquent, et a trouvé les pièges en lisant le
+La composition de ce livre en est un exemple ; la section *Tout piloter
+depuis la ligne de commande* décrit sa chaîne de programmes. Les choix
+typographiques ont été faits à l'œil, en regardant les pages composées. Un
+modèle de langage a écrit les macros et le script qui les appliquent, et a trouvé les pièges en lisant le
 journal de groff : `tbl` qui rétablit les réglages de césure sans unité, `-mom`
 qui ignore un espacement demandé en haut de page. Chaque réglage a pris
 quelques minutes, là où quelqu'un qui découvre `-mom` aurait passé des heures
@@ -404,9 +398,7 @@ lui-même est écrit par le modèle.
 Le résultat ne demande que groff, présent sur la plupart des systèmes, et
 Perl. Il n'a fallu ni installer TeX Live et ses quelque sept gigaoctets (voir
 la section *groff et TeX*), ni apprendre le langage d'un outil récent comme
-Typst. Le serveur d'intégration continue qui compose le PDF à chaque
-modification installe groff, fontforge, deux paquets de polices et quelques
-utilitaires en ligne de commande, comme `pdftotext`.
+Typst.
 
 Le modèle ne dispense pas de connaître l'outil. Pour comprendre pourquoi un
 titre reste seul en bas de page, et juger la correction proposée, il faut

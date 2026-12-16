@@ -141,3 +141,4 @@ PREP_VERBECONJUGUE	finir une macro         .de ouvre la définition, et .. seul
 DOUBLE_PUNCTUATION	ouvre la définition, et .. seul sur sa ligne la ferme. La v
 QUE_V_IND	qu'un bloc de code n'en contienne jamais un autre ; c'est u
 VIRGULE_DEBUT_DE_PHRASE	t de cette longueur. Puis elle rend l'environnement et annul
+PREP_VERBECONJUGUE	unifié est encore celui de git. grep accepte les mêmes opti

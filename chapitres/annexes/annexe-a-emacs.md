@@ -231,7 +231,7 @@ montre ce que demande `dired` quand on lui fait ouvrir un répertoire :
 ```
 
 Le listage affiché dans le tampon est donc la sortie brute de `/usr/bin/ls`.
-Les options sont celles présentées dans la deuxième partie de ce livre : `-al`
+Les options sont celles de `ls` en ligne de commande : `-al`
 pour le format long avec les fichiers cachés, `-N` pour ne pas échapper les
 noms, et `--` pour marquer la fin des options.
 

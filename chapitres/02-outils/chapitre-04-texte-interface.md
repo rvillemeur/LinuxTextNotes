@@ -703,7 +703,7 @@ fonctionnent correctement pour d'autres langues que l'anglais :
 
 > **Note.** `[a-z]` n'est pas `[[:lower:]]`. La plage `a-z` désigne un
 > intervalle dans l'ordre de tri de la locale courante, et cet ordre
-> décide seul de son contenu. Mesuré avec GNU grep 3.12 : en `fr_FR.UTF-8`,
+> décide seul de son contenu. Avec GNU grep, en `fr_FR.UTF-8`,
 > `[a-z]` retient `é`, `è`, `ç` et `ü`, que l'ordre de tri français classe avec
 > leur lettre de base, mais ni `A` ni `É` ; en `C.utf8`, elle se réduit aux
 > vingt-six lettres sans accent alors que `[[:lower:]]` y garde les

@@ -823,7 +823,7 @@ d'`awk`, déjà présent sur le système.
 | `gawk` | GNU awk, le plus riche ; par défaut sur la plupart des distributions |
 | `mawk` | très rapide, POSIX strict, souvent `awk` sur Debian |
 | `busybox awk` | minimal, pour l'embarqué |
-| `onetrue awk`, `bwk` | l'awk original de Kernighan, maintenu, support UTF-8 depuis 2023 |
+| `onetrue awk`, `bwk` | l'awk original de Kernighan, toujours maintenu |
 
 Sur beaucoup de distributions, `awk` est `gawk`. Certaines fonctions qu'on utilise sans y penser n'existent que dans
 gawk : `gensub`, `PROCINFO["sorted_in"]`, `nextfile`, `--lint`, les vrais
@@ -848,8 +848,8 @@ maintenir. Mais le seuil est plus haut qu'on ne le croit : bien des scripts
 Python d'une centaine de lignes pourraient s'écrire en dix lignes d'`awk`.
 
 `grep`, `sed` et `awk` datent tous trois des années soixante-dix, et ils
-évoluent encore : `sed -E` est entré dans POSIX en 2024, `awk` lit le CSV et
-l'UTF-8 depuis 2023, et `ripgrep` a repris l'idée de `grep` pour les
+évoluent encore : `sed -E` est entré dans POSIX en 2024, `awk` a appris à lire
+le CSV, et `ripgrep` a repris l'idée de `grep` pour les
 arborescences de code. Le chapitre suivant quitte les lignes de texte pour les
 fichiers eux-mêmes, et pour les formats qui demandent un vrai analyseur.
 

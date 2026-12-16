@@ -10,6 +10,11 @@
 # 2. Le signet « Table des matières », que gropdf range en dernier (la
 #    table est composée à la fin, puis placée avant la partie I), est
 #    déplacé à la place de ses pages : avant la première partie.
+# 3. Étiquettes de page (/PageLabels) : le lecteur PDF affiche le numéro
+#    imprimé (vii, 7) et non le rang dans le fichier. Les folios sont lus
+#    par pdftotext : chiffres romains à partir de l'avant-propos, arabes à
+#    partir de la partie I ; les deux premières pages (titre, mentions
+#    légales), sans folio, sont étiquetées « Titre » et « Mentions ».
 #
 # Les objets changent de longueur : la table xref est récrite.
 use strict;
@@ -52,7 +57,33 @@ sub pose {
 }
 
 my ($catalogue) = grep { $obj{$_} =~ m{/Type\s*/Catalog} } keys %obj;
-my $racine = valeur($catalogue, 'Outlines') // exit 0;
+
+# Premier folio romain et premier folio arabe, et leur page dans le fichier.
+{
+    my ($romain, $arabe);
+    my %r = (i => 1, v => 5, x => 10, l => 50, c => 100);
+    for my $p (1 .. 40) {
+        my $t = `pdftotext -f $p -l $p '$fichier' - 2>/dev/null`;
+        last if $? || $t eq '';
+        my ($folio) = $t =~ /^\s*-\s*([0-9ivxlc]+)\s*-\s*$/m or next;
+        if ($folio =~ /^\d+$/) { $arabe = $p - $folio; last }
+        next if defined $romain;
+        my ($v, $prec) = (0, 0);
+        for (reverse split //, $folio) { my $c = $r{$_}; $v += $c < $prec ? -$c : $c; $prec = $c if $c > $prec }
+        $romain = $p - $v;
+    }
+    if (defined $romain && defined $arabe && $romain >= 0 && $arabe > $romain) {
+        my @nums;
+        push @nums, '0 << /P (Titre) >>' if $romain > 0;
+        push @nums, '1 << /P (Mentions) >>' if $romain > 1;
+        push @nums, "$romain << /S /r >>", "$arabe << /S /D >>";
+        $obj{$catalogue} =~ s{/PageLabels\s*<<.*?>>\s*\]\s*>>}{}s;
+        $obj{$catalogue} =~ s{<<}{<< /PageLabels << /Nums [ @nums ] >>\n};
+    }
+}
+
+my $racine = valeur($catalogue, 'Outlines');
+if (!defined $racine) { ecrit(); exit 0 }
 
 # Un antislash qui n'ouvre pas un échappement PDF est doublé (gropdf le
 # laisse seul : « \\D » se lirait « D »).
@@ -89,7 +120,10 @@ if ($tdm && $partie && $tdm->[0] != (valeur($partie->[0], 'Prev') // 0)) {
     if (defined $prec) { pose($prec, 'Next', $t) } else { pose($racine, 'First', $t) }
 }
 
+ecrit();
+
 # Réécriture : objets dans l'ordre d'origine, nouvelle table xref.
+sub ecrit {
 my $sortie = $tete;
 my %nouv;
 for my $o (@ordre) { $nouv{$o} = length $sortie; $sortie .= $obj{$o} }
@@ -104,3 +138,4 @@ $sortie =~ s/startxref\s+\d+\s+%%EOF\s*$/startxref\n$debut\n%%EOF\n/;
 open $f, '>:raw', $fichier or die "$fichier : $!\n";
 print $f $sortie;
 close $f;
+}

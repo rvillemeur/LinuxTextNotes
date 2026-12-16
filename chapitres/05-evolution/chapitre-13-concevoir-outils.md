@@ -3,7 +3,7 @@
 > Brouillon de rédaction. Ce fichier est la source de travail du chapitre ;
 > la conversion vers `index.mom` (groff `-mom`) viendra ensuite.
 
-`jq` date de 2012, `ripgrep` de 2016, DuckDB de 2019. Pour adopter ces
+`jq`, `ripgrep` et DuckDB sont arrivés après 2010. Pour adopter ces
 commandes, il n'a fallu modifier ni le shell ni les commandes déjà
 installées : on les a simplement ajoutées aux pipelines existants. Si elles
 s'y insèrent si facilement, c'est qu'elles respectent quelques conventions,
