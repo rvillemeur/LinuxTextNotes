@@ -43,8 +43,15 @@ CI	DejaVu Sans Mono:style=Oblique
 CBI	DejaVu Sans Mono:style=Bold Oblique
 DJS	DejaVu Sans:style=Book
 LISTE
-# Courier d'origine sous d'autres noms (KR, KB, KI, KBI) : les schémas pic
-# ont été dessinés à sa chasse.
+# Courier d'origine sous d'autres noms (KCR, KCB, KCI, KCBI) : les schémas
+# pic ont été dessinés à sa chasse. (Pas KR, KB… : ps.tmac en fait des
+# alias de Bookman.)
 sys=${carte%/map/text.map}
-for f in R B I BI; do cp "$sys/C$f" "$dev/K$f"; done
+# gropdf doit aussi savoir où trouver Courier : sans ligne dans download,
+# il la remplace en silence par une autre police (Bookman).
+for f in R B I BI; do
+  sed "s/^name C$f\$/name KC$f/" "$sys/C$f" > "$dev/KC$f"
+  interne=$(sed -n 's/^internalname //p' "$dev/KC$f")
+  awk -F '\t' -v n="$interne" -v OFS='\t' '$2 == n { sub(/^\*/, "", $3); print }' "$sys/download" >> "$dev/download"
+done
 echo "Polices prêtes dans $dev"

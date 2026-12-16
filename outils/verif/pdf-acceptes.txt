@@ -1,0 +1,6 @@
+# Défauts examinés et admis par pdf.pl : « contrôle<tab>texte ».
+# Points de suspension collés dans du code (LANG=…UTF-8, …sinon), virgule
+# dans une expression régulière de awk.
+espace	LANG=…UTF-8
+espace	gsub(/[ ,]/, "", montant)
+espace	…sinon

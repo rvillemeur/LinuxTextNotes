@@ -23,6 +23,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends groff fontforge fonts-dejavu-core fonts-urw-base35 poppler-utils source-highlight pandoc ghostscript
 
+      - name: Préparer LanguageTool (cache Maven)
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('outils/verif/languagetool/pom.xml') }}
+
       - name: Composer le livre et sa couverture
         run: make livre couverture
 
@@ -56,6 +62,12 @@ jobs:
             livre-relief.pdf
             couverture.pdf
           if-no-files-found: error
+
+      - name: Vérifier le livre (règles, dates, grammaire, mise en page)
+        run: |
+          set -o pipefail
+          make verif 2>&1 | tee verif.txt
+          { echo '### Vérifications'; echo '```'; cat verif.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Créer une version
         if: startsWith(github.ref, 'refs/tags/v')

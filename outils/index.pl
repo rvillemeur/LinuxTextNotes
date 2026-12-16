@@ -30,8 +30,12 @@ while (my $l = <>) {
 # Un terme cité sur plus de $SEUIL pages ne garde que ses passages
 # principaux : les pages où il est dans un titre ou en gras, celles où trois
 # paragraphes au moins le citent, et celles où il revient au moins trois
-# pages de suite (un passage qui le développe).
+# pages de suite (un passage qui le développe). S'il en reste moins de
+# $MINIMUM, les pages qui le citent le plus complètent la liste : sans cela,
+# un terme partout présent mais jamais en titre (UTF-8, JSON) n'aurait plus
+# qu'une page, ou aucune.
 my $SEUIL = 12;
+my $MINIMUM = 6;
 for my $e (keys %pages) {
     my @p = sort { $a <=> $b } keys %{$pages{$e}};
     next if @p <= $SEUIL;
@@ -39,6 +43,10 @@ for my $e (keys %pages) {
                 grep { $principal{$e}{$_} || $pages{$e}{$_} >= 3 } @p;
     for my $i (0 .. $#p - 2) {
         $garde{$p[$i + $_]} = 1 for $p[$i + 2] == $p[$i] + 2 ? (0 .. 2) : ();
+    }
+    for my $p (sort { $pages{$e}{$b} <=> $pages{$e}{$a} || $a <=> $b } @p) {
+        last if keys %garde >= $MINIMUM;
+        $garde{$p} = 1;
     }
     $pages{$e} = \%garde;
 }

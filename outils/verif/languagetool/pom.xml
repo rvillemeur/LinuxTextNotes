@@ -1,0 +1,6 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+<groupId>x</groupId><artifactId>lt</artifactId><version>1</version>
+<dependencies>
+<dependency><groupId>org.languagetool</groupId><artifactId>languagetool-commandline</artifactId><version>6.8</version></dependency>
+<dependency><groupId>org.languagetool</groupId><artifactId>language-fr</artifactId><version>6.8</version></dependency>
+</dependencies></project>

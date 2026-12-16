@@ -1,0 +1,56 @@
+Vérifications du livre
+======================
+
+    make verif          tout (compose livre.pdf au besoin)
+    make verif-texte    règles de la maison et dates, en une seconde
+    make verif-langue   grammaire (LanguageTool), une demi-minute
+    make verif-pdf      mise en page de livre.pdf
+
+La CI (GitHub Actions) lance make verif après chaque composition.
+
+Chaque défaut trouvé en relecture devient une règle : on l'ajoute au fichier
+qui convient, on vérifie que la règle le trouve, puis on corrige le texte.
+
+Fichiers
+--------
+
+prose.pl          extrait la prose imprimée d'un brouillon Markdown (sans
+                  code ni notes de production), numéros de ligne conservés.
+
+texte.pl          vérifie la prose contre :
+  regles.txt      les règles de la maison, une par ligne :
+                  « identifiant<tab>motif Perl<tab>message ». Exemples :
+                  « une socket », « une espace », vocabulaire refusé
+                  (thèse, frontière, cicatrice…), anglicismes, deux
+                  deux-points dans une phrase, renvoi à un titre sans
+                  « le chapitre » ou « la section », adresse incomplète ;
+  faits.txt       les dates des outils et des normes :
+                  « nom<tab>années admises<tab>remarque ». Le texte est
+                  vérifié chaque fois qu'il attache une année ou un âge à
+                  l'un de ces noms (« pic (1982) », « groff, un formateur
+                  de 1990 », « trente ans de TeX »).
+  acceptes.txt    les occurrences examinées et jugées correctes
+                  (« l'auteur » d'un document groff…).
+
+langue.pl         relecture grammaticale par LanguageTool, hors ligne.
+  langue-regles.txt    règles de LanguageTool coupées (orthographe,
+                       typographie que md2mom.pl règle déjà, style) ;
+  langue-acceptes.txt  remarques examinées et jugées sans objet.
+  languagetool/pom.xml version de LanguageTool, téléchargée par Maven dans
+                       .verif/languagetool (make languagetool).
+
+pdf.pl            mise en page de livre.pdf : intertitre suivi de moins de
+                  trois lignes en bas de page, police inattendue (Bookman à
+                  la place de Courier dans une figure), espace avant une
+                  virgule, entrée d'index sans page, terme de
+                  outils/index.txt absent de l'index. Les pages vides sur
+                  plus d'un tiers en cours de chapitre sont signalées sans
+                  faire échouer la vérification.
+  pdf-acceptes.txt     défauts examinés et admis.
+
+Accepter une remarque
+---------------------
+
+Après relecture seulement : chaque script accepte --accepter, qui ajoute
+toutes les remarques en cours à son fichier d'acceptation. Mieux vaut
+corriger le texte, ou ajouter la ligne à la main.

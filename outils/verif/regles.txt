@@ -1,0 +1,33 @@
+# Règles de la maison, vérifiées par texte.pl sur la prose du livre.
+# identifiant<tab>motif Perl (insensible à la casse)<tab>message
+# Chaque défaut trouvé en relecture devient une règle ici.
+#
+# Typographie choisie (relecture v3, 14/12/2026)
+socket	\b(?:un|du|au|ce|le|aucun|chaque)\s+socket\b	« une socket » (choix de la maison)
+espace	\b(?:un|le|cet|ce|du|aucun|chaque|seul)\s+espace\b(?!\s+(?:de\s+noms|de\s+travail|utilisateur|noyau|mémoire|d'adressage|disque|de\s+stockage|de\s+nommage|vide|libre))	« une espace » (le caractère) est féminin
+espaces	\bespaces\b(?:\s+[^\s.]+){0,10}?\s+(?:ils|sont\s+\w+(?:és|is|us)|élargis|ajoutés|insérés|placés|blancs)\b	« les espaces » (le caractère) sont féminines : elles, élargies…
+# Vocabulaire refusé par Renaud (décembre 2026)
+these	\bthèses?\b	« point de vue », pas « thèse » (registre universitaire)
+frontiere	\bfrontières?\b	calque de l'anglais (frontier)
+competition	\b(?:défaites?|l'emporter|l'emporte)\b	vocabulaire de compétition : « limites », « points faibles »
+sentier	dépendance\s+au\s+sentier	calque de « path dependence »
+habitat	\bhabitat\b	calque refusé
+cicatrice	\bcicatrices?\b	« failles de conception apparues avec le temps »
+pauvre	\bpauvres?\b	« minimal » plutôt que « pauvre »
+discipline	\bdiscipline\b(?!\s+(?:de\s+ligne|N_TTY))	« façon de faire » ; « discipline » seulement pour la discipline de ligne
+auteur	\bl'auteur\b(?!\s+(?:d[eu']|des)\b)	pas de « l'auteur » pour parler du livre : inclure le lecteur
+en-detail	,\s+en\s+détail\b	titre calqué (« X, in detail »)
+# Anglicismes
+supporter	\bsupport(?:e|es|ent|er|é|ée|és|ées)\b	anglicisme : « prendre en charge », « accepter »
+faire-sens	\b(?:faire|fait|font)\s+sens\b	anglicisme : « avoir du sens »
+au-final	\bau\s+final\b	« en fin de compte »
+adresser	\badresser\s+(?:un|le|ce|les|des)\s+probl	anglicisme : « traiter », « résoudre »
+escape	\bescapes?\b	anglicisme : « échappement »
+# Renvois croisés : un titre cité en sujet est annoncé (relecture v5)
+renvoi	(?-i:\b(?:rappelle|explique|montre|décrit|détaille|raconte)\s+\*[A-ZÀ-Ö])	annoncer le titre : « le chapitre *X* », « la section *X* »
+# Coquilles
+mot-double	\b(?!nous\b|vous\b)(\w{2,})\s+\1\b	mot répété
+espace-virgule	\S\s+,	espace avant une virgule
+# Adresses : toujours en entier, <https://…> (relecture v5)
+adresse	(?<![\/@\w.])(?:[a-z0-9-]+\.)+(?:org|io|dev|com|net)/\S*	une adresse s'écrit en entier : <https://…>
+# Dates : pic est de 1982 ; troff de 1973, groff de 1990 (voir faits.txt)

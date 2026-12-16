@@ -98,6 +98,7 @@ la largeur que donne Lulu pour un livre broché en papier standard.
 | `make site` | `site/` : la version HTML pour un blog Jekyll (voir plus bas) | pandoc, source-highlight, ghostscript |
 | `make pages` | le nombre approximatif de pages par chapitre, sur la sortie standard | |
 | `make recueil` | `recueil.pdf` et `recueil-couverture.pdf` : recueil personnel des documents d'origine (voir plus bas) | ghostscript |
+| `make verif` | vérifie le texte (règles de la maison, dates, grammaire par LanguageTool) et la mise en page de `livre.pdf` ; voir `outils/verif/LISEZMOI` | Java, Maven |
 | `make clean` | supprime les PDF, les journaux, `site/` et les fichiers intermédiaires | |
 
 Les variantes ne changent pas le livre par défaut. Les avertissements de groff

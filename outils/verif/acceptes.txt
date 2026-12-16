@@ -1,0 +1,12 @@
+# Occurrences examinées et admises par texte.pl : « règle<tab>fichier<tab>texte ».
+# « l'auteur » d'un document groff, la thèse de mathématiques, la discipline
+# de ligne, sed « en 1995 » (date d'un script), etc.
+discipline	03-terminal/chapitre-08-tty.md	discipline
+auteur	04-groff/chapitre-10-composer-groff.md	L'auteur
+auteur	04-groff/chapitre-10-composer-groff.md	l'auteur
+auteur	04-groff/chapitre-11-chaine-composition.md	l'auteur
+these	04-groff/chapitre-11-chaine-composition.md	thèse
+fait	05-evolution/chapitre-12-texte-aujourdhui.md	sed en 1995
+age	annexes/annexe-a-emacs.md	Emacs depuis dix ans
+auteur	annexes/annexe-b-mecanismes-groff.md	l'auteur
+mot-double	annexes/annexe-b-mecanismes-groff.md	PS PS

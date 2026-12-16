@@ -1,0 +1,143 @@
+# Remarques de LanguageTool examinées et jugées sans objet (15/12/2026) :
+# noms de commandes pris pour des mots français, accords mal analysés.
+# Format : « RÈGLE<tab>extrait ». langue.pl --accepter les ajoute.
+P_V_PAS	e de 1979 sans que l'une sache rien de l'autre. Cette cohére
+NEGATION_PERSONNE	e de 1979 sans que l'une sache rien de l'autre. Cette cohére
+NE_VERBE_RIEN	e de 1979 sans que l'une sache rien de l'autre. Cette cohére
+CONFUSION_ER_E_PAR	En démontant le terminal couche par couche, j'ai trouvé la c
+APOS_M	s deux le niveau où Ctrl-C est un caractère reconnu par une
+AGREEMENT_POSTPONED_ADJ	. Le shell et la session décrit ce qui précède l'exécution d
+AGREEMENT_POSTPONED_ADJ	orchestration et signaux décrit ce qui se passe une fois la
+ACCORD_SUJET_VERBE	s filtres et les motifs* présente les conventions communes à
+PREP_VERBECONJUGUE	terminal, versionné avec git, mis en page par groff avec le
+ACCORD_SUJET_VERBE	sont en police à largeur fixe, dans un corps plus petit que
+AGREEMENT_PARTICULAR	un alias ou une variable définis dans .bashrc, par exemple,
+ACCORD_LA_PLUPART_DES	lupart des distributions lit à son tour    X puis le premier
+ELISION	ande exécutée, y compris le echo qui vient de l'afficher. Po
+LA_LA	ible.  Les guillemets et la contre-oblique  Les guillemets s
+LA_LA	mérique dans un script.  La contre-oblique X neutralise le c
+WRONG_ETRE_VPPA	oie 1 quand son résultat vaut zéro. X est donc un « échec »
+ELISION	pipeline rend 0, le code de awk. Il n'affiche même pas 0 : s
+PAS_DE_TRAIT_UNION	y revient.  coproc  Une co-routine est un processus lancé e
+ELISION	pas partie de la syntaxe de if : ce sont des commandes de te
+CEST_CE_SONT	ie de la syntaxe de if : ce sont des commandes de test, que
+ELISION	t des commandes de test, que if traite comme n'importe quell
+MOTS_MAUX	échappe au découpage en mots : les chaînes vides et celles
+D_N	un tube nommé -S ; c'est une socket -b, -c ; périphérique bl
+AGREEMENT_POSTPONED_ADJ	la locale. Sans X, date écrit X sur une machine française e
+ELISION	s lisible qu'une cascade de if :            Boucles.
+AGREEMENT_POSTPONED_ADJ	lexicale : une variable local est visible dans les fonction
+ACCORD_SUJET_VERBE	; 1 ; terminal fermé ; « relis ta configuration » ; oui SIGI
+D_N_E_OU_E	tour d'une fonction ou d'un source  EXIT est de loin le plus
+D_N	tour d'une fonction ou d'un source  EXIT est de loin le plus
+CONFUSION_ER_E_PAR	On construit le pipeline commande par commande, on voit   le
+AUX_AVOIR	nnées minimaux. Tout est chaîne. Les   tableaux existent, et
+J_N	it d'un encodage vers un autre strings, od, xxd ; lit le tex
+J_N2	it d'un encodage vers un autre strings, od, xxd ; lit le tex
+SAIT_CES_C_EST_S_EST	fr_FR inclus  Combinés, ces trente et un programmes couvren
+A_A_ACCENT2	pipeline bien construit a généralement une forme en entonno
+A_A_ACCENT2	uire tôt et agréger tard a un effet direct sur les performan
+A_ACCENT	uire tôt et agréger tard a un effet direct sur les performan
+CONFUSION_ER_E_PAR	ter, on force l'écriture ligne par ligne :       Le tube ne
+CONFUSION_ER_E_PAR	le demande : un pipeline renvoie par défaut le code du derni
+CONFUSION_ER_E_PAR	Attention cependant : tr travaille par octets et non par car
+APOS_M	nts. Et `iconv -f utf-8 -t utf-8` ne convertit rien mais val
+APOS_ESPACE	.    La substitution  La commande s représente l'essentiel d
+LETTRE_UNIQUE	onversion  Le délimiteur de s n'est pas forcément /, ce qui
+DANS_MAISON	on envoie la sortie dans sort, comme ci-dessus, ou on utilis
+APOS_ESPACE	on de t dans s, ou 0 X ; découpe s dans le tableau t, rend l
+PREP_VERBECONJUGUE	: c'est celui de patch, de git, des revues de code, et des
+A_A_ACCENT2	eur dès que le format en a un : du JSON se lit avec jq plutô
+D_N_E_OU_E	terface sur D-Bus ou par une socket, et un client en ligne d
+D_N	terface sur D-Bus ou par une socket, et un client en ligne d
+APOS_M	ation donnée.  L'option -j produit du JSON, que l'on traite
+D_N_E_OU_E	e, typé, et il passe par une socket plutôt que par un tube.
+D_N	e, typé, et il passe par une socket plutôt que par un tube.
+A_A_ACCENT2	lémentation du protocole a son client en ligne de commande.
+AGREEMENT_POSTPONED_ADJ	sus et leur numérotation net ; les interfaces, les routes, l
+ELISION	ote. unshare fait partie de util-linux et est présent partou
+IL_VERBE	ystèmes à SELinux : elle réétiquette le répertoire pour que
+T_EUPHONIQUE	sa sortie : X, X, `rpm --queryformatXnmcli -t -fXpodman --fo
+INV_T_EUPHONIQUE	sa sortie : X, X, `rpm --queryformatXnmcli -t -fXpodman --fo
+AGREEMENT_PARTICULAR	rimeurs et les terminaux vidéo ont pratiquement disparu, mai
+V_QUI_EST	qui travaille : bash est passé en mode brut, et c'est readli
+ACCORD_R_PERS_VERBE	et gèrent elles-mêmes la touche.    8.3 Les trois familles d
+A_A_ACCENT2	un détour. Appuyons sur a dans la fenêtre :  l'émulateur en
+A_A_ACCENT2	lit cet écho et affiche a. Le programme, lui, n'a encore
+APOS_M	ait l'aller-retour. Ctrl-C est transmis comme l'octet 0x03 ;
+D_N_E_OU_E	ique avec le serveur par une socket Unix rangée dans /tmp/tm
+D_N	ique avec le serveur par une socket Unix rangée dans /tmp/tm
+WRONG_ETRE_VPPA	nal.  Les trois familles deviennent alors deux. Le terminal
+MOTS_INCOMP	ration du terminal et la met de côté, s'installe lui-même
+DEBUTER_COMMENCER	ot, colonne 1 1B ; ESC ; débute une séquence d'échappement 7
+CONFUSION_DANS_SUR	s séquences : il les lit dans la fiche terminfo du terminal
+AGREEMENT_POSTPONED_ADJ	ur bas X ; CUF ; curseur droite X ; CUB ; curseur gauche X ;
+ACCORD_SUJET_VERBE	mmes qui offrent un mode ligne à ligne, ou une sortie sans m
+APOS_M	es sont les opérateurs : d supprimer, y copier, c changer, X
+A_A_ACCENT2	ligne portant la marque a ».  Les objets sont les registres
+APOS_ESPACE	igne / jusqu'à la fin de ligne r / R ; remplacer un caractèr
+APOS_ESPACE	ractère / passer en mode remplacement s / S ; substituer le
+SEMI	; évaluer les commandes ex contenues dans un fichier X ; ex
+AGREEMENT_POSTPONED_ADJ	c groff, et cette partie décrit donc aussi sa propre fabrica
+CONFUSION_EST_ET	terminal. C'est avec lui qu'est composé ce livre.  Ce chapit
+PREFIXES_ACCORD	groff, avec le paquet de macros -mom et une sortie PDF. Il n
+PREFIXES_ACCORD	md2mom.pl, le traduit en macros -mom. La source est une arbo
+ELISION	e portage du concept sur le Unix naissant. Puis Joseph Ossan
+AGREEMENT_POSTPONED_ADJ	inal.  Note. Les sorties terminal de ce chapitre sont reprod
+ELISION	Les articles d'origine de eqn et de pic, cités dans la bib
+ACCORD_SUJET_VERBE	s et les petits langages détaille ces outils. Retenons ici l
+PREFIXES_ACCORD	toire à la recherche des macros -t ; passe la source par tbl
+AGREEMENT_POSTPONED_ADJ	n'est signalé. Le texte continue comme si de rien n'était,
+NOMBRES_EN_LETTRES_2_IMPROVED	r :  Un point en colonne 1 commande la structure ; un antisl
+D_N_E_OU_E	é dans X. L'option -mnom le charge. Il n'y a aucune différen
+DET_ABREGE	Un document -ms complet tient en une trentaine d
+GENTILE	les règles de césure du français. La page ci-dessus a été c
+ELISION	our un nouveau projet.  -me est le paquet de Berkeley, conte
+ELISION	Les noms de macros de -me empruntent à la ponctuation : X
+D_N_E_OU_E	ouvre un bloc centré, X le ferme. C'est ingénieux, mais dif
+ACCORD_SUJET_VERBE	ées 2000. C'est celui qu'utilise ce livre, et le choix le pl
+PRONOMS_PERSONNELS_MINUSCULE	de groff y revient à la section Il n'y a pas de portée loca
+APOS_M	ttres de spécification : l aligné à gauche, r à droite, c ce
+PRONSUJ_NONVERBE	né à gauche, r à droite, c centré, n aligné sur la virgule d
+CONFUSION_ER_E_PAR	n peut réparer la chaîne étage par étage.  On peut observer
+PREFIXES_ACCORD	raduction du Markdown en macros -mom preconv ; conversion d'
+AGREEMENT_POSTPONED_ADJ	f écrit dans son journal veuves.pl, pdftotext ; repérage des
+D_N	c deux notions simples : les set rules, qui fixent des valeu
+APOS_ESPACE	r, l revenir, q quitter, s rechercher.  Pour qui préfère gre
+ELISION	:        Sur un fichier que awk mettrait un quart d'heure à
+LANGUES	s'il est en UTF-8 ou en Latin-1. La section La fragilité de
+PREP_VERBECONJUGUE	unifié de 1990 est celui de git. grep accepte les mêmes opti
+D_N_E_OU_E	sortie standard, ou sur une socket. Son transport local par
+D_N	sortie standard, ou sur une socket. Son transport local par
+PREFIXES_ACCORD	, traduit le Markdown en macros -mom, pic dessine les figure
+QUELLE_OU_QU_ELLE	même syntaxe sur macOS ; quelles locales existent : X échoue
+LANGUES	chier est en UTF-8, en   Latin-1 ou un mélange des deux.  D'
+QUE_AVOIR	sans que personne l'ait remarqué : le tableau des guillemet
+D_N_E_OU_E	abulations. Une personne la lit, et grep, cut ou awk la déco
+VIRG_NON_TROUVEE	ogiciel non plus, ou bien il fait tourner ses commandes dans
+PAS_DE_VERBE_APRES_POSSESSIF_DEMONSTRATIF	-file). Si elle lance un pager, elle permet de s'en passer.
+QUOI_FAIRE	ages d'erreur qui disent quoi faire  Un bon message d'erreur
+A_A_ACCENT2	r sa prochaine commande, a besoin qu'on le lui écrive.    13
+CONFUSION_ER_E_PAR	il. Le journal du script montre par où ces réponses sont pas
+PREP_VERBECONJUGUE	ence donc par demander à git une sortie encore plus simple :
+DATE	magit à distance. Emacs 30.2 connaît trente-sept méthodes d
+DATE	des internes. Dans Emacs 30.2, cinquante-six commandes porte
+MOTS_INCOMP	cat, grep, cd, echo, rm, du, diff et time : les commandes de
+VIRGULE_ET_CE	a devront être repris ici, et cela pour chacune des cinquant
+ELISION	c'est pour cette raison que org s'est diffusé hors d'Emacs,
+D_A_J	es variables locales, et les quelque neuf mille fonctions co
+PREP_VERBECONJUGUE	et va jusqu'à demander à git une sortie encore plus simple.
+D_N_E_OU_E	mode serveur écoute sur une socket, et le programme emacscl
+D_N	mode serveur écoute sur une socket, et le programme emacscl
+ACCORD_EXPRESSION_SANS_COMPLEMENT	rieur, sans souris, sans fenêtre et sans écran.  C'est six d
+PREP_VERBECONJUGUE	up, l'interface préférée de git sans que git ait eu à change
+APOS_ESPACE	rquoi presque chaque .ev de s.tmac est précédé d'un .br : il
+APOS_ESPACE	onstruction plus avancée de s.tmac se sert du nom de l'envir
+DEUX_POINTS_ESPACE	ispositif : `.aln \n[.ev]:PS PSXPS` désigne le registre priv
+AGREEMENT_NUMERAL_PLURAL	0 gauche, 1 justifié, 3 centré, 5 droite X ; 1 si le rempli
+AGREEMENT_NUMERAL_PLURAL	1 justifié, 3 centré, 5 droite X ; 1 si le remplissage est
+ELISION	finir une macro         .de ouvre la définition, et .. seul
+PREP_VERBECONJUGUE	finir une macro         .de ouvre la définition, et .. seul
+DOUBLE_PUNCTUATION	ouvre la définition, et .. seul sur sa ligne la ferme. La v
+QUE_V_IND	qu'un bloc de code n'en contienne jamais un autre ; c'est u
+VIRGULE_DEBUT_DE_PHRASE	t de cette longueur. Puis elle rend l'environnement et annul

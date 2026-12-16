@@ -1,0 +1,40 @@
+# Dates des outils et des normes cités par le livre, vérifiées par texte.pl.
+# nom<tab>années admises<tab>remarque
+# Le texte peut écrire « troff (1973) », « troff, un formateur de 1973 »,
+# « troff date de 1973 », « en 1973, troff », « cinquante ans de troff ».
+troff	1973	Ossanna, Unix V4
+nroff	1973
+roff	1970,1971
+groff	1990	James Clark
+pic	1982	Kernighan ; CSTR 116 révisé en 1984
+eqn	1974,1975
+tbl	1976,1979
+grap	1984
+refer	1978
+TeX	1978
+LaTeX	1984,1985
+mom	1999
+Typst	2023
+bash	1989
+Bash	1989
+VT100	1978
+ECMA-48	1976
+POSIX	1988,2001,2008,2017,2024	POSIX.1, puis ses révisions
+diff	1974
+patch	1985
+awk	1977
+sed	1974
+grep	1973,1974
+vi	1976
+Emacs	1976
+Linux	1991
+tmux	2007
+screen	1987
+jq	2012
+Markdown	2004
+systemd	2010
+zsh	1990
+PowerShell	2006
+ncurses	1993
+curses	1980
+Unix	1969,1971

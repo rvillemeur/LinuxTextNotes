@@ -112,7 +112,7 @@ sub svg {
     my ($source, $preproc, $nom) = @_;
     # Les schémas ont été dessinés pour Courier : DejaVu Sans Mono, comme
     # dans le livre (voir dessin() dans md2mom.pl).
-    $source =~ s/\\f\[C(R|B|I|BI)\]/\\f[K$1]/g;
+    $source =~ s/\\f\[C(R|B|I|BI)\]/\\f[KC$1]/g;
     my $src = "$TMP/$nom.groff";
     ecrire($src, $source);
     my $pdf = "$TMP/$nom.pdf";

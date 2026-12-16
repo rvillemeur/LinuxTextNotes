@@ -383,9 +383,9 @@ sub teinte_pic {
 sub dessin {
     my ($pic, $source, $legende) = @_;
     my $f;
-    # Les schémas ont été dessinés pour Courier (KR, KB...) en corps 10 :
+    # Les schémas ont été dessinés pour Courier (KCR, KCB...) en corps 10 :
     # DejaVu Sans Mono, plus large, déborderait des boîtes.
-    $pic =~ s/\\f\[C(R|B|I|BI)\]/\\f[K$1]/g;
+    $pic =~ s/\\f\[C(R|B|I|BI)\]/\\f[KC$1]/g;
     require File::Temp;
     my $tmp = File::Temp->new(SUFFIX => '.pic');
     binmode $tmp, ':encoding(UTF-8)';
@@ -710,6 +710,40 @@ sub convertit {
             @para = ();
         }
     };
+    # Un titre suivi d'un paragraphe court (deux lignes au plus), puis d'un
+    # bloc qui ne se coupe pas (code, tableau), resterait seul en bas de
+    # page avec ce paragraphe si le bloc passait à la page suivante : la
+    # réserve du bloc remonte alors jusqu'au titre. Rend la nouvelle
+    # position de la réserve et le nombre de lignes à y ajouter.
+    my $remonte_titre = sub {
+        my ($at) = @_;
+        my ($h) = grep { $sortie[$_] =~ /^\.HEADING / } reverse 0 .. $at - 1;
+        return unless defined $h && $h >= $at - 40;
+        my @entre = @sortie[$h + 1 .. $at - 1];
+        return if grep { /^\./ && !/^\.(?:PP|ne 2v|tm1|nr md\*ix|br|rm HD_TO_TOC|rn md\*vrai HD_TO_TOC)(?:\s|$)/ } @entre;
+        # Longueur de chaque paragraphe (les marques d'index coupent son texte
+        # en plusieurs lignes de source), puis nombre de lignes composées,
+        # à 95 caractères la ligne.
+        my @textes;
+        for (@entre) {
+            if ($_ eq '.PP') { push @textes, 0 }
+            elsif (!/^\./ && @textes) {
+                $textes[-1] += length s/\\(?:[fFs]\[[^\]]*\]|s[-+]?[\d.]+|\[[^\]]*\]|.)//gr;
+            }
+        }
+        @textes = grep { $_ } @textes;
+        return unless @textes;
+        my $lignes = 0;
+        $lignes += 1 + int($_ / 95) for @textes;
+        # Une annonce (« … : ») de trois lignes reste aussi avec son titre.
+        my ($fin) = grep { !/^\./ } reverse @entre;
+        return if $lignes > (($fin // '') =~ /:\s*$/ ? 3 : 2);
+        # Un titre de section (niveau 2) prend plus de place qu'un intertitre.
+        my $titre = $sortie[$h] =~ /^\.HEADING [12] / ? 6 : 4;
+        my $i = $h;
+        $i-- while $i > 0 && $sortie[$i - 1] =~ /^\.(?:rn HD_TO_TOC|als HD_TO_TOC|ne |ds md\*signet|nr md\*signet-niv)/;
+        return ($i, $titre + $lignes + @textes);
+    };
     my $vide_tableau = sub {
         return unless @tableau;
         my @t = tableau(@tableau);
@@ -735,6 +769,8 @@ sub convertit {
             $i--;
             $i-- while $i > 0 && $sortie[$i - 1] =~ /^\.(?:rn HD_TO_TOC|als HD_TO_TOC|ne )/;
             ($at, $n) = ($i, $n + 4);
+        } elsif (my ($t, $plus) = $remonte_titre->($at)) {
+            ($at, $n) = ($t, $n + $plus);
         }
         if ($at < @sortie) {
             splice @sortie, $at, 0, ".ne ${n}v";
@@ -827,6 +863,8 @@ sub convertit {
                     $i--;
                     $i-- while $i > 0 && $sortie[$i - 1] =~ /^\.(?:rn HD_TO_TOC|als HD_TO_TOC|ne )/;
                     ($at, $v) = ($i, $v + 4);
+                } elsif (my ($t, $plus) = $remonte_titre->($at)) {
+                    ($at, $v) = ($t, $v + $plus);
                 }
                 my $ne = ".ne " . ($n * ($PLOMB_CODE + $CODE) + 12) . "p" . ($v ? "+${v}v" : '');
                 splice @sortie, $at, 0, $ne;

@@ -132,9 +132,40 @@ conteneur:
 	@$(MOTEUR) image exists $(IMAGE) 2>/dev/null || $(MAKE) image
 	$(MOTEUR) run --rm -v "$(CURDIR)":"$(CURDIR)":Z -w "$(CURDIR)" $(IMAGE) make $(CIBLES)
 
+# Vérifications du livre (outils/verif/) : règles de la maison et dates
+# (texte.pl), grammaire par LanguageTool (langue.pl), mise en page du PDF
+# composé (pdf.pl). Toutes tournent, puis make verif échoue si l'une a trouvé
+# un défaut. LanguageTool (Java) est téléchargé une fois par Maven dans
+# .verif/. Voir outils/verif/LISEZMOI.
+VERIF = outils/verif
+LANGUAGETOOL = .verif/languagetool
+
+$(LANGUAGETOOL): $(VERIF)/languagetool/pom.xml
+	rm -rf $@
+	mvn -q -f $< dependency:copy-dependencies -DoutputDirectory=$(CURDIR)/$@
+
+languagetool: $(LANGUAGETOOL)
+
+verif-texte:
+	$(VERIF)/texte.pl $(LIVRE_MD)
+
+verif-langue: $(LANGUAGETOOL)
+	LANGUAGETOOL_LIB=$(LANGUAGETOOL) $(VERIF)/langue.pl $(LIVRE_MD)
+
+verif-pdf: livre.pdf
+	$(VERIF)/pdf.pl livre.pdf
+
+verif: livre.pdf $(LANGUAGETOOL)
+	@r=0; \
+	echo '== Règles et dates'; $(VERIF)/texte.pl $(LIVRE_MD) || r=1; \
+	echo '== Grammaire'; LANGUAGETOOL_LIB=$(LANGUAGETOOL) $(VERIF)/langue.pl $(LIVRE_MD) || r=1; \
+	echo '== Mise en page'; $(VERIF)/pdf.pl livre.pdf || r=1; \
+	exit $$r
+
 clean:
 	rm -f $(PDF) groff.log livre.pdf livre.log couverture.pdf livre-couleur.pdf livre-couleur.log livre-relief.pdf livre-relief.log
 	rm -f recueil.pdf recueil-couverture.pdf
-	rm -rf .pages .livre .recueil .rendus polices site
+	rm -rf .pages .livre .recueil .rendus polices site .verif
 
-.PHONY: all watch clean pages livre couverture recueil livre-couleur livre-relief image conteneur
+.PHONY: all watch clean pages livre couverture recueil livre-couleur livre-relief image conteneur \
+        verif verif-texte verif-langue verif-pdf languagetool

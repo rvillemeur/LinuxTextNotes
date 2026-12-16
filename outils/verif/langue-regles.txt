@@ -1,0 +1,36 @@
+# Règles de LanguageTool coupées pour le livre (une par ligne).
+# Orthographe : le texte est plein de noms de commandes et de mots anglais ;
+# les fautes de frappe sont cherchées autrement (regles.pl).
+FR_SPELLING_RULE
+# Typographie : md2mom.pl pose lui-même les espaces insécables et compose
+# les tirets ; les titres et les cellules de tableau n'ont pas de point.
+FRENCH_WHITESPACE
+TIRET
+MOT_TRAIT_MOT
+ESPACE_APRES_POINT
+COMMA_PARENTHESIS_WHITESPACE
+SENTENCE_WHITESPACE
+UPPERCASE_SENTENCE_START
+POINT
+DETERMINER_SENT_END
+UNPAIRED_BRACKETS
+APOS_INCORRECT
+POINTS_SUSPENSIONS_SPACE
+ESPACE_UNITES
+PARENTHESES
+# Style : choix de l'auteur (chiffres, répétitions, virgules, « mieux vaut »,
+# « où » relatif, place de l'adjectif).
+NOMBRES_EN_LETTRES
+NOMBRES_EN_LETTRES_2
+PAS_DE_VIRGULE
+PLACE_DE_LA_VIRGULE
+PLACE_ADJ
+OU_LEQUEL
+IL_FAUT
+FR_SIMPLE_REPLACE_SIMPLE_LANGUAGE
+REP_SEULEMENT
+FR_REPEATEDWORDS_FA
+FR_REPEATEDWORDS_PRESQUE
+FR_REPEATEDWORDS_VRAI
+FR_REPEATEDWORDS_SOUVENT
+POSER_PROBLEME
