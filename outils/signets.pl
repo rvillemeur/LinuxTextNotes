@@ -15,11 +15,21 @@
 #    par pdftotext : chiffres romains à partir de l'avant-propos, arabes à
 #    partir de la partie I ; les deux premières pages (titre, mentions
 #    légales), sans folio, sont étiquetées « Titre » et « Mentions ».
+# 4. Exigences de l'imprimeur (contrôle de Lulu, 16/12/2026) : la
+#    déclaration de groupe de transparence que gropdf pose sur chaque page
+#    est retirée (le livre n'a aucune transparence) ; dans les flots de
+#    contenu, un trait plus fin que $TRAIT_MIN points (pointes de flèche
+#    et pointillés de pic : 0,07 à 0,1 pt) est épaissi, et un texte plus
+#    petit que $CORPS_MIN points (figures réduites) est grossi.
 #
 # Les objets changent de longueur : la table xref est récrite.
 use strict;
 use warnings;
 
+use Compress::Zlib qw(compress uncompress);
+
+my $TRAIT_MIN = 0.25;
+my $CORPS_MIN = 5;
 my $fichier = shift or die "usage : $0 livre.pdf\n";
 open my $f, '<:raw', $fichier or die "$fichier : $!\n";
 my $pdf = do { local $/; <$f> };
@@ -54,6 +64,23 @@ sub pose {
     elsif (!($obj{$o} =~ s{/$cle \d+ 0 R}{/$cle $v 0 R})) {
         $obj{$o} =~ s{<<}{<< /$cle $v 0 R\n};
     }
+}
+
+# Transparence, traits fins, petits corps (voir 4. en tête).
+for my $o (keys %obj) {
+    $obj{$o} =~ s{/Group\s*<<\s*/CS\s*/DeviceRGB\s*/S\s*/Transparency\s*>>\s*}{}s
+        if $obj{$o} =~ m{/Type\s*/Page\b};
+    next unless $obj{$o} =~ m{^(\d+ 0 obj\s*<<\s*/Filter /FlateDecode\s*/Length )(\d+)(\s*>>\s*stream\n)}s;
+    my ($avant, $long, $apres) = ($1, $2, $3);
+    my $debut = length($avant) + length($long) + length($apres);
+    my $flot = uncompress(substr $obj{$o}, $debut, $long);
+    next unless defined $flot && $flot =~ /\b(?:Tf|w)\b/ && $flot =~ /\bBT\b|\bS\b/;
+    my $neuf = $flot;
+    $neuf =~ s{(?<![\w.])(\d*\.?\d+) w\b}{$1 < $TRAIT_MIN ? "$TRAIT_MIN w" : "$1 w"}ge;
+    $neuf =~ s{(/\w+) (\d*\.?\d+) Tf\b}{$2 < $CORPS_MIN ? "$1 $CORPS_MIN Tf" : "$1 $2 Tf"}ge;
+    next if $neuf eq $flot;
+    my $z = compress($neuf);
+    $obj{$o} = $avant . length($z) . $apres . $z . substr($obj{$o}, $debut + $long);
 }
 
 my ($catalogue) = grep { $obj{$_} =~ m{/Type\s*/Catalog} } keys %obj;

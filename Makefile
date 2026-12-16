@@ -94,12 +94,13 @@ site: $(LIVRE_MD) outils/site.pl outils/livre.css bibliographie.ref $(POLICES) \
 # largeur du dos dépend du nombre de pages du livre composé.
 couverture: couverture.pdf
 
-couverture.pdf: livre.pdf outils/couverture.pl quatrieme-de-couverture.md $(POLICES)
+couverture.pdf: livre.pdf outils/couverture.pl outils/signets.pl quatrieme-de-couverture.md $(POLICES)
 	@n=`perl -ne '$$n++ while m{/Type\s*/Page\b(?!s)}g; END { print $$n }' livre.pdf`; \
 	outils/couverture.pl $$n quatrieme-de-couverture.md > .livre/couverture.groff; \
 	papier=`sed -n '1s/.* papier //p' .livre/couverture.groff`; \
 	echo "couverture pour $$n pages, format $$papier (hauteur, largeur)"; \
-	preconv -e utf8 .livre/couverture.groff | groff -Tpdf -F polices -P-e -P-p$$papier > $@
+	preconv -e utf8 .livre/couverture.groff | groff -Tpdf -F polices -P-e -P-p$$papier > $@; \
+	outils/signets.pl $@
 
 # Recueil des documents d'origine (sh, vi, curses, troff, eqn, grap, pic, tbl), au
 # format du livre, pour un tirage personnel chez Lulu : intérieur et

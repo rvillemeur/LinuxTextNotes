@@ -13,7 +13,10 @@
 #   espace       une espace avant une virgule ou après des points de
 #                suspension collés au mot suivant (« join …produit ») ;
 #   index        une entrée d'index sans numéro de page, ou un terme de
-#                outils/index.txt absent de l'index.
+#                outils/index.txt absent de l'index ;
+#   imprimeur    ce que refuse ou signale le contrôle de Lulu : groupe de
+#                transparence, trait plus fin que 0,14 pt, texte de moins
+#                de 5 pt (corrigés par outils/signets.pl).
 #
 # Les défauts examinés et admis se rangent dans pdf-acceptes.txt
 # (« contrôle<tab>texte »), sans numéro de page, qui change à chaque
@@ -161,6 +164,23 @@ for my $k (0 .. $#pages) {
             }
         }
     }
+}
+
+# --- Exigences de l'imprimeur ----------------------------------------------
+{
+    use Compress::Zlib qw(uncompress);
+    open my $b, '<:raw', $pdf or die "$pdf : $!\n";
+    my $brut = do { local $/; <$b> };
+    my $groupes = () = $brut =~ m{/S\s*/Transparency}g;
+    signale('imprimeur', 0, 'transparence', "$groupes groupe(s) de transparence") if $groupes;
+    my (%fin, %petit);
+    while ($brut =~ m{/Filter /FlateDecode\s*/Length (\d+)\s*>>\s*stream\n}g) {
+        my $flot = uncompress(substr $brut, pos($brut), $1) // next;
+        $fin{$_}++   for grep { $_ < 0.14 } $flot =~ /(?<![\w.])(\d*\.?\d+) w\b/g;
+        $petit{$_}++ for grep { $_ < 5 }    $flot =~ m{/\w+ (\d*\.?\d+) Tf\b}g;
+    }
+    signale('imprimeur', 0, "trait de $_ pt", "trait plus fin que 0,14 pt ($fin{$_} fois)") for sort keys %fin;
+    signale('imprimeur', 0, "texte de $_ pt", 'texte de moins de 5 pt') for sort keys %petit;
 }
 
 # --- Index ----------------------------------------------------------------
