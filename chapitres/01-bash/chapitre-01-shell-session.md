@@ -226,24 +226,6 @@ lancer un autre programme s'appelle un script d'enveloppe (*wrapper*).
 > (`PIPESTATUS`, `IFS`). Une variable interne dont le nom contient au moins
 > une minuscule ne risque pas d'écraser l'une d'elles par accident.
 
-### Les variables préparées par bash
-
-| Variable | Contenu |
-|---|---|
-| `PATH` | liste de répertoires, séparés par `:`, où chercher les exécutables |
-| `HOME` | répertoire personnel ; c'est aussi la cible de `cd` sans argument |
-| `PWD`, `OLDPWD` | répertoire courant, et le précédent (cible de `cd -`) |
-| `SHELL` | le shell de connexion déclaré dans `/etc/passwd` |
-| `USER`, `UID`, `EUID` | identité de l'utilisateur |
-| `HOSTNAME` | nom de la machine |
-| `TERM` | type de terminal ; sert à retrouver ses capacités (partie *Le terminal*) |
-| `LANG`, `LC_*` | locale : encodage, tri, format des dates et des nombres |
-| `IFS` | *Internal Field Separator* ; gouverne le découpage en mots |
-| `PS1`, `PS2` | invite principale et invite de continuation |
-| `BASH_VERSION` | version de bash, utile pour les tests de compatibilité |
-| `$$`, `$!`, `$?` | PID du shell, PID du dernier arrière-plan, code de retour |
-| `RANDOM`, `SECONDS` | entier pseudo-aléatoire, secondes depuis le démarrage du shell |
-
 ### La recherche des commandes dans `PATH`
 
 `PATH` est une liste ordonnée de répertoires. Quand nous tapons `ls`, bash
@@ -282,6 +264,24 @@ Le troisième point explique un comportement déroutant : on installe une
 nouvelle version d'un outil dans un répertoire placé plus tôt dans `PATH`, et
 bash continue d'exécuter l'ancienne. Il n'a pas refait la recherche : il a
 gardé l'ancien chemin en mémoire. `hash -r` vide cette mémoire.
+
+### Les variables préparées par bash
+
+| Variable | Contenu |
+|---|---|
+| `PATH` | liste de répertoires, séparés par `:`, où chercher les exécutables |
+| `HOME` | répertoire personnel ; c'est aussi la cible de `cd` sans argument |
+| `PWD`, `OLDPWD` | répertoire courant, et le précédent (cible de `cd -`) |
+| `SHELL` | le shell de connexion déclaré dans `/etc/passwd` |
+| `USER`, `UID`, `EUID` | identité de l'utilisateur |
+| `HOSTNAME` | nom de la machine |
+| `TERM` | type de terminal ; sert à retrouver ses capacités (partie *Le terminal*) |
+| `LANG`, `LC_*` | locale : encodage, tri, format des dates et des nombres |
+| `IFS` | *Internal Field Separator* ; gouverne le découpage en mots |
+| `PS1`, `PS2` | invite principale et invite de continuation |
+| `BASH_VERSION` | version de bash, utile pour les tests de compatibilité |
+| `$$`, `$!`, `$?` | PID du shell, PID du dernier arrière-plan, code de retour |
+| `RANDOM`, `SECONDS` | entier pseudo-aléatoire, secondes depuis le démarrage du shell |
 
 ### Le répertoire courant
 
