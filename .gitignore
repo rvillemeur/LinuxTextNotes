@@ -25,5 +25,4 @@ recueil-couverture.pdf
 site/
 .rendus/
 /.verif/
-livre-impression.pdf
-couverture-impression.pdf
+*-impression.pdf
