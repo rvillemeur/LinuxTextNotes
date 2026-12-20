@@ -79,9 +79,19 @@ vide aussi l'historique de défilement. Sur la fiche `vt100`, il se réduit à
 `\e[H\e[J`, car ce terminal n'avait pas d'historique à vider.
 
 > **Note.** La touche `Échap` et la combinaison `Ctrl-[` envoient le même
-> octet, `0x1B`. Ce n'est pas une coïncidence : dans la table ASCII, `Ctrl`
-> plus une lettre efface les deux bits de poids fort, et `[` vaut `0x5B`.
-> C'est aussi pourquoi `Ctrl-C` vaut 3, `Ctrl-D` vaut 4 et `Ctrl-Z` vaut 26.
+> octet, `0x1B`. La norme ASCII place les 32 codes de contrôle en face des
+> lettres et de quelques signes, mais elle ne dit rien du clavier. Ce sont
+> les terminaux, depuis le Teletype, qui ont fait de `Ctrl` une touche qui
+> ne garde que les cinq bits de poids faible du caractère. `C` vaut 67
+> (`0x43`) ; avec `Ctrl`, il reste 3, le code ETX, que la discipline de
+> ligne traduit en `SIGINT`. De même, `Ctrl-D` donne 4, `Ctrl-Z` 26, et `[`
+> (`0x5B`) donne `0x1B`. Les émulateurs actuels reproduisent ce
+> comportement, et la conséquence se voit encore : `Ctrl-I` et `Tab`,
+> `Ctrl-M` et `Entrée`, `Ctrl-[` et `Échap` envoient le même octet, et le
+> programme qui le lit ne peut pas savoir quelle touche a été frappée. Des
+> extensions récentes, `modifyOtherKeys` de xterm et le protocole clavier
+> de kitty, codent ces combinaisons en séquences d'échappement distinctes,
+> quand le programme le demande au terminal.
 
 ### Le répertoire utile
 
