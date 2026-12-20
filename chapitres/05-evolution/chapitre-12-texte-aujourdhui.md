@@ -8,7 +8,8 @@ enchaîne des commandes sans savoir ce qu'elles font, des outils qui échangent
 des octets sans se connaître, un terminal fait de couches interchangeables, un
 système de composition de 1973 qui produit encore des livres. Cet
 environnement fonctionne aujourd'hui à côté d'outils qui suivent une autre
-logique, et des modèles de langage le pilotent par la ligne de commande.
+logique, et des modèles de langage le pilotent par la ligne de commande,
+ou s'y insèrent comme des filtres.
 
 ---
 
@@ -407,7 +408,158 @@ mécanismes internes de groff*).
 
 ---
 
-## 12.6 Vérifier plutôt que mémoriser
+## 12.6 Un modèle de langage dans un tube
+
+La section précédente décrit un modèle qui lance des commandes. L'inverse
+existe aussi : le shell lance le modèle, comme n'importe quelle autre
+commande. Les agents de développement ont une interface plein écran, mais ils
+ont tous un mode non interactif, dans lequel ils lisent l'entrée standard,
+écrivent leur réponse sur la sortie standard et se terminent avec un code de
+retour. Ils suivent alors la convention du filtre, et tout ce que décrivent
+les deux premières parties s'applique à eux.
+
+### Le mode non interactif
+
+| Outil | Appel non interactif | Sortie structurée |
+|---|---|---|
+| Claude Code | `claude -p "consigne"` | `--output-format json`, `--json-schema` |
+| Gemini CLI | `gemini -p "consigne"` | `--output-format json` |
+| Codex CLI | `codex exec "consigne"` | `--json`, `--output-schema` |
+| `llm` | `llm "consigne"` | `--schema` |
+| Ollama | `ollama run modèle "consigne"` | `--format json` |
+
+Les trois premiers sont des agents, chacun lié aux modèles d'un fournisseur.
+`llm` interroge des modèles distants ou locaux grâce à des greffons, et
+Ollama fait tourner un modèle sur la machine elle-même. Avec `claude`,
+`gemini`, `codex exec` et `llm`, le texte reçu par le tube sert de matière et
+l'argument donne la consigne :
+
+```bash
+git diff --staged \
+  | claude -p "Propose un message de commit : un titre de moins de
+               50 caractères, une ligne vide, puis un paragraphe."
+```
+
+Remplacer `claude -p` par `gemini -p` ou par `llm` ne change rien au reste de
+la ligne. `git` ne sait pas qu'un modèle lit son diff, et le modèle ne sait
+pas d'où vient le texte qu'il reçoit. Aucun de ces programmes n'a été écrit
+pour les autres.
+
+### Valider la sortie
+
+Un filtre comme `sort` donne toujours la même sortie pour la même entrée. Un
+modèle non : deux appels sur le même diff produisent deux messages
+différents, et rien n'empêche la réponse de commencer par une phrase
+d'introduction ou d'oublier la ligne vide. Avant de passer cette sortie à
+l'étape suivante, il faut en fixer la forme, puis la vérifier.
+
+La sortie JSON sert à cela. Avec un schéma, l'outil demande au modèle une
+réponse de structure imposée, et `jq` la reprend. L'exemple suivant applique
+à ce chapitre une partie de la consigne de style du livre. Il produit une
+remarque par ligne au format `fichier:ligne: message`, celui des
+compilateurs et de `grep -n`, que `vim -q` charge dans sa liste d'erreurs :
+
+```bash
+f=chapitres/05-evolution/chapitre-12-texte-aujourdhui.md
+schema='{"type":"object","required":["remarques"],
+  "properties":{"remarques":{"type":"array","items":{"type":"object",
+    "required":["ligne","texte"],
+    "properties":{"ligne":{"type":"integer"},"texte":{"type":"string"}}}}}}'
+
+set -o pipefail
+cat -n "$f" \
+  | claude -p "Relève les phrases dont le sujet est un objet inanimé
+               qui agit, et les calques de l'anglais." \
+      --output-format json --json-schema "$schema" \
+  | jq -r --arg f "$f" '.structured_output.remarques[]
+                        | "\($f):\(.ligne): \(.texte)"' > remarques.txt \
+  && vim -q remarques.txt
+```
+
+`cat -n` numérote les lignes pour que le modèle puisse les citer. Si la
+réponse ne respecte pas le schéma, le champ `structured_output` manque, `jq`
+échoue, et `pipefail` fait échouer le pipeline entier (voir la section *Le
+filet de sécurité : `set -euo pipefail`*).
+
+Le code de retour compte autant que le contenu. Quand l'authentification
+manque, `claude -p` écrit son message d'erreur sur la sortie standard et non
+sur la sortie d'erreur, puis se termine avec le code 1 ; en JSON, le champ
+`is_error` vaut `true`. Sans `pipefail`, l'étape suivante reçoit ce message
+comme si c'était la réponse, et le message de commit proposé devient une
+erreur d'authentification. C'est le cas du code de retour masqué décrit dans
+la section *La fragilité des pipelines*.
+
+Les remarques du modèle restent des propositions, que l'on accepte ou non en
+relisant le texte. Dans le dépôt de ce livre, la vérification qui fait foi est
+`make verif` : des règles écrites sous forme d'expressions régulières, que
+des scripts Perl appliquent de la même façon à chaque composition. Quand un
+défaut relevé par le modèle revient d'un chapitre à l'autre, on l'ajoute à
+ces règles, et il est ensuite vérifié sans modèle, de façon reproductible.
+
+### Coordonner plusieurs appels
+
+Plusieurs appels se coordonnent avec les outils de la première partie, sans
+bibliothèque dédiée. Un `Makefile` lance une relecture par chapitre :
+
+```make
+CHAPITRES = $(wildcard chapitres/*/chapitre-*.md)
+
+remarques: $(CHAPITRES:.md=.remarques)
+
+%.remarques: %.md consigne.md
+	{ cat consigne.md; cat -n $<; } \
+	  | claude -p "Applique cette consigne au chapitre qui la suit." \
+	  > $@.tmp && mv $@.tmp $@
+```
+
+`make -j4 remarques` lance quatre appels à la fois. `make` ne relance que les
+chapitres modifiés depuis la dernière relecture, ou tous si la consigne
+change. Le fichier temporaire, renommé seulement en cas de succès, évite
+qu'un appel échoué laisse un fichier vide que `make` considérerait comme à
+jour. `xargs -P` donne le même parallélisme sans `Makefile` (voir la section
+*Transformer un flux en arguments : `xargs`*).
+
+Chaque résultat est un fichier, qu'on peut lire, comparer avec `diff` d'une
+relecture à l'autre, ou donner à un autre appel :
+
+```bash
+cat chapitres/*/*.remarques \
+  | claude -p "Regroupe ces remarques par type de défaut et compte-les."
+```
+
+Les agents ne communiquent pas entre eux : chacun lit des fichiers et en
+écrit, et c'est `make` ou le shell qui décide de l'ordre. Pour des agents
+interactifs qui travaillent longtemps, une fenêtre `tmux` par agent permet de
+les suivre et de les retrouver après une déconnexion (voir la section
+*`tmux` : des pseudo-terminaux qui survivent à la déconnexion*). Dans tous
+les cas, on relit le travail avec `less` et `git diff`, comme dans la section
+*La traçabilité*.
+
+### Les précautions
+
+- **Les droits.** Un agent lancé en mode non interactif peut, lui aussi,
+  lancer des commandes, alors qu'un travail sur l'entrée standard n'en
+  demande aucune. Par défaut, `claude -p` refuse toute action qui demanderait
+  une confirmation, et `--allowedTools` n'ouvre que ce qu'on nomme ;
+  `codex exec` travaille dans un bac à sable en lecture seule. Lancé dans un
+  dépôt qu'on ne connaît pas, `claude -p` charge aussi les crochets et les
+  serveurs MCP que ce dépôt déclare, ce que l'option `--bare` empêche.
+- **Le coût.** Chaque appel à un modèle distant est facturé ou décompté d'un
+  abonnement. `make -j4 remarques` sur treize chapitres fait treize appels,
+  et une consigne modifiée les relance tous. Avec `--output-format json`,
+  `claude -p` donne son estimation dans le champ `total_cost_usd`, et
+  `--max-budget-usd` fixe un plafond.
+- **Les données.** Un modèle distant reçoit tout ce qui passe dans le tube,
+  y compris un mot de passe resté dans un fichier de configuration et
+  visible dans un `git diff`. Avec Ollama, ou `llm` relié à un modèle local,
+  les données ne quittent pas la machine.
+- **La reproductibilité.** La même commande ne donne pas deux fois le même
+  résultat. On garde donc la sortie dans un fichier, et c'est ce fichier
+  qu'on relit et qu'on versionne.
+
+---
+
+## 12.7 Vérifier plutôt que mémoriser
 
 ### Ce qui a perdu de sa valeur
 
@@ -476,7 +628,7 @@ file -i donnees.csv
 
 ---
 
-## 12.7 La traçabilité
+## 12.8 La traçabilité
 
 Quand une machine agit à notre place, il faut pouvoir dire ensuite ce qu'elle
 a fait. Un agent qui travaille avec des commandes et des fichiers laisse
@@ -525,7 +677,7 @@ surveillance.
 
 ---
 
-## 12.8 Une expertise qui se déplace
+## 12.9 Une expertise qui se déplace
 
 Un modèle se trompe avec assurance. Il invente une option, écrit une
 expression régulière presque juste, confond la syntaxe de GNU sed et celle de
@@ -660,6 +812,12 @@ messages. Les journaux de session d'un agent de développement, qui montrent
 ce que l'environnement texte permet réellement, et qui sont eux aussi du
 texte.
 
+**Sur les modèles dans un tube.** La documentation du mode non interactif de
+chaque outil : pour Claude Code, <https://code.claude.com/docs/en/headless> ;
+pour Gemini CLI, <https://geminicli.com/docs/cli/headless/> ; pour Codex,
+<https://developers.openai.com/codex/noninteractive> ; pour `llm`,
+<https://llm.datasette.io>.
+
 ---
 
 ## Note de production
@@ -699,6 +857,13 @@ l'exemple `journalctl`, et les commandes ImageMagick, `ffmpeg` et `exiftool`.
   `md2mom.pl` (1 026 lignes au 11 décembre 2026) et la liste des paquets
   installés par `.github/workflows/livre.yml` ;
 - la disponibilité du *Unix-Haters Handbook* en PDF libre, et l'URL ;
+- dans la section *Un modèle de langage dans un tube* (ajoutée le
+  20 décembre 2026) : les options des cinq outils, relevées dans leur
+  documentation le 20 décembre 2026 et non exécutées, sauf le comportement de
+  `claude -p` sans authentification (message sur la sortie standard, code 1,
+  `is_error` à `true`), observé avec Claude Code 2.1.353 ; la lecture de
+  l'entrée standard par `ollama run` quand une consigne est aussi donnée en
+  argument ; l'exemple `vim -q` et le `Makefile`, à lancer sur le dépôt ;
 
 **Décision prise (7/12/2026) :** l'usage d'un modèle de langage est indiqué
 dans l'avant-propos (*Un livre composé avec groff*), plus dans ce chapitre.
