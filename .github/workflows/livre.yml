@@ -33,7 +33,7 @@ jobs:
         run: make livre couverture impression
 
       - name: Composer les variantes couleur et relief
-        run: make livre-couleur livre-relief
+        run: make livre-couleur livre-relief livre-couleur-impression.pdf
 
       - name: Composer la version HTML
         run: make site
@@ -81,8 +81,10 @@ jobs:
           cp livre-impression.pdf "livre-impression-${GITHUB_REF_NAME}.pdf"
           cp couverture-impression.pdf "couverture-impression-${GITHUB_REF_NAME}.pdf"
           cp livre-couleur.pdf "livre-couleur-${GITHUB_REF_NAME}.pdf"
+          cp livre-couleur-impression.pdf "livre-couleur-impression-${GITHUB_REF_NAME}.pdf"
           cp livre-relief.pdf "livre-relief-${GITHUB_REF_NAME}.pdf"
           gh release create "$GITHUB_REF_NAME" "livre-${GITHUB_REF_NAME}.pdf" "couverture-${GITHUB_REF_NAME}.pdf" \
             "livre-impression-${GITHUB_REF_NAME}.pdf" "couverture-impression-${GITHUB_REF_NAME}.pdf" \
-            "livre-couleur-${GITHUB_REF_NAME}.pdf" "livre-relief-${GITHUB_REF_NAME}.pdf" \
+            "livre-couleur-${GITHUB_REF_NAME}.pdf" "livre-couleur-impression-${GITHUB_REF_NAME}.pdf" \
+            "livre-relief-${GITHUB_REF_NAME}.pdf" \
             --title "$GITHUB_REF_NAME" --generate-notes
