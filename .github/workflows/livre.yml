@@ -83,8 +83,14 @@ jobs:
           cp livre-couleur.pdf "livre-couleur-${GITHUB_REF_NAME}.pdf"
           cp livre-couleur-impression.pdf "livre-couleur-impression-${GITHUB_REF_NAME}.pdf"
           cp livre-relief.pdf "livre-relief-${GITHUB_REF_NAME}.pdf"
-          gh release create "$GITHUB_REF_NAME" "livre-${GITHUB_REF_NAME}.pdf" "couverture-${GITHUB_REF_NAME}.pdf" \
+          set -- "livre-${GITHUB_REF_NAME}.pdf" "couverture-${GITHUB_REF_NAME}.pdf" \
             "livre-impression-${GITHUB_REF_NAME}.pdf" "couverture-impression-${GITHUB_REF_NAME}.pdf" \
             "livre-couleur-${GITHUB_REF_NAME}.pdf" "livre-couleur-impression-${GITHUB_REF_NAME}.pdf" \
-            "livre-relief-${GITHUB_REF_NAME}.pdf" \
-            --title "$GITHUB_REF_NAME" --generate-notes
+            "livre-relief-${GITHUB_REF_NAME}.pdf"
+          # Étiquette déplacée (git push --force) : la version existe déjà,
+          # on remplace ses PDF par ceux du nouveau commit.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$@" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$@" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
