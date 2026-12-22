@@ -16,7 +16,8 @@
 #                outils/index.txt absent de l'index ;
 #   imprimeur    ce que refuse ou signale le contrôle de Lulu : groupe de
 #                transparence, trait plus fin que 0,14 pt, texte de moins
-#                de 5 pt (corrigés par outils/signets.pl).
+#                de 5 pt (corrigés par outils/signets.pl), texte dans la
+#                marge de sécurité de 0,5 in (36 pt) au bord de la page.
 #
 # Les défauts examinés et admis se rangent dans pdf-acceptes.txt
 # (« contrôle<tab>texte »), sans numéro de page, qui change à chaque
@@ -185,13 +186,22 @@ for my $k (0 .. $#pages) {
     # hauteur des mots selon pdftotext -bbox.
     open my $bb, '-|', "pdftotext -q -bbox '$pdf' - 2>/dev/null" or die "pdftotext : $!\n";
     binmode $bb, ':encoding(UTF-8)';
-    my $pg = 0;
+    # Marge de sécurité : la boîte d'un mot va de la hampe à la queue des
+    # lettres ; en bas, on mesure à la ligne de base (environ un
+    # quart de la boîte au-dessus du bas), pour que les folios, dont
+    # aucun chiffre ne descend, ne soient pas signalés.
+    my ($pg, $larg, $haut) = (0, 0, 0);
+    my $securite = 36;
     while (<$bb>) {
-        $pg++ if /<page /;
-        next unless /yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">(.*?)<\/word>/;
-        next unless $2 - $1 < 4.9;
-        signale('imprimeur', $pages[$pg - 1]{folio} // $pg, $3,
-                sprintf('texte de %.1f pt de haut', $2 - $1));
+        if (/<page width="([\d.]+)" height="([\d.]+)"/) { $pg++; ($larg, $haut) = ($1, $2); }
+        next unless /xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)<\/word>/;
+        my ($x0, $y0, $x1, $y1, $mot) = ($1, $2, $3, $4, $5);
+        my $folio = $pages[$pg - 1]{folio} // $pg;
+        signale('imprimeur', $folio, $mot, sprintf('texte de %.1f pt de haut', $y1 - $y0))
+            if $y1 - $y0 < 4.9;
+        signale('imprimeur', $folio, $mot, 'texte dans la marge de sécurité de 0,5 in')
+            if $y0 < $securite || $x0 < $securite || $x1 > $larg - $securite
+               || $y1 - 0.25 * ($y1 - $y0) > $haut - $securite;
     }
 }
 

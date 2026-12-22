@@ -48,10 +48,14 @@ outils/bibliographie.pl bibliographie.ref | sed 's/^\.NEWPAGE$/.md*recto/' > "$d
 # comme le reste du livre : elle prend des marges égales, à la largeur de
 # la marge intérieure (2,6 cm), quelle que soit la page. Ses entrées sont
 # des liens, composés dans la couleur des liens en vigueur à la fin du
-# document : noir, pour l'impression.
+# document : noir, pour l'impression. Son titre a pour ligne de base la
+# marge du haut, comme la première ligne des autres pages : par défaut,
+# -mom le place une ligne plus haut (T_MARGIN - DOC_LEAD), dans la marge de
+# sécurité de 0,5 in de Lulu.
 printf '%s\n' '.PDF_LINK_COLOR 0 0 0' \
     '.TOC_HEADER_STRING "Table des matières"' '.TOC_FIRST_PAGENUM \n[md*tdm]' \
     '.TOC_PAGE_SETTINGS' '\!.DOC_LEFT_MARGIN 2.6c' '\!.DOC_RIGHT_MARGIN 2.6c' '.TOC_PAGE_SETTINGS END' \
+    '.TOC_HEADER_V_POS \n[#T_MARGIN]u+\n[#DOC_LEAD]u' \
     '.TOC' > "$d/tdm.mom"
 
 # Composition sans sortie, pour mesurer : le journal reçoit ce que .tm écrit.
